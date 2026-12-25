@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="local-key" content="@@token@@">
+<title>记忆工作台 · 知藤 OntoVine</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/memory.css">
+<script defer src="/common.js"></script><script defer src="/memory.js"></script><script defer src="/revision.js"></script><script defer src="/memory-maintenance.js"></script></head>
+<body><header><div class="row wrap"><div class="logo">藤</div><b>知藤 · OntoVine</b><span class="path">记忆工作台</span>
+<div class="push"></div><a href="/" class="jump">知识库首页</a><a href="/evidence" class="jump">原件与复算</a><button id="stop">退出</button></div></header>
+<main class="wrap">
+<div class="row title"><div><div class="kicker" id="scope">第三阶段　 /　 记忆形成与复用</div><h1 id="title">核对与复用</h1></div>
+<div class="push"></div><div class="tabs"><button id="demo">隔离演练</button><button id="team">团队工作区</button></div></div>
+<div class="row views" id="views" hidden><button id="homeView" aria-pressed="true">整理与问答</button><button id="taxView">本体审核</button><button id="graphView" hidden>知识关联</button><button id="revView">纠错与复盘</button><button id="maintView" hidden>知识维护</button><button id="labView">A / W 实验</button><span class="push"></span><small id="due"></small></div>
+<div id="warn" role="alert" hidden></div>
+<div id="secondary" hidden></div><div id="home"><section class="ask">
+<form class="row" id="ask"><input id="question" maxlength="1400" aria-label="向已核记忆提问" placeholder="换个说法提问，查看已核判断和原话" required>
+<select id="task" aria-label="任务"><option value="qa">知识问答</option><option value="calculation">计算指导</option><option value="research">理论研究</option></select>
+<select id="mode" aria-label="检索方式"><option value="hybrid">关键词 + 语义</option><option value="vector">仅语义</option><option value="lexical">仅关键词</option><option value="exact">编号或原句</option></select>
+<select id="limit" aria-label="最多取回"><option value="5">最多 5 条</option><option value="1">最多 1 条</option><option value="10">最多 10 条</option><option value="20">最多 20 条</option></select>
+<button class="primary">查询已核记忆</button></form>
+<div class="row info"><span id="availability"></span><span class="push"></span><label id="useModel" hidden><input id="select" type="checkbox">本次允许 DeepSeek 筛选、解读并核对引文，缺证时可补查一次</label><label id="planOption" hidden><input id="reason" type="checkbox">核对适用条件并分步计算</label></div>
+<div class="row info" id="findOptions" hidden><label><input type="checkbox" id="useGraph" checked>沿已核关系查找</label><label><input type="checkbox" id="lessons">回顾试算与经验</label><small>本机列出原话。若同时允许 DeepSeek，会再发送本轮命中的判断供分栏核对。</small></div>
+<div id="result" aria-live="polite" hidden></div></section>
+<div class="desk" id="desk">
+<div id="editor" hidden>
+<section><h2><em>01</em>整理原话</h2>
+<div id="demoPanel"><p class="minor">用三组虚构材料回放历史 DeepSeek 响应。全程本机运行，演练结果与团队库分开保存。</p>
+<div id="cases" class="row"></div><div id="source"></div>
+<button id="replay" class="primary wide">生成待核草稿</button></div>
+<div id="teamPanel" hidden>
+<p class="minor">可在首页知识库对话中勾选同步整理，也可以直接提供一轮对话。AI 负责拆分、查重和组织。</p>
+<form id="live"><label>本轮讨论的问题<input id="topic" maxlength="500" placeholder="例如，入口速度应该怎么设？" required></label>
+<label>成员原话<textarea id="message" rows="5" maxlength="3000" required placeholder="粘贴未经整理的说明或纠正。请勿粘贴凭据、原始采样表或受限材料。"></textarea></label>
+<p class="minor">原话在本机单独存档。审核通过的问题、判断和引文将向本机新成员共享。</p>
+<label class="consent"><input id="send" type="checkbox" required>同意把本次问题、原话和核对所需的旧判断与已批本体定义发给 DeepSeek，可能发生多次调用。</label>
+<button class="primary wide">调用 DeepSeek 整理草稿</button></form>
+<details id="config"><summary id="connection">连接设置</summary><input type="password" id="secret" autocomplete="off" aria-label="DeepSeek 凭据" placeholder="本次运行的 API 密钥"><div class="row"><button id="connect">仅本次启用</button><button id="disconnect">清除凭据</button></div></details>
+<details><summary>本轮可用的原话档案</summary><div id="grants"></div></details>
+</div>
+<div id="report" role="status"></div></section>
+<section><h2>使用反馈</h2><div id="votes" class="minor"></div><small>每次查询保留最后一次选择。反馈供复查，原判断保持不变。</small></section>
+</div>
+<div>
+<section id="queue" hidden><div class="row"><h2><em>02</em>逐条核准</h2><div class="push"></div><span id="waiting" class="badge"></span></div>
+<div id="pending"></div></section>
+<section><div class="row"><h2><em>03</em>可复用的判断</h2><div class="push"></div><span class="badge" id="count"></span></div>
+<div id="published"></div></section>
+</div></div>
+</div></main><div id="toast" hidden></div></body></html>

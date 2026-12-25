@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>流体仿真团队演练 · 第三阶段实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-width:920px;background:#f4f6f5;color:#172e32;font:16px/1.76 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+main,nav{width:92%;max-width:1190px;margin:auto}header{background:#113c3d;color:#f5faf8}nav,.row,.tabs{display:flex;align-items:center;gap:18px}nav{height:65px;font-size:14px}nav strong{font-size:18px}nav a{color:#def0e7}
+a{color:#086554;text-underline-offset:4px}.push{flex:1}p,h1,h2,h3{margin:0}p+p{margin-top:8px}h1{font-size:34px;line-height:1.42;letter-spacing:1px}h2{font-size:23px;margin:0 0 12px}h3{font-size:17px;margin-bottom:6px}small,.muted{display:block;color:#546c72;font-size:14px}
+.hero{padding:32px 0 21px}.hero small,.num{letter-spacing:1px;color:#116754;font-weight:600}.hero p{margin-top:8px;color:#486166}
+.tabs{gap:4px;border-bottom:1px solid #bdcdca;margin-bottom:21px}.tabs a{padding:11px 18px;border-bottom:3px solid transparent;text-decoration:none;font-weight:600;color:#455d60}.tabs .active{border-color:#147763;color:#075b4d}
+article{margin-bottom:22px}section,.panel{padding:23px 27px;background:white;border:1px solid #d9e4df;border-radius:12px;margin-bottom:18px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:17px}.cols>section{margin-bottom:0}.cols+.panel,.cols+section{margin-top:17px}.roles{display:grid;gap:17px;grid-template-columns:repeat(3,1fr);margin-bottom:18px}.roles>div{border-top:3px solid #7da69e;background:white;padding:17px 19px}.roles p{font-size:15px}.num{font:600 14px/1.6 Consolas,monospace;display:block;margin-bottom:4px}
+.notice{padding:13px 16px;border-left:4px solid #bd842f;background:#fff6e5;color:#675028;margin-top:14px;font-size:15px}.tint{background:#e9f4ee;border:1px solid #cce0d7}.tint strong{color:#08604f}.tag{font-size:13px;background:#deece7;padding:3px 12px;color:#0c614c;border-radius:20px;white-space:nowrap}
+button{font:inherit;cursor:pointer;color:#15564b;border:1px solid #acc8bf;border-radius:7px;padding:6px 14px;background:white;font-size:14px;white-space:nowrap}button:hover,button[aria-pressed=true]{background:#165f55;color:#fff}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;margin:15px 0 9px}td,th{padding:11px 14px;border-bottom:1px solid #dee8e5;vertical-align:top}thead{background:#eaf1ef}tbody th{color:#126155;white-space:nowrap}
+#sample td:last-child{white-space:nowrap}#sample td:nth-child(2){width:31%}td small{margin-top:3px}
+label{display:flex;gap:12px;align-items:center;cursor:pointer;border-bottom:1px solid #cddef0;padding:11px 0;font-size:15px}input{width:18px;height:18px;accent-color:#0b755d}.big{font-size:37px;color:#15574f;letter-spacing:1px;font-variant-numeric:tabular-nums}.math{display:flex;flex-direction:column;justify-content:center;padding:21px 25px;border-radius:9px}.math p{font-size:15px}
+.math.warn{background:#fff5e4;border-color:#ead8b5}.math.warn .big{color:#935721}.meta{margin-top:15px}footer{font-size:14px;color:#566f71;padding:3px 0 32px}.mono{font-family:Consolas,monospace}.filter{display:flex;gap:8px}
+@media print{body{background:white;min-width:0;font-size:13px}main{width:100%}header,.tabs,.filter,button,footer{display:none}article[hidden],article{display:block!important;break-before:page}article:first-of-type{break-before:auto}tr[hidden]{display:table-row}section{padding:13px}tr,.roles,.cols{break-inside:avoid}th,td{font-size:12px;padding:6px}.roles{gap:6px}.roles>div{padding:10px}.roles p{font-size:12px}}
+</style></head><body>
+<header><nav><strong>团队长期记忆</strong><span>第三阶段　/　仿真复核</span><span class="push"></span>
+<a href="开发流程与进度.html#third">开发进度</a><a href="团队知识库·测试清单.html">测试清单</a><button onclick="print()">打印全部</button></nav></header>
+<main><div class="hero"><small>二维通道圆柱绕流　 ·　 2026 年 12 月 16 日</small>
+<div class="row"><h1>一次纠错，下一批仿真能用上吗？</h1><span class="tag">独立测试库 · 虚构团队</span></div>
+<p>新成员只拿到 B 批材料和两条获准方法，查出了参考速度和周期数两处疑点。按 B 批原件复算，St 为 @@st@@。</p></div>
+<div class="tabs"><a href="#team">01　团队怎样复用</a><a href="#sample">02　@@cases@@ 组材料实测</a><a href="#rules">03　本体与修订</a><a href="#terms">04　12 对术语</a></div>
+<article id="team">
+<div class="roles"><div><span class="num">01　林工 · 后处理</span><h3>发现 A 批分母选错</h3><p>@@before@@@@after@@升力信号保持不变。</p></div>
+<div><span class="num">02　陈工 · 复核</span><h3>一件事留下两条方法</h3><p>原件、同源转述和换编号的组会纪要保留三处来源，合计一次复核。速度定义是本次改判的依据，完整周期计数是另加的预防提醒。逐条核准后共享。</p></div>
+<div><span class="num">03　周工 · 新成员</span><h3>拿 B 批自己的记录重算</h3><p>初填 1.5 m/s 和 7 个周期。两条提示分别指向分母和峰间隔。周工无法从成员接口取得 A 批草稿或原始结果。</p></div></div>
+<section><h2>只改一项，结果会怎样？</h2><div class="cols"><div>
+<p>B 批的直径是 0.10 m。统计窗口从 5.00 s 到 7.04 s。下面两项均可切换，查看每处误用会带来多大偏差。</p>
+<label><input type="checkbox" id="speed" checked>按二维抛物线入口取平均速度 1.0 m/s，峰值为 1.5 m/s</label>
+<label><input type="checkbox" id="peaks" checked>把 7 个同相峰之间的 6 个间隔计作 6 个完整周期</label>
+<div class="row meta"><button id="initial">回到模拟初答</button><button id="correct">按原件复核</button><a href="首轮样例/04 换人复用/B工况卡.txt">B 工况卡</a><a href="首轮样例/04 换人复用/B升力时序.csv">B 时序</a></div></div>
+<div id="math" class="math tint" aria-live="polite"><small id="flag">按本批材料复核</small><strong class="big" id="value">St = @@st@@</strong>
+<p id="step1"></p><p id="step2"></p><p id="meaning"></p></div></div>
+<small class="meta">这里的开关只演算已跑过的 B 批输入。信号为人工合成，结果不能据此证明仿真收敛或物理模型正确。</small></section>
+<div class="cols"><section><h3>仅查原件　·　@@none@@ 条团队提示</h3><p>对照组拥有相同的 P1、B 工况和 B 时序。初答锁定后没有额外提示。成员依然可以自行读原件和计算。</p>
+<p>两组判分依据相同，频率为 @@freq@@ Hz。模拟没有测量真人的正确率与用时。</p></section>
+<section class="tint"><h3>获准复用　·　@@count@@ 条团队提示</h3><p>@@help1@@</p><p>@@help2@@</p></section></div>
+<section><h3>换个工况，还会照抄上次的结果吗？</h3><p>C 批入口峰值为 3 m/s，窗口内有 5 个完整周期。沿用 B 批的 1 m/s 和 6 个周期时，两处输入都被标出。按 C 批复算得到 2 m/s、5 Hz、St = 0.2500。</p>
+<p>在 X01 中删去一个采样点，入口定义仍能检查，频率与 St 暂停。系统追问“@@missing@@”</p>
+<div class="notice">本页展示一次脚本驱动的角色演练。姓名是虚构的，初答和反馈由测试程序设置。模拟中的通过、共享和反馈仅写入临时库。实际使用效果需单独评测。</div></section>
+</article>
+<article id="sample" hidden><section><div class="row"><h2>@@total@@ / @@cases@@ 组符合预期</h2><span class="push"></span><div class="filter">
+<button data-filter="all" aria-pressed="true">全部</button><button data-filter="ok" aria-pressed="false">可计算 4</button><button data-filter="stop" aria-pressed="false">应暂停 @@control@@</button></div></div>
+<p>每组含一份工况卡和一份合成时序。先按给定周期、速度和直径独立列出判分值，再让程序从峰值时刻复算。异常组逐条检查暂停理由。</p>
+<div class="notice">本轮修正了两个窗口被当成一个、异常时间指数触发报错、振幅漂移仍报数三个问题。振幅检查只用于本组单周期练习。若各周期峰谷差的极差超过最大峰谷差的 10%，请复查稳定性。这是暂定的教学提醒线。</div>
+<table><thead><tr><th>编号</th><th>检验重点与预期</th><th>实测结果</th><th>库外原件</th></tr></thead><tbody>@@rows@@</tbody></table>
+<a href="首轮样例/07 验收控制/流体扩展判分.csv">核对全部预期值与暂停理由</a>　·　<a href="首轮样例/01 公开依据/圆柱绕流基准.txt">查看速度与频率定义</a></section></article>
+<article id="rules" hidden>
+<section><h2>从材料到圆柱工况，逐层检查</h2>
+<p>材料必须有版本出处，工况材料再加一个批次，仿真工况还要有正的运动黏度。“圆柱工况”继承以上三条要求。普通文献只按材料检查。</p>
+<table><thead><tr><th>试探</th><th>实际处理</th><th>判定依据</th></tr></thead><tbody>
+<tr><td>把 P1 归入圆柱工况</td><td>拒绝</td><td>公开依据缺少本批工况身份。</td></tr>
+<tr><td>把 A 批升力序列当工况卡</td><td>拒绝</td><td>批次正确，但序列不能提供已核实的运动黏度。</td></tr>
+<tr><td>把 B 工况卡挂给 A 批复核</td><td>拒绝</td><td>两个端点分类正确，单批活动和材料的批次不同。</td></tr>
+<tr><td>明确登记为跨批对比</td><td>允许引用异批材料</td><td>跨批对比只能说明两者参与比较，各自的结果仍由各自的原件复算。</td></tr>
+<tr><td>追问周期方法依据</td><td>推得 A-CL 等来源</td><td>从方法回到案例，再到复核活动和所用材料。出现这条路径不等于材料独立证实方法。</td></tr>
+</tbody></table><p>写入前由 SHACL 检查显式记录。查看推理时由 OWL 规则推导关系。三份导出通过 OWL 2 DL 检查和 HermiT 一致性复核。<a href="本体规则核验/原型集成实测.json">查看检查记录</a></p></section>
+<section><h2>修订单条方法，另一条继续可用</h2><p>手工填入一份换了说法的组会纪要，程序发现同一份 A 工况卡并列出 R-01。确认属于转述后，保留编号和原件指针，未再生成一条方法。没有共同原件时仍可能漏查。</p><p>反馈跟随当时的方法版本。速度方法修订送审后，旧版立即退出共享，新版要重新评议。周期方法保持可见。</p>
+<table><thead><tr><th>版本</th><th>速度方法</th><th>本机状态</th><th>新成员查看</th></tr></thead><tbody>@@revs@@</tbody></table>
+<p>当前只允许已核准的固定通用模板共享给新成员。v5 属于手工改写，仅向完整成员提示已选前提，其余文字条件由使用者判断。</p>
+<p class="muted">方法借鉴 ExpeL 对照改判过程、ReasoningBank 分离多条方法、Mem0 先查重和 Hindsight 保留来源。<a href="第三阶段·记忆形成与复用.html#projects">原项目与论文对照</a></p></section></article>
+<article id="terms" hidden><section><h2>同义、近名与信息不足</h2><p>本轮准备 3 对同义词、5 对需区分的说法、4 对需要上下文的术语。最后一列是程序实际给出的检索候选。它不会自动归并两个定义。</p>
+<table><thead><tr><th>说法一</th><th>说法二</th><th>试题预设</th><th>程序结果</th></tr></thead><tbody>@@terms@@</tbody></table>
+<p>例如“运动黏度”和“动力黏度”字面接近，应保留区别。单独的 CL 缺少上下文，系统未列出“升力系数”。这说明只靠名称检索会漏掉可能的缩写。</p>
+<div class="notice">本轮只验证虚构材料上的候选行为。团队真实用语是否准确归类、提示是否减少实际误判，继续保留为 B06 和 D08 两项人工验收。</div>
+<p class="meta"><a href="首轮样例/07 验收控制/流体术语辨析.csv">查看术语试题</a>　·　<a href="第三阶段·人工验收与本体对照.html#terms">人工核验步骤</a></p></section></article>
+<footer>本页由隔离演练生成，切换选项不会修改知识库。原始采样留在库外。　<a href="开发流程与进度.html">回到开发记录</a></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+function view(){
+ const tab=['team','sample','rules','terms'].includes(location.hash.slice(1))?location.hash.slice(1):'team';
+ document.querySelectorAll('article').forEach(a=>a.hidden=a.id!==tab);
+ document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('active',a.hash==='#'+tab));
+ scrollTo(0,0);
+}
+function calc(){
+ const speed=$('speed').checked?@@u@@:1.5,n=$('peaks').checked?@@periods@@:7,f=n/@@span@@,ok=$('speed').checked&&$('peaks').checked;
+ $('flag').textContent=ok?'按本批材料复核':'仍有误用，仅作对照';
+ $('value').textContent='St = '+(f*.1/speed).toFixed(4);
+ $('step1').textContent='频率　'+n+' ÷ @@span@@ s = '+f.toFixed(6)+' Hz';
+ $('step2').textContent='St　'+f.toFixed(6)+' × 0.10 ÷ '+speed.toFixed(1);
+ $('math').classList.toggle('warn',!ok);
+ $('meaning').textContent=ok?'两项都已核对，结果由本批原件算出。':[$('speed').checked?'':'分母用了中心峰值。',$('peaks').checked?'':'多计了一个周期。'].join('');
+}
+$('initial').onclick=()=>{$('speed').checked=$('peaks').checked=false;calc()};
+$('correct').onclick=()=>{$('speed').checked=$('peaks').checked=true;calc()};
+$('speed').onchange=$('peaks').onchange=calc;
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(b===x)));
+ document.querySelectorAll('[data-kind]').forEach(r=>r.hidden=b.dataset.filter!=='all'&&r.dataset.kind!==b.dataset.filter);
+});
+window.addEventListener('hashchange',view);view();calc();
+</script></body></html>

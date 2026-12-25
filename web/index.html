@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="local-key" content="@@token@@"><title>团队知识库 · 知藤 · OntoVine</title><link rel="stylesheet" href="/style.css"><script src="/common.js" defer></script><link rel="stylesheet" href="/team.css"><script src="/team.js" defer></script><script src="/research.js" defer></script><script src="/app.js" defer></script></head>
+<body>
+<header><div class="wrap row"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146256"/><path stroke="#fff" fill="none" stroke-width="2" d="M6 13 Q12 6 20 12T31 12 M6 19 Q12 12 20 18T31 18 M6 25 Q12 18 20 24T31 24"/></svg><b>知藤 · OntoVine</b><span class="path">团队知识库</span><div class="push"></div><span class="live">仅本机　·　单用户</span><a href="/memory" class="jump">记忆工作台</a><a href="/structure" class="jump">概念与关系</a><a href="/evidence" class="jump">原件与复算</a><button id="help">使用说明</button><button id="stop" title="关闭本机服务">退出</button></div></header>
+<main class="wrap">
+<div class="row title"><div><div class="kicker">第三阶段　 /　 记忆形成与复用</div><h1>团队知识与经验</h1></div><div class="push"></div><button id="chatOpen" class="primary">知识库对话</button><button id="cases">记录与复核纠错</button><button id="add">＋　记录一条</button></div>
+<form id="find" class="row"><label for="q" class="magnify"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></label><input id="q" placeholder="用自己的话提问，例如 把单元划得更密，解还会不会变？" autocomplete="off" maxlength="180"><select id="strategy" aria-label="检索方式"><option value="hybrid">关键词 + 语义</option><option value="vector">仅语义</option><option value="lexical">仅关键词</option><option value="exact">编号或原句</option></select><button type="submit" class="primary">查询</button></form>
+<div class="row filters"><nav><button data-area="main">知识库</button><button data-area="pending">待复核</button><button data-area="off">已停用</button></nav><span class="push"></span><select id="topic" aria-label="研究课题"><option value="">全部课题</option></select><select id="kind" aria-label="条目类型"><option value="">全部类型</option><option>知识</option><option>经验</option></select><button id="clear">清空条件</button></div>
+<div class="row shortcuts"><button id="wikiOpen">问题专题</button><button id="relationsOpen">沿本体查关系</button><button id="timeOpen">查历史版本</button><button id="rangeOpen">按数值区间找算例</button><span class="push"></span><small id="coverage"></small></div>
+<div id="questionScope" role="status" hidden></div><div id="memoryMatch" hidden></div><div id="wikiHits" hidden></div><div id="warn" role="status" hidden></div>
+<div id="matches" hidden></div><div class="grid"><section class="left"><div class="row bar"><h2 id="count">条目</h2><span class="push"></span><span id="mode"></span></div><div id="items"></div></section>
+<section id="right"><div class="blank">正在加载…</div></section></div>
+<p class="foot">只保存提炼后的知识与经验，原始数据留在项目目录。文献整理可供查证，待复核条目不会出现在默认检索中。本机确认仅代表当前使用者的判断。</p></main>
+<dialog class="wide" id="researchDialog"><div class="row"><h2 id="researchTitle"></h2><span class="push"></span><button id="researchClose">关闭</button></div><p id="researchError" role="alert"></p><div id="researchBody"></div></dialog>
+<dialog id="chat" class="wide"><div class="row"><h2>知识库对话</h2><small>DeepSeek V4.1 Flash · 教学测试</small><span class="push"></span><button id="chatClose">关闭</button></div>
+<p>发送后，DeepSeek 将收到本轮问题、最近六轮对话和 P1、P2 对应的教学知识。请勿输入受限材料。系统不会自动附带用户新增文件或原始数据。</p>
+<div id="connectBox" class="row"><input id="apiSecret" type="password" autocomplete="off" placeholder="本次运行的 DeepSeek API 密钥" aria-label="本次测试密钥"><button id="connectNow">仅本次运行启用</button></div>
+<div class="row"><small id="connectionState"></small><span class="push"></span><button id="newTalk">新对话</button><button id="disconnect">断开并清除凭据</button></div>
+<label class="meta"><input type="checkbox" id="shareTurn"> 同时整理本轮成员原话为团队草稿。会额外发给 DeepSeek 本轮原话、核对所需的旧判断和已批本体定义，经核准后共享问题、判断和引文。</label><label id="shareFocus" hidden>围绕哪个问题整理<input id="shareTopic" maxlength="500" placeholder="只填写要讨论的问题。无需拆分或归类。"></label><div id="chatLines"></div><form id="talkForm"><textarea id="talkText" rows="2" maxlength="1400" placeholder="直接提问，或指出刚才的判断哪里有错。" required></textarea><div class="row"><small>AI 自动整理有依据的候选。审批和共享另行决定。</small><span class="push"></span><button disabled id="sendTalk" class="primary">发送给 DeepSeek</button></div></form>
+<div id="chatMessage" role="status"></div><div id="drafts"></div></dialog>
+<dialog id="caseDialog" class="wide"><div class="row"><h2>从纠错中提炼团队经验</h2><span class="push"></span><button id="closeCase">关闭</button></div>
+<p>先核实这一次的改判，再分别判断每条方法能用在哪里。复核后可在知识库直接搜到。此处为单机演练。</p>
+<div class="row"><button id="manual" class="primary">记录一次纠错</button><button id="sample">核对教学样例</button><a class="jump" href="/structure">查看概念与关系</a></div>
+<div id="caseError" role="alert"></div><div id="entry"></div><div id="caseList"></div></dialog>
+<dialog id="editor"><form id="save"><div class="row"><h2 id="heading">记录一条</h2><div class="push"></div><button type="button" class="close">关闭</button></div>
+<p>请写下能在其他研究中复用的内容。数据表、日志和完整报告留在原处。</p>
+<div class="two"><label>类型<select id="type"><option>知识</option><option>经验</option></select></label>
+<label>课题<input id="subject" required maxlength="60" placeholder="例如　数值验证"></label></div>
+<label>标题<input id="name" required maxlength="80" placeholder="这条记录能解决什么问题？"></label>
+<label>检索词<input id="tags" required maxlength="120" placeholder="术语、缩写或其他叫法"></label>
+<label>核心知识或经验做法<textarea id="rule" required maxlength="500" rows="3" placeholder="写下结论或方法，以及这样做的理由"></textarea></label>
+<div class="two"><label>何时适用<textarea id="scope" required maxlength="320" rows="3" placeholder="前提和适用条件"></textarea></label>
+<label>例外和限制<textarea id="limits" required maxlength="320" rows="3" placeholder="什么情况下要重新判断"></textarea></label></div>
+<label>出处与位置<input id="source" required maxlength="300" placeholder="填写文献章节，或在下方插入已登记的原件"></label>
+<div class="row bind"><select id="pointer" aria-label="关联原件"><option value="">选取原件（可选）</option></select>
+<input id="range" aria-label="引用行号" maxlength="15" placeholder="行号，如 8-10"><button type="button" id="insert">插入出处</button></div>
+<p id="error" role="alert"></p><div class="row"><button type="submit" class="primary">保存到待复核</button><small>修订将保留旧版，复核前从默认检索移出。</small></div></form></dialog>
+<dialog id="info"><div class="row"><h2>使用说明</h2><div class="push"></div><button class="close">关闭</button></div>
+<h3>01　找知识和经验</h3><p>可用自然语言找问题专题和单条记忆。默认同时使用关键词和本机向量。语义相近只表示值得核查。编号精确定位。批次数据、原文件和出处文字都不参与这个搜索框的匹配。</p>
+<h3>02　什么是知识卡</h3><p>知识卡就是能单独查证和修订的一条知识。例如 P1 是原件，K001 记录指定二维抛物线入口的平均速度为峰值的 2/3，还注明适用范围、例外和原文位置。K002 从同一原件提炼周期和频率的定义。只改一条时，另一条保留原版本。</p>
+<h3>03　复核和修订</h3><p>新条目进入待复核。查过依据后可点“确认收录”。修改条目会保留原版本并暂停默认检索，重新确认后恢复。可单独查看已停用条目。内置经验均为示例。</p>
+<h3>04　查原件和复算</h3><p>点击“原件与复算”，按编号或文件名查阅库外原件。选一批教学材料复算，点击行号核对来源。保存新原件时，文件只进入独立项目目录。</p><h3>05　积累团队经验</h3><p>点“知识库对话”直接说出哪里错了和核过的依据。AI 整理候选，你只需核对。例如“先看入口剖面，再选速度”是方法。一次纠错可以留下分别复核的速度和周期两条方法。手工录入保留给补录和演练。</p><h3>本机范围</h3><p>当前仅供单人使用。本机可访问服务的其他用户也能看到全部内容。没有接入团队身份与权限。点击退出可停止本机服务，保存的记录会保留。</p></dialog>
+<div role="status" id="toast" hidden></div></body></html>

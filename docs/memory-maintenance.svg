@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="499" style="display:block;margin:auto;max-width:100%;height:auto" viewBox="0 0 1176 645" role="img" aria-labelledby="title desc">
+  <title id="title">日常维护、统一梦境复盘与纠错</title>
+  <desc id="desc">主控分派任务，复核员回查原子、知识关联、复合记忆、本体和已展示的历史回答。曾通过答复复议的解读仍需独立核对。已知的判断错误可预览依赖、确认暂停、修订或恢复。</desc>
+  <defs>
+    <style>
+      text{font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-size:20px;fill:#183b3b}
+      .label{font-size:24px;font-weight:700}
+      .note{font-size:18px;fill:#4d6966}
+      .em{font-weight:700;fill:#0a6559}
+      .light{fill:#fff}
+      .muted{fill:#bde1d8;font-size:18px}
+      .sub{font-size:19px}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#add9ce"/></marker>
+  </defs>
+  <rect width="1176" height="645" rx="16" fill="#f5f8f7"/>
+  <rect x="18" y="17" width="370" height="291" rx="12" stroke="#c3d9d4" fill="white"/>
+  <rect x="403" y="17" width="370" height="291" rx="12" stroke="#c3d9d4" fill="white"/>
+  <rect x="788" y="17" width="370" height="291" rx="12" stroke="#c3d9d4" fill="white"/>
+  <g text-anchor="middle">
+    <text x="203" y="57" class="label">新知识怎样并入旧知识</text>
+    <text x="588" y="57" class="label">哪些结论还能用</text>
+    <text x="973" y="57" class="label">组合后有没有误导人</text>
+    <text x="203" y="92" class="note">增量归纳与专题刷新</text>
+    <text x="588" y="92" class="note">时效与来源检查</text>
+    <text x="973" y="92" class="note">复核员 · 独立查证</text>
+    <path d="M42 112H364M427 112H749M812 112H1134" stroke="#d6e2df"/>
+    <text x="203" y="147">对照新旧判断及其适用条件</text>
+    <text x="203" y="179">区分重复、补充、冲突或替代</text>
+    <text x="203" y="211">跟踪专题所依赖的内容变化</text>
+    <text x="588" y="147">检查撤回、到期和已核替代</text>
+    <text x="588" y="179">核对判断所依赖的来源</text>
+    <text x="588" y="211">仅发现新版或争议时先提醒</text>
+    <text x="973" y="147">对照原文核查原子和条件</text>
+    <text x="973" y="179">检查解释和限制是否挂错</text>
+    <text x="973" y="211">核查同题结论和已展示的解读</text>
+    <rect x="34" y="237" width="338" height="55" rx="8" fill="#e6f4ef"/>
+    <rect x="419" y="237" width="338" height="55" rx="8" fill="#eaf2fa"/>
+    <rect x="804" y="237" width="338" height="55" rx="8" fill="#fbf0de"/>
+    <text x="203" y="272" class="em">归纳与新版建议待审核</text>
+    <text x="588" y="272" class="em" style="fill:#295977">明确失效时阻止当前复用</text>
+    <text x="973" y="272" class="em" style="fill:#835419">保留复核建议，原判断不变</text>
+  </g>
+  <rect x="18" y="326" width="1140" height="140" rx="12" fill="#e4f1ee" stroke="#b5d1ca"/>
+  <text x="45" y="369" class="label em">统一梦境</text>
+  <text x="45" y="405" class="note">团队成员</text>
+  <text x="45" y="433" class="note">按需发起</text>
+  <path d="M201 348V444" stroke="#abcac3"/>
+  <g text-anchor="middle">
+    <text x="359" y="371" class="em">主控 · 动态安排任务</text>
+    <text x="359" y="402" class="note">按风险和预算分配复查批次</text>
+    <text x="359" y="431" class="note">完整模式不能漏排对象</text>
+    <text x="668" y="371" class="em">复核员 · 跨层检查</text>
+    <text x="668" y="402" class="note">查记忆、本体层级与历史引文</text>
+    <text x="668" y="431" class="note">已通过复议的答复也要独立核对</text>
+    <text x="989" y="371" class="em">团队成员 · 单独审核</text>
+    <text x="989" y="402" class="note">核对原文和修订分派建议</text>
+    <text x="989" y="431" class="note">类别继承需核准后生效</text>
+  </g>
+  <path d="M491 395H527M803 395H839" stroke="#53897f" stroke-width="2.5"/>
+  <path d="M524 389L535 395L524 401ZM836 389L847 395L836 401Z" fill="#53897f"/>
+  <g transform="translate(0 158)">
+  <rect x="18" y="326" width="1140" height="142" rx="12" fill="#164942"/>
+  <text x="45" y="368" class="label light">发现错误后</text>
+  <text x="45" y="403" class="muted">人工报告或</text>
+  <text x="45" y="431" class="muted">核实复盘疑点</text>
+  <path d="M216 351V443" stroke="#648a83"/>
+  <g text-anchor="middle">
+    <text x="357" y="386" class="light">预览影响范围</text>
+    <text x="357" y="420" class="muted">检查真正依赖该依据的判断</text>
+    <text x="673" y="386" class="light">确认暂停</text>
+    <text x="673" y="420" class="muted">保留事件、原因与原件</text>
+    <text x="984" y="386" class="light">修订或恢复</text>
+    <text x="984" y="420" class="muted">按当前依据重新判断能否使用</text>
+  </g>
+  <path d="M493 393H542" stroke="#add9ce" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M803 393H852" stroke="#add9ce" stroke-width="2.5" marker-end="url(#arrow)"/>
+  </g>
+</svg>

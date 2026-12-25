@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+# 校验摘要必须与源文件逐字节一致。
+examples/** -text whitespace=cr-at-eol
+samples/** -text whitespace=cr-at-eol
+tests/formation32/** -text whitespace=cr-at-eol
+tests/fixtures/** -text whitespace=cr-at-eol
+formation/*.md -text whitespace=cr-at-eol
+team_memory/*-prompt.md -text whitespace=cr-at-eol
+dream_runtime/lead-workflow.js -text whitespace=cr-at-eol
+*.png binary
+*.jpg binary

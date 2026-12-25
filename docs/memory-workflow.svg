@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="904" height="654" viewBox="0 0 904 654" style="display:block;margin:auto;max-width:100%;height:auto" role="img" aria-labelledby="title description" lang="zh-CN">
+  <title id="title">工作台当前的数据流</title>
+  <desc id="description">主控分配任务，分析员提取原子判断。整理员从原子判断建立本体，核对关联后组织复合记忆草稿。成员发起梦境，主控安排复查，复核员独立查原子、关联、复合记忆、本体和历史解读。回答时，对符合条件的原证据链可独立复议。缺少依据或复议未通过时可补查，新答复必须引用新增依据并通过核验。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#4f847b"/></marker>
+    <style>
+      text {font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#1b4140;font-size:13px}
+      .role {font-size:15px;font-weight:700}
+      .small {font-size:12px;fill:#506a67}
+      .action {font-size:14px;font-weight:700;fill:#106758}
+      .arrow {fill:none;stroke:#4f847b;stroke-width:1.6;marker-end:url(#arrow)}
+      .card {fill:white;stroke:#c4dad4}
+    </style>
+  </defs>
+  <rect width="904" height="654" rx="10" fill="#f3f7f6"/>
+  <g text-anchor="middle">
+    <text x="73" y="36" class="role">主控</text>
+    <text x="73" y="55" class="small">Lead</text>
+    <text x="73" y="101" class="role">分析员</text>
+    <text x="73" y="120" class="small">Analyzer</text>
+    <text x="73" y="224" class="role">整理员</text>
+    <text x="73" y="243" class="small">Organizer</text>
+    <text x="73" y="360" class="role">审核人</text>
+    <text x="73" y="379" class="small">分别核准</text>
+    <text x="73" y="446" class="role">梦境复盘</text>
+    <text x="73" y="467" class="small">成员按需发起</text>
+    <text x="73" y="536" class="role">下次提问</text>
+    <text x="73" y="595" class="role">证据有疑点</text>
+    <text x="73" y="616" class="small">按需复议或补查</text>
+  </g>
+  <rect class="card" x="144" y="15" width="744" height="48" rx="6"/>
+  <text x="162" y="44" class="action">围绕问题分配材料</text>
+  <text x="347" y="44">按本次问题、权限和调用预算，决定各分析员能读取的材料。</text>
+  <path class="arrow" d="M516 64V79"/>
+  <rect class="card" x="144" y="81" width="744" height="48" rx="6"/>
+  <text x="162" y="110" class="action">提取并检查原子记忆</text>
+  <text x="347" y="110">按原意拆出判断，再检查有无遗漏的条件、原话位置和版本。</text>
+  <path class="arrow" d="M516 130V145"/>
+  <rect x="144" y="147" width="744" height="46" rx="6" fill="#dfefe9" stroke="#adcebf"/>
+  <text x="162" y="175" class="action">核对新旧判断</text>
+  <text x="347" y="175">保留原子判断，找出可供比较的旧记录，注明条件差异和冲突。</text>
+  <path class="arrow" d="M276 194V221"/>
+  <path class="arrow" d="M545 194V221"/>
+  <text x="285" y="212" class="small">原子判断</text>
+  <text x="555" y="212" class="small">原子判断、原话与对照</text>
+  <rect x="144" y="223" width="264" height="88" rx="6" class="card"/>
+  <rect x="442" y="223" width="206" height="88" rx="6" class="card"/>
+  <rect x="682" y="223" width="206" height="88" rx="6" class="card"/>
+  <path d="M409 267H440" class="arrow"/>
+  <path d="M649 267H680" class="arrow"/>
+  <g text-anchor="middle">
+    <text x="276" y="249" class="action">动态本体建模</text>
+    <text x="276" y="273">对照概念和关系，提出本体修订</text>
+    <text x="276" y="294">筛出可能相关的原子判断</text>
+    <text x="545" y="249" class="action">核对原子记忆间的联系</text>
+    <text x="545" y="273">合并候选，逐对核查原文</text>
+    <text x="545" y="294">识别并列、限制和解释</text>
+    <text x="785" y="249" class="action">组织复合记忆</text>
+    <text x="785" y="273">按问题保留多条结论</text>
+    <text x="785" y="294">把说明附到对应结论下</text>
+  </g>
+  <path class="arrow" d="M276 312V334"/>
+  <path class="arrow" d="M785 312V334"/>
+  <rect class="card" x="144" y="336" width="264" height="57" rx="6"/>
+  <rect class="card" x="442" y="336" width="446" height="57" rx="6"/>
+  <g text-anchor="middle">
+    <text x="276" y="359" class="action">审核本体与具体说法</text>
+    <text x="276" y="380">检查概念、关系方向及原文依据</text>
+    <text x="665" y="359" class="action">审核复合草稿里的每条判断</text>
+    <text x="665" y="380">核对适用范围、原文与版本，逐条确认待核关联</text>
+  </g>
+  <path class="arrow" d="M276 394V411"/>
+  <path class="arrow" d="M665 394V403H315V411"/>
+  <path d="M889 365H897V533H890" class="arrow"/>
+  <rect x="144" y="413" width="264" height="80" rx="6" fill="#dfefe9" stroke="#adcebf"/>
+  <rect x="452" y="413" width="200" height="80" rx="6" class="card"/>
+  <rect x="682" y="413" width="206" height="80" rx="6" fill="#fff5e5" stroke="#e9cf9c"/>
+  <path class="arrow" d="M409 453H450"/>
+  <path class="arrow" d="M653 453H680"/>
+  <path class="arrow" d="M785 494V509"/>
+  <g text-anchor="middle">
+    <text x="276" y="437" class="action">主控 · 分配复查任务</text>
+    <text x="276" y="458">按风险、变更和授权范围排批</text>
+    <text x="276" y="478">本体任务由整理员先归纳</text>
+    <text x="552" y="437" class="action">复核员 · Reviewer</text>
+    <text x="552" y="458">原子、关联、复合记忆</text>
+    <text x="552" y="478">本体层级、历史解读</text>
+    <text x="785" y="437" class="action" style="fill:#895712">团队成员 · 核对疑点</text>
+    <text x="785" y="458">查原文和依赖，决定修订</text>
+    <text x="785" y="478">继承关系需单独核准</text>
+  </g>
+  <rect x="144" y="511" width="744" height="40" rx="6" fill="#154f48"/>
+  <text x="516" y="536" text-anchor="middle" style="font-size:14px;fill:#fff">检索现行判断，核对条件、版本和引文。核验通过后展示回答。</text>
+  <path d="M319 552V566" class="arrow"/>
+  <path d="M712 552V566" class="arrow"/>
+  <rect x="144" y="568" width="350" height="72" rx="6" fill="#dfefe9" stroke="#adcebf"/>
+  <rect x="538" y="568" width="350" height="72" rx="6" class="card"/>
+  <path d="M495 604H536" class="arrow"/>
+  <text x="516" y="596" text-anchor="middle" class="small">未通过</text>
+  <g text-anchor="middle">
+    <text x="319" y="589" class="action">复议 · 已引原文能连成证据链</text>
+    <text x="319" y="610">沿本体关系逐步核对，通过后再独立反查</text>
+    <text x="319" y="629">两次都支持，原答复和引文可原样展示</text>
+    <text x="713" y="589" class="action">补查 · 仍缺少必要依据</text>
+    <text x="713" y="610">沿缺少的关系再查一次，核验新增引文</text>
+    <text x="713" y="629">新答复须通过核验，否则保留原判</text>
+  </g>
+</svg>

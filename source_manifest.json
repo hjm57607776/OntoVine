@@ -1,0 +1,44 @@
+{
+  "P1": {
+    "path": "01 公开依据/圆柱绕流基准.txt",
+    "permission": "visitor",
+    "version": 1,
+    "sha256": "32321d948b6a6bdb965ec567c0fa87d97d970543845bfe1f1ee86990d1477217"
+  },
+  "P2": {
+    "path": "01 公开依据/数值验证与壁面效应.txt",
+    "permission": "visitor",
+    "version": 1,
+    "sha256": "29235d6333ea6147fcdd01f6ef6435e71a53fcb19eda9e509e8daadd77013bff"
+  },
+  "A": {
+    "path": "02 仿真复核/A工况卡.txt",
+    "permission": "member",
+    "version": 1,
+    "sha256": "c0fe2c377503013e824ca46cd9c0b6769d65c42b07467888ecea1ef59b09a1cb"
+  },
+  "A-CL": {
+    "path": "02 仿真复核/A升力时序.csv",
+    "permission": "member",
+    "version": 1,
+    "sha256": "f9acfad13434dc54901ee09cd5e3021209614540b5fb18ba5335e5b5f5c19623"
+  },
+  "B": {
+    "path": "04 换人复用/B工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "7876f655a481b883b5066564202c6621910c9ffce88119130ecb453ae9a05282"
+  },
+  "B-CL": {
+    "path": "04 换人复用/B升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "2240a517afbcdac56b2379499d7db3f08d3ace0133878b5f6becfea07e12d691"
+  },
+  "T1": {
+    "path": "05 理论研究/课题交接.txt",
+    "permission": "member",
+    "version": 1,
+    "sha256": "493597b0ce20704a34c285f789d1b281bbc8c19abeff0f5574c4e44ea6cf3a70"
+  }
+}

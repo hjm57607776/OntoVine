@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="local-key" content="@@token@@"><title>概念与关系 · 知藤 · OntoVine</title><link rel="stylesheet" href="/style.css"><script src="/common.js" defer></script><link rel="stylesheet" href="/team.css"><script src="/structure.js" defer></script></head>
+<body>
+<header><div class="wrap row"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146256"/><path stroke="#fff" fill="none" stroke-width="2" d="M6 13 Q12 6 20 12T31 12 M6 19 Q12 12 20 18T31 18 M6 25 Q12 18 20 24T31 24"/></svg><b>知藤 · OntoVine</b><span class="path">团队知识库</span><div class="push"></div><span class="live">本机演练</span><a href="/" class="jump">返回知识库</a><button id="stop">退出</button></div></header>
+<main class="wrap"><div class="row title"><div><div class="kicker">第三阶段　 /　 本体管理</div><h1>概念与关系</h1></div><div class="push"></div><select id="ver" aria-label="定义版本"></select><button id="queue">待审提案</button><button id="infer">校验与推理</button><button id="export">导出 RDF</button></div>
+<section class="guide"><b>什么时候需要新概念？</b><p>新增一批仿真结果，只要在已有分类下加记录。有了新叫法，先查别名。只有含义或判断条件确实不同，才需要扩充定义。</p>
+<div class="flow"><b>01　程序查重</b><span>→</span><b>02　同类归组</b><span>→</span><b>03　核对影响</b><span>→</span><b>04　人工发布</b></div></section>
+<div id="warn" hidden role="status"></div><div class="row filters"><nav id="tabs"></nav><div class="push"></div><input type="search" id="filter" placeholder="查名称或别名" aria-label="筛选"><button id="new" class="primary">新增定义</button></div>
+<section id="board"></section><p class="foot" id="foot"></p></main>
+<dialog id="ruleView" class="wide"><div class="row"><h2>校验与推理</h2><span class="push"></span><button id="hideRules">关闭</button></div>
+<p>先核实显式填写的分类、出处和批次，再计算能从关系推出的关联。推断只用于解释来源，不能批准方法、授权查阅或证明物理结论。</p><div id="facts"></div></dialog>
+<dialog id="queueView" class="wide"><div class="row"><h2>待审提案</h2><span class="push"></span><button id="hideQueue">关闭</button></div>
+<p>资料不足时可以暂不归类。提案与正式定义分开保存，提交后不会自动改动概念和关系。当前使用人工提案，尚未接入模型。</p>
+<form id="propose"><div class="two"><label>类型<select id="suggestGroup"><option value="concepts">概念</option><option value="relations">关系</option></select></label>
+<label>初步判断<select id="choice"><option value="unknown">暂无法判断，先留待核对</option><option value="new">现有定义不足，建议新增</option><option value="alias">可能是已有定义的别名</option><option value="reuse">可能适合已有定义</option></select></label></div>
+<div class="two"><label>材料中的说法<input id="term" maxlength="45" required></label><label>原件出处<select id="origin"></select></label></div>
+<label id="which" hidden>候选定义<select id="target"></select></label>
+<label>哪些地方不符合、需要保留什么区别，或还缺什么材料？<input id="why" required maxlength="240"></label>
+<p role="alert" id="status"></p><button type="submit" class="primary">提交待审</button></form><div id="proposals"></div></dialog>
+<dialog id="editDef"><div class="row"><h2 id="heading"></h2><span class="push"></span><button id="cancel">关闭</button></div>
+<form id="change"><div id="inputs"></div><p id="near"></p><div id="impact" hidden></div><p id="error" role="alert"></p><button id="accept" class="primary" type="submit">预览影响</button></form></dialog>
+<div id="toast" role="status" hidden></div></body></html>

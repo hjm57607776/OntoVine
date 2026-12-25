@@ -1,0 +1,46 @@
+.guide,#advice,#matches,.box{padding:18px 22px;border:1px solid var(--line);border-radius:10px;background:white}
+.guide{background:#e8f1eb}.guide p,.hint,.box p{font-size:14px;color:#4c655e;overflow-wrap:anywhere}
+.flow,.checks{display:flex;align-items:center;gap:16px;margin-top:13px;font-size:14px;color:var(--green)}
+.flow span{color:#8aa698}.flow b{padding:4px 15px;background:#fff;border-radius:5px}
+#filter{font-size:14px;width:180px}#ver{max-width:380px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+td,th{padding:11px 16px;border-bottom:1px solid #e1e9e4;overflow-wrap:anywhere}
+th{font-size:14px;background:#f0f6f1;white-space:nowrap}
+td:first-child{min-width:135px;max-width:255px}td:last-child{min-width:200px}
+td small{display:block}td button,.box button:not(.primary),.guide button{font-size:13px;padding:4px 9px;margin:3px 6px 3px 0}
+td .badge{margin-left:6px}#board .bar{background:white}.wide{width:895px}
+#caseError,#error{color:#a34127;margin:8px 0}#caseError:empty{display:none}
+#near{color:#835618}#impact,.tint{background:#edf5f0;border-radius:8px;padding:10px 15px;margin:10px 0;overflow-wrap:anywhere}
+#impact label{display:flex;align-items:center;gap:8px}#impact input{width:auto}
+#caseList .box{padding:14px 18px;margin-top:15px}#entry{margin-top:14px}
+#caseList details,#entry details,#matches details{border-top:1px solid var(--line);padding:10px 0 3px;margin-top:10px}
+summary{font-weight:600;cursor:pointer;color:var(--green);overflow-wrap:anywhere}.case-text{white-space:pre-wrap}
+#caseList p,#entry p,.box p{margin:6px 0}#caseList .badge{margin-left:10px}
+#matches,#advice{margin-bottom:17px}#matches{background:#f9fcf9}
+#matches p{font-size:15px;margin:6px 0}#matches summary{font-size:15px}
+#matches .jump{margin-left:auto}.checks{align-items:end;gap:10px;flex-wrap:wrap}.checks label{flex:1;font-size:13px;color:var(--dim)}.checks select,.checks input{font-size:14px;display:block;width:100%;min-width:125px;max-width:245px;margin-top:5px;height:43px}
+#scopeNote{margin-top:8px}#advice .box{margin-top:12px;padding:12px 16px}#advice .hint{padding-top:6px}
+#entry label{font-size:14px}#caseList .row,#entry .row{flex-wrap:wrap}
+#impact p{color:var(--ink)}#impact .attention,#near{color:#895e17}
+h3 small{font-weight:400}
+@media(max-width:1120px){.flow{gap:8px}.flow b{padding:4px 8px}td,th{padding:10px}#ver{max-width:300px}}
+
+#which[hidden]{display:none}#status{color:#943e22}#proposals .box{margin:13px 0}#proposals select{margin:0;max-width:315px}#proposals .row{gap:5px;flex-wrap:wrap}#proposals h3{overflow-wrap:anywhere}
+
+#ruleView td:last-child{min-width:140px}#ruleView td{width:35%}#ruleView td:nth-child(2){width:25%;color:var(--green)}
+#caseList form select,#entry form select{display:block;width:100%;margin:6px 0}#caseList form button{margin-top:12px}
+.title:has(#infer){flex-wrap:wrap;gap:10px}
+
+.workbar{flex-wrap:wrap;align-items:end;gap:10px;margin-top:12px}.workbar label{font-size:13px;color:var(--dim)}.workbar select,.workbar input{display:block;max-width:300px;margin-top:4px;font-size:14px}
+#taskStatus{overflow-wrap:anywhere}#taskStatus.alert{color:#98471b}#advice .workbar button{font-size:14px;padding:7px 11px}
+
+.originConflict{color:#934729!important}#relatedCases{padding:14px 18px}#relatedCases button{margin:8px 9px 3px 0}
+.shortcuts{padding:0 0 14px;gap:10px;flex-wrap:wrap}.shortcuts button{font-size:14px}
+#researchDialog,#chat{width:980px;max-width:95vw}#researchBody .row,#chat .row{flex-wrap:wrap}
+#researchBody .row>*{width:auto;min-width:0}#researchBody .row input{max-width:220px}
+#researchBody .box,#drafts .box,#wikiHits{padding:14px 18px;border:1px solid var(--line);background:white;border-radius:10px;margin:12px 0}
+#researchBody .rangebar{align-items:end}.rangebar input{width:140px}
+#researchError,#chatMessage{color:#995524;overflow-wrap:anywhere}.retrievalTag{color:#21705e;font-size:12px;font-weight:500}
+.wikiRow{padding:8px 0;border-top:1px solid #dce9e3;margin:8px 0}.wikiRow p{line-height:1.65;font-size:15px;margin:7px 0;overflow-wrap:anywhere}.wikiRow details{background:#eef5f1;padding:8px 12px;margin-top:8px}
+#researchBody button,#drafts button{margin-top:8px}#researchBody .atomPick input{width:auto;display:inline;margin:0 8px}
+#chatLines{max-height:28vh;overflow:auto}#chatLines p{white-space:pre-wrap;overflow-wrap:anywhere}#connectBox[hidden]{display:none}#connectBox input{flex:1}#connectBox button{white-space:nowrap}

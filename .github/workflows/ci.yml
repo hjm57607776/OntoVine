@@ -1,0 +1,41 @@
+name: Offline tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the README ablation, rankings and charts against per-question records
+        run: python -m tools.scorecard
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install verified Chinese embeddings for manual integration runs
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m tools.models --download
+      - name: Run regression suite without chat API keys
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Package the committed sources and smoke-test the extracted workbench
+        run: python -B -X utf8 -m tools.package_source

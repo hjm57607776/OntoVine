@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="350" viewBox="0 0 1080 350" role="img" aria-labelledby="title">
+<title id="title">第 16 轮历史实验 · MemoryAgentBench 的 100 道多步题，按参考答案统计命中题数</title>
+<rect width="1080" height="350" rx="16" fill="#f4f8f7"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif" fill="#163631">
+<path d="M630 34V313" stroke="#cadbd5"/>
+<text x="34" y="50" font-size="25" font-weight="700" fill="#163631">四套系统各检索一次</text>
+<text x="34" y="83" font-size="17" font-weight="400" fill="#476660">第 16 轮历史实验  /  100 道多步题的命中数</text>
+<text x="34" y="130" font-size="19" font-weight="700" fill="#163631">OntoVine</text>
+<rect x="212" y="113" width="325.0" height="20" rx="4" fill="#dfe9e6"/>
+<rect x="212" y="113" width="253.5" height="20" rx="4" fill="#087c69"/>
+<text x="553.0" y="131" font-size="21" font-weight="700" fill="#163631">78</text>
+<text x="34" y="177" font-size="19" font-weight="400" fill="#163631">Mem0</text>
+<rect x="212" y="160" width="325.0" height="20" rx="4" fill="#dfe9e6"/>
+<rect x="212" y="160" width="58.5" height="20" rx="4" fill="#668782"/>
+<text x="553.0" y="178" font-size="21" font-weight="700" fill="#163631">18</text>
+<text x="34" y="224" font-size="19" font-weight="400" fill="#163631">Graphiti</text>
+<rect x="212" y="207" width="325.0" height="20" rx="4" fill="#dfe9e6"/>
+<rect x="212" y="207" width="48.8" height="20" rx="4" fill="#668782"/>
+<text x="553.0" y="225" font-size="21" font-weight="700" fill="#163631">15</text>
+<text x="34" y="271" font-size="19" font-weight="400" fill="#163631">Hindsight Recall</text>
+<rect x="212" y="254" width="325.0" height="20" rx="4" fill="#dfe9e6"/>
+<rect x="212" y="254" width="19.5" height="20" rx="4" fill="#668782"/>
+<text x="553.0" y="272" font-size="21" font-weight="700" fill="#163631">6</text>
+<text x="34" y="316" font-size="17" font-weight="400" fill="#476660">每题最多 6 条材料，合计不超过 4,000 字符</text>
+<text x="666" y="50" font-size="25" font-weight="700" fill="#163631">只切换知识关联</text>
+<text x="666" y="83" font-size="17" font-weight="400" fill="#476660">同一套 OntoVine，同一批多步题</text>
+<text x="666" y="130" font-size="19" font-weight="600" fill="#163631">关闭</text>
+<rect x="729" y="113" width="265.0" height="20" rx="4" fill="#dfe9e6"/>
+<rect x="729" y="113" width="55.6" height="20" rx="4" fill="#668782"/>
+<text x="1010.0" y="131" font-size="21" font-weight="700" fill="#163631">21</text>
+<text x="666" y="177" font-size="19" font-weight="600" fill="#163631">开启</text>
+<rect x="729" y="160" width="265.0" height="20" rx="4" fill="#dfe9e6"/>
+<rect x="729" y="160" width="206.7" height="20" rx="4" fill="#087c69"/>
+<text x="1010.0" y="178" font-size="21" font-weight="700" fill="#163631">78</text>
+<text x="666" y="259" font-size="37" font-weight="700" fill="#056854">净增 57 题</text>
+<text x="666" y="311" font-size="19" font-weight="400" fill="#476660">58 题由错转对，1 题由对转错</text>
+</g>
+</svg>

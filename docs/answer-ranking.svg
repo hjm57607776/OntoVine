@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="282" viewBox="0 0 960 282" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">MemoryAgentBench · 四系统历史单次检索答题排名</title>
+<desc id="desc">FactConsolidation 6k，200 题。每题只检索一次，按最终答案命中率排名。Hindsight 使用 Recall。</desc>
+<rect width="960" height="282" rx="16" fill="#f3f7f6"/>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="30" y="39" font-size="21" font-weight="650" fill="#193c36" text-anchor="start">MemoryAgentBench  /  FactConsolidation 6k</text>
+<text x="930" y="38" font-size="17" font-weight="500" fill="#40665f" text-anchor="end">历史排名  ·  单次检索  ·  200 题</text>
+<path d="M30 59H930" stroke="#cddeda"/>
+<text x="31" y="96" font-size="17" font-weight="600" fill="#08745d" text-anchor="start">01</text>
+<text x="76" y="96" font-size="20" font-weight="700" fill="#193c36" text-anchor="start">OntoVine</text>
+<rect x="269" y="80" width="454" height="17" rx="4" fill="#dbe8e4"/>
+<rect x="269" y="80" width="404.06" height="17" rx="4" fill="#08745d"/>
+<text x="823" y="96" font-size="17" font-weight="500" fill="#496861" text-anchor="end">178 / 200</text>
+<text x="929" y="96" font-size="23" font-weight="700" fill="#08634e" text-anchor="end">89%</text>
+<text x="31" y="146" font-size="17" font-weight="600" fill="#678781" text-anchor="start">02</text>
+<text x="76" y="146" font-size="20" font-weight="500" fill="#193c36" text-anchor="start">Mem0</text>
+<rect x="269" y="130" width="454" height="17" rx="4" fill="#dbe8e4"/>
+<rect x="269" y="130" width="267.86" height="17" rx="4" fill="#678781"/>
+<text x="823" y="146" font-size="17" font-weight="500" fill="#496861" text-anchor="end">118 / 200</text>
+<text x="929" y="146" font-size="23" font-weight="700" fill="#243f3c" text-anchor="end">59%</text>
+<text x="31" y="196" font-size="17" font-weight="600" fill="#678781" text-anchor="start">03</text>
+<text x="76" y="196" font-size="20" font-weight="500" fill="#193c36" text-anchor="start">Graphiti</text>
+<rect x="269" y="180" width="454" height="17" rx="4" fill="#dbe8e4"/>
+<rect x="269" y="180" width="261.05" height="17" rx="4" fill="#678781"/>
+<text x="823" y="196" font-size="17" font-weight="500" fill="#496861" text-anchor="end">115 / 200</text>
+<text x="929" y="196" font-size="23" font-weight="700" fill="#243f3c" text-anchor="end">57.5%</text>
+<text x="31" y="246" font-size="17" font-weight="600" fill="#678781" text-anchor="start">04</text>
+<text x="76" y="246" font-size="20" font-weight="500" fill="#193c36" text-anchor="start">Hindsight Recall</text>
+<rect x="269" y="230" width="454" height="17" rx="4" fill="#dbe8e4"/>
+<rect x="269" y="230" width="199.76" height="17" rx="4" fill="#678781"/>
+<text x="823" y="246" font-size="17" font-weight="500" fill="#496861" text-anchor="end">88 / 200</text>
+<text x="929" y="246" font-size="23" font-weight="700" fill="#243f3c" text-anchor="end">44%</text>
+</g>
+</svg>

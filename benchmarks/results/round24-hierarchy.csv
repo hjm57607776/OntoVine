@@ -1,0 +1,11 @@
+child,parent,origin,signals,first,refs,simulation,simulation_refs
+国家,地点,new,model+shared_name,propose,L319 L429,retain,L319 L429
+运动位置,运动关联对象,new,definition+model+shared_name,hold,L258 L434,,
+创造所在国,地点,new,model+shared_name,propose,L150 L220,revise,L435 L436
+国家元首所属国,地点,new,model+shared_name,propose,L105 L249,revise,L105 L249
+政府,组织,new,definition+model,propose,L379 L432,retain,L379 L432
+表演对象,被表演对象,new,definition+model,propose,L285 L350,retain,L285 L350
+总理所属国,地点,new,model,propose,L105 L276,revise,L105 L276
+大洲,地点,existing,,retain,L105 L341,retain,L105 L378
+城市,地点,existing,,retain,L234 L366,retain,L234 L366
+大学,组织,existing,,retain,L130 L438,retain,L130 L438

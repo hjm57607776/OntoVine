@@ -1,0 +1,10 @@
+﻿文献卡 P2　｜　复核方法与理论线索
+NASA / NPARC，Examining Spatial (Grid) Convergence
+https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html
+NASA / NPARC，Examining Temporal Convergence
+https://www.grc.nasa.gov/www/wind/valid/tutorial/tempconv.html
+检查空间离散时做系统的网格细化，检查时间离散时改变积分步长。本练习建议分开做，保持对照的物理条件与统计方法一致。只看到两次结果接近，仍需检查是否进入稳定的收敛趋势。
+
+Sahin 与 Owens，A numerical investigation of wall effects up to high blockage ratios on two-dimensional flow past a confined circular cylinder
+https://doi.org/10.1063/1.1668285
+这项研究把壁面约束、雷诺数和圆柱尾迹放在一起考察，涉及稳定性、力和脱涡频率。本文只借用其研究问题。引用前仍要比较入口剖面、雷诺数定义、圆柱位置与边界条件。它不能给本练习某一批数据作真实性担保。

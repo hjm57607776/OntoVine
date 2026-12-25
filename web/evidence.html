@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="local-key" content="@@token@@"><title>原件与复算 · 知藤 · OntoVine</title><link rel="stylesheet" href="/style.css"><script src="/common.js" defer></script><link rel="stylesheet" href="/evidence.css"><script src="/evidence.js" defer></script><link rel="stylesheet" href="/team.css"><script src="/advice.js" defer></script></head>
+<body>
+<header><div class="wrap row"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146256"/><path stroke="#fff" fill="none" stroke-width="2" d="M6 13 Q12 6 20 12T31 12 M6 19 Q12 12 20 18T31 18 M6 25 Q12 18 20 24T31 24"/></svg><b>知藤 · OntoVine</b><span class="path">原件与复算</span><div class="push"></div><span class="live" id="role"></span><a href="/memory#team" class="jump" id="openMemory" hidden>记忆工作台</a><a href="/" class="jump" id="back" hidden>返回知识库</a><button id="stop">退出</button></div></header>
+<main class="wrap">
+<div class="row title"><div><div class="kicker">第二阶段　 /　 基础存储与查询</div><h1>查原件，核对计算结果</h1></div><div class="push"></div><button id="archive" hidden>＋　保存新原件</button></div>
+<section class="toolbar row"><div><h2>圆柱绕流　<span class="tag">教学复算</span></h2><p>按选定材料核对入口平均速度、雷诺数 Re、频率 f 和斯特劳哈尔数 St。</p></div><span class="push"></span>
+<select id="batch" aria-label="复算材料"></select><button class="primary" id="run">开始复算</button></section>
+<details id="advice" hidden><summary>用团队经验核对本批判断</summary><div id="scopeNote" class="hint">以下条件用于独立核对，可以测试例外。上方的复算始终读取已登记的原始工况。</div>
+<div class="row workbar">
+<label>未完成的核对<select id="tasks"><option value="">选择已保存的核对</option></select></label>
+<button id="continueTask">继续核对</button><button id="freshTask">另开一次</button>
+<span class="push"></span><label>本次名称<input id="taskName" maxlength="45" placeholder="可选，便于下次找回"></label>
+<button id="saveTask">保存进度</button><button id="finishTask" disabled>清除本次进度</button></div>
+<div id="taskStatus" class="hint" role="status"></div>
+<div class="checks">
+<label>入口情况<select id="profile"><option value="known">按本批工况</option><option value="uniform">改成均匀入口</option><option value="unknown">剖面未知</option><option value="conflict">定义冲突</option></select></label>
+<label>频率依据<select id="timing"><option value="known">按本批时序</option><option value="independent">独立测频</option><option value="unknown">时间轴待核</option><option value="conflict">时标冲突</option></select></label>
+<label>拟用速度（m/s）<input type="number" min="0" step="any" id="speed" placeholder="可留空"></label>
+<label>拟用完整周期数<input type="number" min="1" step="1" id="periods" placeholder="可留空"></label>
+<button id="checkMethod" class="primary">核对我的判断</button></div><div id="adviceList"></div></details>
+<div id="warn" role="status" hidden></div>
+<div class="grid">
+<section><div class="row bar"><h2>可查原件</h2><span class="push"></span><small id="count"></small></div>
+<form id="lookup" class="row"><input type="search" aria-label="编号或文件名" id="q" placeholder="输入编号或文件名" maxlength="120" autocomplete="off"><button>查找</button></form><div id="sources"></div></section>
+<section id="panel" aria-live="polite"><div class="blank">正在读取登记信息…</div></section>
+</div>
+<p class="foot">知识库只保存提炼过的知识与经验。这里按需查看项目原件，复算仅用于合成教学材料，未运行流体求解器。</p>
+</main>
+<dialog id="preview"><div class="row bar"><h2>核对原件</h2><span class="push"></span><button id="dismiss">返回计算结果</button></div><div id="view"></div></dialog>
+<dialog id="saving"><form id="upload"><div class="row"><h2>保存到项目原件目录</h2><div class="push"></div><button type="button" id="cancel">关闭</button></div>
+<p>在当前原件目录的“项目原件”子目录中保存独立副本。原文件保持不变，知识库与全文索引均不接收文件内容。</p>
+<label>选择一份 UTF-8 文件，限 256 KB 以内<input required type="file" id="file" accept=".txt,.md,.csv"></label><p>支持 TXT、MD 和 CSV。内容相同的文件只保留一份。内容变化后会获得新编号，原记录仍可查询。新增文件只供完整成员查阅，不能自动代入教学复算。</p>
+<p role="alert" id="error"></p><button type="submit" class="primary">保存原件</button></form></dialog>
+<div id="toast" role="status" hidden></div></body></html>

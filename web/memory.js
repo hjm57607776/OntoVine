@@ -1,0 +1,269 @@
+'use strict';
+let space='demo',state,caseId='1',busy=false;
+const votes={helpful:'有帮助',scope:'条件不符',missing:'缺少依据',incorrect:'判断有误'};
+const run=async fn=>{
+ if(busy)return;
+ busy=true;msg('');document.body.classList.add('busy');$('desk').inert=true;$('ask').inert=true;
+ try{await fn()}catch(e){if($('result').textContent.startsWith('正在核对'))$('result').hidden=true;msg(e.message||'操作未完成');$('warn').scrollIntoView({block:'nearest'})}
+ finally{busy=false;document.body.classList.remove('busy');$('desk').inert=false;$('ask').inert=false}
+};
+function request(action,data={}){return api('memory/'+action,{space,...data})}
+function fold(title,...children){
+ const e=make('details');e.append(make('summary',title),...children);return e;
+}
+function ruleCheck(steps){
+ const rows=steps.map(row=>{
+  const op=({'<=':'≤','>=':'≥'})[row.operator]||row.operator;
+  const value=row.absolute?'|'+row.given+'|':row.given;
+  const rule=value+row.unit+' '+op+' '+row.threshold+row.unit;
+  return group('quote',make('small',row.quantity+'　·　依据 '+row.refs.map(n=>'['+n+']').join(' ')),
+    make('div',(row.expression?row.expression+'　→　':'')+rule+'　'+(row.satisfied?'满足这个数值条件':'不满足这个数值条件')));
+ });
+ return fold('查看题设数值与原件判据的比较',
+  make('p','左侧使用本次提问的数值或据此算出的差值。适用对象、工况和例外仍需单独核对。','minor'),...rows);
+}
+function quote(r){
+ return group('quote',make('small',(r.n?'['+r.n+']　':'')+r.材料编号+'　·　版本 '+r.版本+'　·　'+r.位置),make('div',r.摘句))
+}
+function empty(text){return make('div',text,'empty')}
+function example(){
+ const c=state.cases.find(x=>x.id===caseId);
+ if(!c)return;
+ $('cases').replaceChildren(...state.cases.map(x=>{
+  const b=button(x.name,()=>{caseId=x.id;example();$('report').replaceChildren()});
+  b.setAttribute('aria-pressed',String(x.id===caseId));return b
+ }));
+ $('source').replaceChildren(make('b',c.question));
+ for(const [id,doc] of Object.entries(c.documents)){
+  for(const [pos,text] of Object.entries(doc))$('source').append(group('',make('p',id+'　·　'+pos,'minor'),make('div',text)));
+ }
+}
+function entry(row,pending){
+ const e=group('entry',make('small',row.question),make('h3',row.claim),...row.refs.map(quote));
+ for(const item of row.limits)e.append(make('div','限制　'+item.claim,'limit'),...item.refs.map(quote));
+ for(const item of row.explanations){
+  const exp=fold('解释　'+item.claim,...item.refs.map(quote));exp.open=pending;e.append(exp);
+ }
+ if(!pending){
+  const b=button('带入原问题',()=>{$('question').value=row.question;$('question').focus();window.scrollTo(0,0)});
+  const controls=group('row actions',b,make('small','版本 '+row.version+'　·　'+row.id));
+  if(state.member&&row.version>1)controls.append(button('修订历史',()=>run(async()=>{
+   const versions=await request('history',{id:row.id});
+   const list=fold('仅供追溯，日常复用只使用现行版',...versions.versions.map(x=>group('quote',make('b','版本 '+x.version+(x.current?' · 现行':' · 历史')),make('p',x.claim),...[...x.limits,...x.explanations].map(c=>make('p',c.claim)),make('small',x.decided_at))));
+   list.open=true;controls.after(list);controls.lastChild.remove()
+  })));
+  e.append(controls);return e
+ }
+ for(const text of [...row.blockers,...row.review_notes])e.append(make('p',text,'note'));
+ const details=row.atoms.map(a=>make('p',a.编号+'　'+a.完整陈述));
+ for(const r of row.relations)details.push(make('p',r.依据编号+' → '+r.目标编号+'　'+r.关系+'　·　'+r.处理));
+ if(row.ontology_proposals.length)details.push(make('p','本体提案仅供查看，核准判断不会自动新增类别。','minor'));
+ for(const r of row.ontology_proposals)details.push(make('p',r.类型+'　'+(r.候选.名称||r.候选.关系||'待核')+'　'+(r.隔离?'隔离':'候选')));
+ e.append(fold('查看原子判断、关系和本体提案',...details));
+ const ck=make('input');ck.type='checkbox';ck.disabled=!row.can_accept;
+ const label=make('label','已核对原话、条件、解释及待核项');label.prepend(ck);
+ function decide(decision){
+  run(async()=>{
+   await request('decide',{id:row.id,decision,checked:ck.checked});
+   $('result').hidden=true;await refresh();
+   toast(decision==='accept'?'已核准，可换个问法查询。':'已驳回，不参与回答。')
+  });
+ }
+ const ok=button('核准',()=>decide('accept'),'primary');ok.disabled=true;
+ ck.onchange=()=>{ok.disabled=!(ck.checked&&row.can_accept)};
+ const no=button('驳回',()=>{if(confirm('驳回后本条不参与检索。确认驳回这条判断？'))decide('reject')});
+ e.append(group('row actions',label,make('span','','push'),no,ok));return e
+}
+function renderVotes(){
+ $('votes').textContent=Object.entries(votes).map(([k,t])=>t+' '+(state.feedback[k]||0)).join('　')
+}
+function draw(){
+ const {member,visible,pending}=state,demo=space==='demo';
+ $('views').hidden=!member;$('labView').hidden=!demo;$('maintView').hidden=demo;
+ $('graphView').hidden=demo;$('findOptions').hidden=demo;
+ $('mode').onchange=()=>{$('useGraph').disabled=$('mode').value!=='hybrid'};$('mode').onchange();
+ $('due').textContent=state.audit?.summary||'';
+ $('desk').classList.toggle('reader',!member);
+ $('editor').hidden=$('queue').hidden=!member;
+ $('demoPanel').hidden=!demo;$('teamPanel').hidden=demo;
+ $('useModel').hidden=demo||!state.connected;
+ $('planOption').hidden=$('useModel').hidden||!$('select').checked;
+ $('select').onchange=()=>{$('planOption').hidden=!$('select').checked;if(!$('select').checked)$('reason').checked=false};
+ $('demo').setAttribute('aria-pressed',String(demo));$('team').setAttribute('aria-pressed',String(!demo));
+ $('title').textContent=member?'核对与复用':'查询团队已核记忆';
+ $('scope').textContent=(demo?'隔离演练':'团队工作区')+'　 /　 '+(member?'完整成员':'新成员 · 只读');
+ $('availability').textContent='当前可查 '+visible.length+' 条　·　'+(demo?'演练基于历史响应，无需联网':'默认在本机检索，原文随回答展示');
+ $('count').textContent=visible.length+' 条';$('waiting').textContent=pending.length+' 条待核';
+ $('published').replaceChildren(...visible.map(r=>fold(r.claim,...[entry(r,false)])));
+ if(!visible.length)$('published').append(empty('当前范围没有可查询的判断。只有已核准、来源仍可用的内容会出现在这里。'));
+ if(!member)return;
+ renderVotes();
+ $('pending').replaceChildren(...pending.map(x=>entry(x,true)));
+ if(!pending.length)$('pending').append(empty(demo?'选择左侧材料，生成草稿后逐条核对。已处理的同一批草稿不会重复入库。':'尚无待核判断。可以从知识库对话同步整理，或在左侧输入本轮原话。'));
+ if(demo)example();else{
+  $('connection').textContent=state.connected?'已连接 DeepSeek · 管理凭据':'连接 DeepSeek';
+  $('config').open=!state.connected;
+  $('grants').replaceChildren(...state.sources.map(({id:source,preview})=>group('row',group('',make('small',source),make('div',preview)),make('span','','push'),
+    button('撤回',()=>{if(confirm('撤回后，依赖这份原话的判断和草稿将停止显示，档案仍保留。'))run(async()=>{
+     await request('withdraw',{source});$('result').hidden=true;await refresh();toast('已更新可用范围。')
+    })}))));
+  if(!state.sources.length)$('grants').append(make('small','暂无已授权的对话原话。'));
+ }
+}
+async function refresh(){state=await request('state');draw()}
+async function lookup(){
+ const q=$('question').value.trim();if(!q)return;
+ $('result').hidden=false;$('result').textContent='正在核对适用条件和原话…';
+ const select=space==='team'&&state.connected&&$('select').checked;$('select').checked=false;
+ const reason=select&&$('reason').checked;$('reason').checked=false;$('planOption').hidden=true;
+ const a=await request('ask',{question:q,mode:$('mode').value,graph:$('useGraph').checked,lessons:space==='team'&&$('lessons').checked,limit:Number($('limit').value),track:true,task:$('task').value,select,interpret:select,reason});
+ const box=$('result'),reading=a.interpretation;
+ const label=a.boundary?'仅供对照 · 当前条件尚未核实':reading?.state==='unverified'?'解读未通过核验 · 仅展示原有依据':({answered:'已核判断',clarify:'还需确认',no_evidence:'依据不足'})[a.status];
+ box.replaceChildren(make('div',label,'answerLabel'));
+ const appeal=a.appeal;
+ if(appeal){
+  const state={accepted:'两次独立核对均支持原答',rejected:'仍有依据未核实',invalid:'复议未完成'};
+  const notes=[make('p','初核疑点　'+(appeal.initial?.missing||'原回答的证据链需复查'),'minor')];
+  for(const v of appeal.reviews){
+   const title=v.stage==='appeal'?'逐步核对':'独立反查';
+   const outcome=v.supported?'原引文支持这份回答':(v.issue?.step?'第 '+v.issue.step+' 步　':'整句　')+(v.issue?.detail||'依据不足');
+   notes.push(make('p',title+'　'+outcome,'minor'));
+  }
+  box.append(fold('原答复议　·　'+(state[appeal.state]||'未完成'),...notes));
+ }
+ const follow=a.followup;
+ if(follow?.state && follow.state!=='skipped'){
+  const msg={applied:'已用新增依据重新作答并核验',no_new:'没有找到新的可用依据',unresolved:'新增材料未补齐关键证据',unverified:'补查后的解读未通过核验',stopped:'缺少可继续查找的线索',invalid:'补查条件未通过检查',stale:'依据版本已变，请重新查询'};
+  const reasons={missing_link:'关键依据缺失',identity:'对象身份不明',scope:'适用范围或时间不明',conflict:'依据冲突',mismatch:'关系或方向不符',unsupported:'引文支持不足'};
+  const gaps=[...new Set((reading?.gaps||[]).map(x=>x.missing||reasons[x.reason]).filter(Boolean))];
+  box.append(fold('补查记录　·　'+(msg[follow.state]||'保留首次结果'),
+    make('p',follow.query?'查询词　'+follow.query:'未执行第二次检索','minor'),
+    make('p','首轮 '+follow.retained+' 条，补查找到 '+follow.added+' 条新材料。'+(gaps.length?'仍需核对　'+gaps.join('、'):''),'minor')));
+ }
+ if(a.stale?.length)box.append(fold('时效提醒　'+a.stale.length+' 条',...a.stale.map(x=>make('p',x.claim+'　'+x.reason))));
+ if(a.additional_sources?.length)box.append(fold('同一结论的其他依据',...a.additional_sources.flatMap(x=>x.refs.map(quote))));
+ if(reading?.state==='shown'){
+  box.append(make('small','AI 解读 · 可按编号核对原话'),make('p',reading.text,'memoryText aiReading'));
+  for(const v of a.notices||[])box.append(make('p',v,'minor'));
+  if(a.reasoning?.route?.length){
+   const vias={quote:'核对原文',deduce:'按条件推导',compute:'计算',contrast:'对照',gap:'待补依据'};
+   const rows=a.reasoning.route.map((s,i)=>make('div',(i+1)+' · '+vias[s.via]+'　'+a.reasoning.goals[s.goal-1]+' '+s.refs.map(n=>'['+n+']').join('')+(s.depends.length?'　沿用步骤 '+s.depends.join('、'):''),'quote'));
+   box.append(fold('查看各分问的依据和核对步骤',...rows))
+  }
+  if(a.reasoning?.proofs?.length){
+   const rows=a.reasoning.proofs.map(p=>make('div',p.formula+'　'+p.refs.map(n=>'['+n+']').join(''),'quote'));
+   box.append(fold('已验算的代数关系',...rows))
+  }
+  if(a.reasoning?.results?.length){
+   const value=x=>typeof x==='string'?x:((x.src==='q'?'题设':'['+x.src+']')+' '+x.text);
+   const rows=a.reasoning.results.map(s=>make('div',s.id+'　'+s.op+' ('+s.args.map(value).join('，')+') → '+(s.value===true?'成立':s.value===false?'不成立':s.value+s.unit),'quote'));
+   box.append(fold('查看原文、题设与逐步计算',...rows))
+  }
+  if(reading.comparisons?.length)box.append(ruleCheck(reading.comparisons));
+  if(reading.details)box.append(fold('展开相关背景与其他分支',make('p',reading.details,'memoryText aiDetails')));
+  box.append(fold('查看全部已核判断和适用条件',make('p',a.answer,'memoryText')));
+ }else{
+  if(reading&&reading.state!=='skipped')box.append(make('p','本次解读未通过核对，保留已核判断。','note'));
+  box.append(make('p',a.answer,'memoryText'));
+ }
+ if(a.notice)box.append(make('p',a.notice,'minor'));
+ if(a.permissions){
+  const {read,advise,execute}=a.permissions;
+  const lines=[['查阅',read],['提出建议',advise],['执行仿真',execute]].map(([label,x])=>make('p',label+'　·　'+x.reason,'minor'));
+  box.append(fold('本次可用范围　·　'+(read.allowed?'可查阅':'依据不足')+'　/　'+(advise.allowed?'可在条件内建议':'未开放建议')+'　/　未执行',...lines));
+ }
+ if(a.model_status==='fallback')box.append(make('p','模型筛选未通过，以下为本机核对结果。','note'));
+ if(a.status==='no_evidence' && (a.graph?.related?.length || a.lessons?.lessons?.length)){
+  box.append(make('p','检索找到了相关记录，但还不能确认它们能共同支持这个答案。以下路径和原话仅供逐条核对。','note'))
+ }
+ if(a.graph){
+  const g=a.graph,items=g.related.map(x=>fold((x.additional?'关联补入':'也有路径')+' · '+(x.used?'回答已采用':'仅供查看')+'　'+x.claim,
+    make('p',x.question,'minor'),...x.paths.map(s=>make('p',s,'limit')),...x.refs.map(quote),
+    ...x.limits.flatMap(t=>[make('b','适用限制　'+t.claim),...t.refs.map(quote)]),
+    ...x.explanations.flatMap(t=>[make('p','说明　'+t.claim),...t.refs.map(quote)])));
+  if(items.length){
+   const links=fold('知识关联　·　沿关系补入 '+g.added+' 条',make('p','路径说明如何找到相关记录。采用前仍需核对工况和原话。','minor'),...items);
+   links.open=g.added>0;box.append(links)
+  }else box.append(make('p',g.edges?'本次没有额外的关联路径。':'当前可查范围还没有已审核的知识连线。','minor'))
+ }
+ if(a.lessons){
+  const d=a.lessons;
+  const pane=group('entry',make('h3','过往尝试与经验'),
+    make('p',d.model_status==='applied'?'分栏由模型建议，逐条回看原话。同一栏中的不同试验不能混为一次。':
+     (d.model_status==='fallback'?'分栏未通过核对，保留原始摘句。':'按判断展示原始摘句，未调用模型分栏。'),'minor'));
+  for(const x of d.lessons){
+   const tags=[['worked','有效'],['failed','未奏效'],['uncertain','结果未定']].filter(([k])=>x[k]?.length).map(([,label])=>label);
+   const card=fold((tags.length?'建议分栏 · '+tags.join('、')+'　':'')+x.claim,make('small','判断版本 '+x.version));
+   card.open=tags.length>0;
+   if(d.model_status==='applied'){
+    for(const [k,label] of Object.entries({conditions:'当时的条件',tried:'尝试',worked:'有效',failed:'未奏效',uncertain:'结果未定',boundaries:'复用限制'})){
+     if(x[k]?.length)card.append(make('b',label),...x[k].map(quote))
+    }
+    if(!x.tried.length)card.append(make('p','未标出尝试。','minor'));
+    if(!x.worked.length&&!x.failed.length&&!x.uncertain.length)card.append(make('p','未标出试验结果。','minor'));
+    if(!x.conditions.length&&!x.boundaries.length)card.append(make('p','适用范围还需核对。','minor'))
+   }
+   card.append(fold('核对全部原话',...x.quotes.map(quote)));pane.append(card)
+  }
+  if(!d.lessons.length)pane.append(empty('本次没有可回看的判断。'));
+  box.append(pane)
+ }
+ if(a.citations.length)box.append(fold('逐条核对出处　'+a.citations.length+' 处',...a.citations.map(quote)));
+ if(a.matches.length)box.append(fold('查看召回和筛选　'+a.matches.length+' 条',...a.matches.map(x=>make('p',(x.used?'采用':'未采用')+'　·　'+x.match+'　'+x.claim))));
+ const feedback=group('row actions',make('small','本次回答'));
+ for(const [choice,label] of Object.entries(votes)){
+  feedback.append(button(label,()=>run(async()=>{
+   await request('feedback',{query_id:a.query_id,choice});
+   feedback.replaceChildren(make('small','已记录“'+label+'”，原判断保持不变。'));
+   if(state.member){state.feedback=(await request('state')).feedback;renderVotes()}
+  })));
+ }
+ box.append(feedback)
+}
+async function form(data){
+ const target=$('report');target.textContent=space==='demo'?'正在核对实测请求…':'正在分析并核对旧记忆，请稍候…';
+ try{
+  const x=await request('form',data);
+  $('result').hidden=true;
+  await refresh();
+  target.textContent=(space==='demo'?'历史响应 ':'模型调用 ')+x.calls+' 次，形成 '+x.proposed+' 条判断、'+x.linked+' 条关系提案。'
+   +(space==='demo'?'本次回放沿用存档时的候选范围。':'本体匹配 '+x.ontology_pairs+' 对，其中补查 '+x.extra_pairs+' 对，新增 '+x.extra_links+' 条待核关联。')
+   +(x.limited?'已达到本轮本体补查范围，仍有判断待核对。':'')
+   +(x.isolated?'隔离本体提案 '+x.isolated+' 条。':'')+(x.missing?'存在待澄清项，核准前请检查。':'')
+   +(x.held?'暂缓 '+x.held+' 条。':'')+(!state.pending.some(r=>r.batch_id===x.batch)?'该批次已处理。':'');
+  if(space==='demo'&&x.preview?.length){
+   const entries=x.preview.map(h=>{
+    const why=[...h.共同关系.map(v=>v.join(' → ')),...h.共同概念].join('、');
+    return group('',make('b',(h.补查?'本体补查':'已有对照')+' · '+h.编号.join(' 与 ')),
+     make('p','共同线索　'+why,'minor'),...h.编号.map(k=>make('p',k+'　'+x.atoms[k])));
+   });
+   target.append(fold('新版本体对照预览 · '+entries.length+' 对判断',
+    make('p','本机重新筛选了值得核对的判断。补查项尚未交给模型，不会改动上面的历史结果。'),...entries));
+  }
+  if(space==='team'){$('message').value='';$('send').checked=false}
+  if($('queue').getBoundingClientRect().top<0)window.scrollTo(0,0);
+ }catch(e){target.textContent='本轮未提交。';throw e}
+}
+function switchSpace(){
+ run(async()=>{
+  const hash=location.hash.slice(1);
+  space=hash==='team'||hash.startsWith('team=')?'team':'demo';
+  $('report').replaceChildren();$('question').value=$('secret').value='';$('select').checked=$('send').checked=false;
+  $('result').replaceChildren();$('result').hidden=true;$('desk').hidden=true;
+  await refresh();$('desk').hidden=false;
+  $('home').hidden=false;$('secondary').replaceChildren();$('secondary').hidden=true;
+  for(const el of $('views').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.id==='homeView'));
+  if(hash.startsWith('team=')){$('question').value=decodeURIComponent(hash.slice(5));await lookup()}
+ });
+}
+for(const id of ['demo','team'])$(id).onclick=()=>{if(!busy&&id!==space)location.hash=id};
+$('replay').onclick=()=>run(()=>form({case:caseId}));
+$('live').onsubmit=ev=>{ev.preventDefault();run(()=>form({question:$('topic').value,message:$('message').value,send:$('send').checked}))};
+$('ask').onsubmit=ev=>{ev.preventDefault();run(lookup)};
+for(const id of ['connect','disconnect'])$(id).onclick=()=>run(async()=>{
+ const key=id==='connect'?$('secret').value.trim():'';$('secret').value='';
+ if(id==='connect'&&!key)throw Error('请先填写本次运行的 API 密钥。');
+ await api('connection',{key});await refresh()
+});
+window.addEventListener('hashchange',switchSpace);
+window.addEventListener('DOMContentLoaded',switchSpace);

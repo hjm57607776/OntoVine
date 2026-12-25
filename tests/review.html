@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="local-key" content="@@token@@"><title>第三阶段人工验证 · 团队知识库</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/review.css"><script src="/review.js" defer></script></head>
+<body><header><div class="wrap row"><b>团队知识库</b><span class="path">人工验证</span><span class="push"></span><span class="live">独立临时库</span><button id="home" hidden>返回首页</button><button id="close">退出核验</button></div></header>
+<main class="wrap">
+<div id="alert" hidden role="alert"></div>
+<div id="menu">
+<div class="title"><p class="kicker">阶段 03　 /　 人工验证</p><h1>选择本轮要核对的内容</h1></div>
+<div class="two">
+<section><div class="bar"><span class="tag">B06　/　术语审查</span><h2>两个词，是否表达同一件事？</h2></div>
+<div class="reader"><p>先请熟悉业务的人独立判断，再看程序能否找到相同或相近叫法。用已有定义作对照，每条只测一对。可连续记录多条。</p><button class="primary" id="enterB">开始核对术语</button></div></section>
+<section><div class="bar"><span class="tag">D08　/　实际帮助</span><h2>一次纠错，能否减少下一次误判？</h2></div>
+<div class="reader"><p>主持人先随机分配组别。两组使用相同的 B 批教学资料和作答时间。每人只做一组，初答锁定后再进行复查。</p><div class="row"><button id="control">甲组 · 自行复查</button><button id="assisted" class="primary">乙组 · 经验辅助</button></div></div></section>
+</div><p class="foot">请用匿名编号。所有测试记录仅留在本次页面，需留档请先导出 CSV。关闭核验或空闲三小时后临时库清除。请勿在此输入敏感资料。</p></div>
+<div id="terms" hidden>
+<div class="row title"><div><p class="kicker">B06　 /　 同一个词要连同原句一起看</p><h1>先作判断，再查候选</h1></div><span class="push"></span><button id="example">填一条练习</button><button id="exportB" class="primary" disabled>导出本轮记录</button></div>
+<div class="work"><section class="pad"><form id="termForm">
+<div class="two"><label>应用场景<select id="scene"><option>流体仿真计算</option><option>理论研究</option><option>知识问答</option></select></label><label>材料代号与位置<input required id="ref" placeholder="文献编号、章节或实验记录位置" maxlength="110"></label></div>
+<div class="two"><label>对照名称<input id="left" required maxlength="45" placeholder="已有术语或概念"></label><label>材料中的叫法<input id="right" required maxlength="45"></label></div>
+<label>两处原意与关键条件<textarea id="context" required rows="2" maxlength="480" placeholder="对象、单位或语境有何相同和不同？"></textarea></label>
+<div class="two"><label>研究人员独立判断<select id="truth" required><option value="">请先选一项</option><option>复用已有定义</option><option>补别名</option><option>新增子类</option><option>另建概念</option><option>仅新增一条记录</option><option>暂无法判断</option></select></label><label>判断理由<input id="why" required maxlength="240" placeholder="为什么可以共用，或哪里必须分开？"></label></div>
+<button class="primary" id="probe">锁定判断并查候选</button>
+</form>
+<form id="verdict" hidden><p id="candidate" class="callout"></p><label>复查结论<select required id="decision"><option value="">核对后再选</option><option>处理合理</option><option>漏掉应匹配项</option><option>错误提示等同</option><option>近名提示无帮助</option><option>证据不足待定</option></select></label>
+<label>复核理由或分歧<input id="comment" maxlength="210" required></label><button class="primary">记录本条</button></form>
+</section><section class="pad"><h2>本轮记录</h2><p class="tip">程序只比较两处名称，不读原句作语义裁决。近名候选只是提醒。若专家意见不一致，保留待定。</p><div id="log"></div></section></div>
+</div>
+<div id="evaluation" hidden>
+<div class="row title"><div><p class="kicker">D08　 /　 教学材料 · 未执行仿真</p><h1>核对 B 批的斯特劳哈尔数</h1></div><span class="push"></span><span class="badge" id="phase">第一步　独立判断</span></div>
+<div class="work"><section class="pad"><div id="tabs" class="row"></div><p class="tip">可切换原件。左侧标号按物理行计算，表头也算一行。</p><div id="doc"></div></section>
+<section class="pad"><h2 id="prompt">依据原件作答</h2><p class="tip">按 P1 的定义计算 B 批 St，写明取值与依据。可以用普通计算器，无法确定的数值可留空，请在理由中说明。</p>
+<div id="notes"></div>
+<form id="reply"><label>匿名编号<input id="person" required maxlength="24" placeholder="例如 T07"></label>
+<div class="two"><label>参考速度（m/s）<input id="speed" type="number" min="0.00000001" step="any"></label><label>完整周期数<input id="periods" type="number" min="1" step="1"></label></div>
+<div class="two"><label>频率（Hz）<input id="freq" type="number" min="0.00000001" step="any"></label><label>St（至少四位小数）<input id="st" type="number" min="0.00000001" step="any"></label></div>
+<label id="whyD">判断理由、材料编号和位置<textarea id="reason" required rows="3" maxlength="520"></textarea></label>
+<label id="extra" hidden>哪条核对改变了你的判断？有无多余或错误提示？<textarea id="effect" rows="2" maxlength="380"></textarea></label>
+<button id="commit" class="primary">锁定初答，进入复查</button></form>
+<div id="end" hidden><div id="summary"></div><button class="primary" id="exportD">导出个人核对记录</button></div>
+</section></div></div>
+</main></body></html>

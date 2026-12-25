@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="592" viewBox="0 0 960 592" style="display:block;margin:auto;max-width:100%;height:auto;max-height:100vh" role="group" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">知藤 · OntoVine · 系统逻辑架构</title>
+  <desc id="desc">三层记忆、动态本体与知识关联构成记忆核心。访问授权、来源追溯和评测贯穿各层。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto">
+    <path d="M0 0L10 5L0 10Z" fill="#157660"/></marker>
+    <marker id="down" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto">
+    <path d="M0 0L10 5L0 10Z" fill="#648298"/></marker>
+    <marker id="compare" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto">
+    <path d="M0 0L10 5L0 10Z" fill="#a46018"/></marker>
+    <style>
+      text { font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; fill:#203c46; font-size:13px }
+      .head { font-size:16px; font-weight:700 }
+      .label { font-size:14px; font-weight:700 }
+      .sub { font-size:12px; fill:#466364 }
+      .jade { fill:#106557 }
+      .blue { fill:#315e7a }
+      .amber { fill:#885827 }
+      .light { fill:white }
+      .module { cursor:pointer; outline:none }
+      .module:hover > .tile, .module:focus > .tile { stroke:#077969; stroke-width:2 }
+      .info { visibility:hidden; pointer-events:none }
+      .module:focus > .info { visibility:visible }
+    </style>
+  </defs>
+<rect x="0" y="0" width="960" height="592" rx="7" fill="white" stroke="none"/>
+<rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">使用边界</text>
+    <text x="166" y="556" text-anchor="start" class="">跨材料检索使用已核实的关联。回答保留适用条件、版本和原始出处。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">本体与记忆的修改需经审核。独立复核可检查当前知识和已经展示的回答。</text>
+<rect x="90" y="3" width="780" height="61" rx="7" fill="#f4f7f7" stroke="#d0dddf"/>
+<text x="144" y="39" text-anchor="middle" class="head ">业务接入</text>
+<rect x="90" y="71" width="780" height="61" rx="7" fill="#f4f7f7" stroke="#d0dddf"/>
+<text x="144" y="107" text-anchor="middle" class="head ">记忆管理</text>
+<rect x="90" y="139" width="780" height="318" rx="7" fill="#eaf6f2" stroke="#9bcdbc"/>
+<text x="144" y="162" text-anchor="middle" class="head jade">记忆核心</text>
+<rect x="90" y="464" width="780" height="61" rx="7" fill="#eff5fa" stroke="#ccdeea"/>
+<text x="144" y="500" text-anchor="middle" class="head blue">存储与执行</text>
+  <g class="module" id="govern" tabindex="0" aria-label="可信治理">
+    <rect x="3" y="3" width="78" height="522" rx="8" fill="#edf7f3" stroke="#c1ded2" class="tile"/>
+    <text x="42" y="47" text-anchor="middle" class="label jade">可信治理</text>
+    <text x="42" y="68" text-anchor="middle" class="sub jade">贯穿全程</text>
+    <text x="42" y="130" text-anchor="middle" class="">访问授权</text>
+    <path d="M42 147v33" stroke="#c1ded2" stroke-width="1.5"/>
+    <text x="42" y="212" text-anchor="middle" class="">来源追溯</text>
+    <path d="M42 229v33" stroke="#c1ded2" stroke-width="1.5"/>
+    <text x="42" y="294" text-anchor="middle" class="">版本核验</text>
+    <path d="M42 311v33" stroke="#c1ded2" stroke-width="1.5"/>
+    <text x="42" y="376" text-anchor="middle" class="">复核发布</text>
+    <path d="M42 393v33" stroke="#c1ded2" stroke-width="1.5"/>
+    <text x="42" y="458" text-anchor="middle" class="">暂停恢复</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">可信治理</text>
+    <text x="166" y="556" text-anchor="start" class="">每次读取都按当前可见范围核对来源与版本。确认内容、核准本体和执行修订分别留痕。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">当前版本使用本机角色模拟授权，企业身份认证与项目授权仍需接入。</text></g>
+  </g>
+  <g class="module" id="evaluate" tabindex="0" aria-label="评测回归">
+    <rect x="879" y="3" width="78" height="522" rx="8" fill="#fcf6eb" stroke="#edd7af" class="tile"/>
+    <text x="918" y="47" text-anchor="middle" class="label amber">评测回归</text>
+    <text x="918" y="68" text-anchor="middle" class="sub amber">贯穿全程</text>
+    <text x="918" y="130" text-anchor="middle" class="">场景验证</text>
+    <path d="M918 147v33" stroke="#edd7af" stroke-width="1.5"/>
+    <text x="918" y="212" text-anchor="middle" class="">证据覆盖</text>
+    <path d="M918 229v33" stroke="#edd7af" stroke-width="1.5"/>
+    <text x="918" y="294" text-anchor="middle" class="">关联消融</text>
+    <path d="M918 311v33" stroke="#edd7af" stroke-width="1.5"/>
+    <text x="918" y="376" text-anchor="middle" class="">错误回放</text>
+    <path d="M918 393v33" stroke="#edd7af" stroke-width="1.5"/>
+    <text x="918" y="458" text-anchor="middle" class="">版本回归</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">评测回归</text>
+    <text x="166" y="556" text-anchor="start" class="">检查是否找齐证据、回答是否满足条件、过期结论是否被误用，以及纠错后能否恢复。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">同题对照和消融实验用于定位变化，答案命中率与证据支持程度分别统计。</text></g>
+  </g>
+  <g class="module" id="qa" tabindex="0" aria-label="知识库问答">
+    <rect x="198" y="10" width="216" height="47" rx="5" fill="white" stroke="#cfdddc" class="tile"/>
+    <text x="210" y="29" text-anchor="start" class="label ">知识库问答</text>
+    <text x="210" y="47" text-anchor="start" class="sub">手册条款、条件、历史解释</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">知识库问答</text>
+    <text x="166" y="556" text-anchor="start" class="">从获准资料中找当前结论和对应条款，保留版本、脚注和不确定性。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">只有材料支持，才能把回答中的判断当成可复用的知识。</text></g>
+  </g>
+  <g class="module" id="compute" tabindex="0" aria-label="流体仿真与计算指导">
+    <rect x="421" y="10" width="216" height="47" rx="5" fill="white" stroke="#cfdddc" class="tile"/>
+    <text x="433" y="29" text-anchor="start" class="label ">流体仿真与计算指导</text>
+    <text x="433" y="47" text-anchor="start" class="sub">工况、经验、复算与检查</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">流体仿真与计算指导</text>
+    <text x="166" y="556" text-anchor="start" class="">从历史试算查找适用工况、处理方法与成败记录，必要时回查计算原件。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">保留经验的适用范围与复算依据，原始采样数据留在原件中。</text></g>
+  </g>
+  <g class="module" id="research" tabindex="0" aria-label="理论研究">
+    <rect x="644" y="10" width="216" height="47" rx="5" fill="white" stroke="#cfdddc" class="tile"/>
+    <text x="656" y="29" text-anchor="start" class="label ">理论研究</text>
+    <text x="656" y="47" text-anchor="start" class="sub">假设、证据、反例与边界</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">理论研究</text>
+    <text x="166" y="556" text-anchor="start" class="">同一个研究问题下可以有相互支持或相互制约的判断。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">文献原话、研究者解释和模型推断需要分别核对，证据不足时保留疑问。</text></g>
+  </g>
+  <g class="module" id="formation" tabindex="0" aria-label="形成与写入">
+    <rect x="198" y="78" width="216" height="47" rx="5" fill="white" stroke="#cfdddc" class="tile"/>
+    <text x="210" y="97" text-anchor="start" class="label ">形成与写入</text>
+    <text x="210" y="115" text-anchor="start" class="sub">分析员提取判断，整理员组织草稿</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">形成与写入</text>
+    <text x="166" y="556" text-anchor="start" class="">先从原文提取可独立核对的原子判断，再对照已有概念、关系与旧判断，提议补充或复用。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">复合记忆草稿按问题组织。记忆内容和本体提案分别审核。</text></g>
+  </g>
+  <g class="module" id="upkeep" tabindex="0" aria-label="演化与维护">
+    <rect x="421" y="78" width="216" height="47" rx="5" fill="white" stroke="#cfdddc" class="tile"/>
+    <text x="433" y="97" text-anchor="start" class="label ">演化与维护</text>
+    <text x="433" y="115" text-anchor="start" class="sub">日常维护与统一梦境复核</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">演化与维护</text>
+    <text x="166" y="556" text-anchor="start" class="">主控按风险分派任务，复核员独立检查原子、知识关联、复合记忆、类别继承和历史解读。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">日常维护检查时效与专题依赖。梦境沿引用追查影响，修订和类别继承需成员审核。</text></g>
+  </g>
+  <g class="module" id="search" tabindex="0" aria-label="检索与使用">
+    <rect x="644" y="78" width="216" height="47" rx="5" fill="white" stroke="#cfdddc" class="tile"/>
+    <text x="656" y="97" text-anchor="start" class="label ">检索与使用</text>
+    <text x="656" y="115" text-anchor="start" class="sub">混合检索、关系补查与证据复议</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">检索与使用</text>
+    <text x="166" y="556" text-anchor="start" class="">文字与向量检索找出候选，本体提供关联路径。复议时可用这条路径核对已引用的原文能否支持回答。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">路径相连只说明有查证线索。能否采用结论，仍取决于当前工况、权限、版本和原文。</text></g>
+  </g>
+<path d="M103 172H857" stroke="#bdded4"/>
+<text x="200" y="161" text-anchor="start" class="jade">三层记忆与动态本体</text>
+  <g class="module" id="source" tabindex="0" aria-label="原始记忆">
+    <rect x="104" y="184" width="176" height="68" rx="7" fill="white" stroke="#aecfc6" class="tile"/>
+    <text x="192" y="209" text-anchor="middle" class="label jade">原始记忆</text>
+    <text x="192" y="234" text-anchor="middle" class="">原件、会话、工具结果</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">原始记忆</text>
+    <text x="166" y="556" text-anchor="start" class="">一份原件可以产生多条判断，判断引用原来那句话的版本和位置。原始记录也可以是团队授权保留的对话和工具结果。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">分析员先按原文提取，暂时不要求新判断符合已有的本体分类。</text></g>
+  </g>
+<path d="M192 253V296" stroke="#157660" fill="none" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <text x="202" y="279" text-anchor="start" class="sub jade">提取</text>
+  <g class="module" id="atom" tabindex="0" aria-label="原子记忆">
+    <rect x="104" y="298" width="176" height="146" rx="7" fill="white" stroke="#aecfc6" class="tile"/>
+    <text x="192" y="322" text-anchor="middle" class="label jade">原子记忆</text>
+    <path d="M117 333H267" stroke="#cbdfdb"/>
+    <rect x="118" y="343" width="20" height="20" rx="5" fill="#e8f1f9" stroke="none"/>
+    <text x="128" y="358" text-anchor="middle" class="sub blue">1</text>
+    <text x="146" y="358" text-anchor="start" class="">单条判断</text>
+    <rect x="118" y="372" width="20" height="20" rx="5" fill="#e8f1f9" stroke="none"/>
+    <text x="128" y="387" text-anchor="middle" class="sub blue">2</text>
+    <text x="146" y="387" text-anchor="start" class="">适用条件</text>
+    <rect x="118" y="401" width="20" height="20" rx="5" fill="#e8f1f9" stroke="none"/>
+    <text x="128" y="416" text-anchor="middle" class="sub blue">3</text>
+    <text x="146" y="416" text-anchor="start" class="">原文引文与版本</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">原子记忆</text>
+    <text x="166" y="556" text-anchor="start" class="">每条原子记忆只表达一个可独立核对的判断，保留条件和原话。先确定它说了什么，再判断它与其他记忆有什么联系。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">同一条原子既可以给本体建模提供材料，也可以成为复合记忆中的结论、限制或解释。</text></g>
+  </g>
+<path d="M281 323H322V232H361" stroke="#157660" fill="none" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <text x="322" y="220" text-anchor="middle" class="sub jade">建模</text>
+  <g class="module" id="ontology" tabindex="0" aria-label="动态本体">
+    <rect x="363" y="184" width="245" height="91" rx="7" fill="#d6efe6" stroke="#80bca8" class="tile"/>
+    <text x="485.5" y="208" text-anchor="middle" class="head jade">动态本体</text>
+    <text x="485.5" y="233" text-anchor="middle" class="">从原子判断建立概念与关系</text>
+    <text x="485.5" y="257" text-anchor="middle" class="sub jade">跨批归纳类别层级，审核后继承</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">动态本体</text>
+    <text x="166" y="556" text-anchor="start" class="">整理员先核对原子判断，再对照已审核的类别定义和不同批次的实例，提出可能的父子关系。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">复核员检查同名、角色、继承方向与反例。共用实例只提供线索，不能据此把某条结论推广到整类对象。</text></g>
+  </g>
+<path d="M281 388H361" stroke="#157660" fill="none" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <text x="321" y="376" text-anchor="middle" class="sub jade">原文与对照</text>
+<path d="M383 276V325" fill="none" stroke="#a46018" stroke-width="2.2" marker-end="url(#compare)"/>
+    <text x="398" y="296" text-anchor="start" class="amber">按概念和关系补查</text>
+    <text x="398" y="315" text-anchor="start" class="amber">值得一起核对的判断</text>
+  <g class="module" id="composite" tabindex="0" aria-label="复合记忆">
+    <rect x="692" y="184" width="164" height="260" rx="7" fill="white" stroke="#aecfc6" class="tile"/>
+    <text x="774" y="211" text-anchor="middle" class="head jade">复合记忆</text>
+    <text x="774" y="236" text-anchor="middle" class="label">围绕同一个问题</text>
+    <path d="M706 250H842" stroke="#cbdfdb"/>
+    <text x="708" y="278" text-anchor="start" class="label">多条结论</text>
+    <text x="708" y="299" text-anchor="start" class="sub">各自的适用范围</text>
+    <path d="M706 313H842" stroke="#cbdfdb"/>
+    <text x="708" y="339" text-anchor="start" class="label">证据与解释</text>
+    <text x="708" y="360" text-anchor="start" class="sub">引文与关联依据</text>
+    <path d="M716 372v23h10" fill="none" stroke="#78aa9b" stroke-width="1.5"/>
+    <rect x="728" y="373" width="116" height="55" rx="6" fill="#e9f5ef" stroke="none"/>
+    <text x="786" y="395" text-anchor="middle" class="jade">复核状态</text>
+    <text x="786" y="414" text-anchor="middle" class="sub jade">修订与失效记录</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">复合记忆</text>
+    <text x="166" y="556" text-anchor="start" class="">围绕一个问题排列多条结论，不同适用范围可以并列。解释和限制只附在它们真正修饰的结论下。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">程序按已核关系与待核提案组织草稿，模型可排序或建议暂缓。草稿经核实后才能用于正式回答。</text></g>
+  </g>
+<path d="M609 388H690" stroke="#157660" fill="none" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <text x="649" y="376" text-anchor="middle" class="sub jade">按问题组织</text>
+  <g class="module" id="graph" tabindex="0" aria-label="知识关联">
+    <rect x="363" y="327" width="245" height="117" rx="7" fill="white" stroke="#aecfc6" class="tile"/>
+    <text x="485.5" y="351" text-anchor="middle" class="label jade">知识关联</text>
+    <path d="M376 362H595" stroke="#cbdfdb"/>
+    <text x="485.5" y="385" text-anchor="middle" class="">跨材料的判断与依据</text>
+    <text x="485.5" y="408" text-anchor="middle" class="">条件、解释与冲突关系</text>
+    <text x="485.5" y="431" text-anchor="middle" class="sub">来源、方向与有效范围</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">知识关联</text>
+    <text x="166" y="556" text-anchor="start" class="">知识关联记录判断之间的关系与对应引文，支持跨资料检索和回答核验。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">仅共享概念或实例名不能证明两条判断之间存在直接的证据关系。</text></g>
+  </g>
+  <g class="module" id="original" tabindex="0" aria-label="原件与会话档案">
+    <rect x="198" y="471" width="216" height="47" rx="5" fill="white" stroke="#ccdeea" class="tile"/>
+    <text x="210" y="490" text-anchor="start" class="label blue">原件与会话档案</text>
+    <text x="210" y="508" text-anchor="start" class="sub">受控材料、版本和调用记录</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">原件与会话档案</text>
+    <text x="166" y="556" text-anchor="start" class="">原始记忆的可追溯载体。证据位置能定位到原件段落、消息或工具结果。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">原件与用户数据由本地独立保管，代码仓库只随附教学样例。</text></g>
+  </g>
+  <g class="module" id="core" tabindex="0" aria-label="记忆与本体主库">
+    <rect x="421" y="471" width="216" height="47" rx="5" fill="white" stroke="#ccdeea" class="tile"/>
+    <text x="433" y="490" text-anchor="start" class="label blue">记忆与本体主库</text>
+    <text x="433" y="508" text-anchor="start" class="sub">判断、关系、版本与审核记录</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">记忆与本体主库</text>
+    <text x="166" y="556" text-anchor="start" class="">本机原型使用多份 SQLite 存储保存记忆批次、复核决定、本体定义和修订事件。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">当前查询可见的内容受原文版本、授权和修订状态约束。</text></g>
+  </g>
+  <g class="module" id="derived" tabindex="0" aria-label="检索与后台任务">
+    <rect x="644" y="471" width="216" height="47" rx="5" fill="white" stroke="#ccdeea" class="tile"/>
+    <text x="656" y="490" text-anchor="start" class="label blue">检索与后台任务</text>
+    <text x="656" y="508" text-anchor="start" class="sub">索引、图谱视图、任务与日志</text>
+    <g class="info">
+    <rect x="3" y="533" width="954" height="56" rx="7" fill="#f6f9f8" stroke="#d3e0dd"/>
+    <rect x="14" y="543" width="133" height="36" rx="6" fill="#215e54" stroke="none"/>
+    <text x="80.5" y="566" text-anchor="middle" class="label light">检索与后台任务</text>
+    <text x="166" y="556" text-anchor="start" class="">图谱按当前已核判断与定义构建，向量和检索索引用于定位资料。后台任务记录增量归纳与专题刷新状态。</text>
+    <text x="166" y="576" text-anchor="start" class="sub">失效的检索视图可以重建，不能凭索引副本恢复已被撤回的内容。</text></g>
+  </g>
+</svg>

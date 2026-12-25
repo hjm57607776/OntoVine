@@ -1,0 +1,290 @@
+{
+  "C": {
+    "path": "08 流体仿真扩展/C工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "8e0cdd10a02d23700d680b751245bde3a3df8f3d946f077354e069d8900f25d8"
+  },
+  "C-CL": {
+    "path": "08 流体仿真扩展/C升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "b76fdf58646d20e7dddb6f681d0ad9857ae1552197482895e1eda0d454ef6cda"
+  },
+  "D": {
+    "path": "08 流体仿真扩展/D工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "eade65084cbd0a425754a3013b3387f4bb1ca8f3eb32bde97c9884c7ac2cf7bb"
+  },
+  "D-CL": {
+    "path": "08 流体仿真扩展/D升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "34f497fc255973f1858a9522e72604fb2f12354adee1d463e6a19e4cd9f5397e"
+  },
+  "E": {
+    "path": "08 流体仿真扩展/E工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "448d1e370f0b2faf0bc1c4086ec5acdb0732989a9811949279a5523d14b841a8"
+  },
+  "E-CL": {
+    "path": "08 流体仿真扩展/E升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "00005a48e22c9afd6b4bc8122ec2f996e4eccf0eba9e0fcb75e2345eed7c98f6"
+  },
+  "F": {
+    "path": "08 流体仿真扩展/F工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "a1f1f6419f8c1bae5431cb84e05a69920f3a335918b65ffd048042580d1f4973"
+  },
+  "F-CL": {
+    "path": "08 流体仿真扩展/F升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "b41ae9681e085be2acfeb844954ac04ba1a555d7aa804e782579ed3345742580"
+  },
+  "X01": {
+    "path": "08 流体仿真扩展/X01工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "72abdffbc97af0dd86bd1f57f0615481f307303af2198e34c30151746c9bf501"
+  },
+  "X01-CL": {
+    "path": "08 流体仿真扩展/X01升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "1e95e7d5f93b1edf571cf8ccdda0be36dd5fa692605bd35238e04c79daf881fd"
+  },
+  "X02": {
+    "path": "08 流体仿真扩展/X02工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "e5538ccd2ad18b93539d40c965f3930318bc571a95e55fa4770878824e24ae44"
+  },
+  "X02-CL": {
+    "path": "08 流体仿真扩展/X02升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "baa29571c5d0a8e6b37ba6da3947ee4129b90d0b2ded7402f0b468aab2ba21f8"
+  },
+  "X03": {
+    "path": "08 流体仿真扩展/X03工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "cb60899c7aa4ce986414be0220b8df4453d2a7325edaa53507642b70d532abc1"
+  },
+  "X03-CL": {
+    "path": "08 流体仿真扩展/X03升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "807a7343e778e657323d82fd8982f527c51786406861d247ee44a4adb2d79cfc"
+  },
+  "X04": {
+    "path": "08 流体仿真扩展/X04工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "3487f01c35ff9e928506a1896303c344b3d54ac27d51781c653895fee5e21166"
+  },
+  "X04-CL": {
+    "path": "08 流体仿真扩展/X04升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "c3b8f96a014c1774db6a5f6e6e061790ff2ae2476536cfb5f7ccb3201d77b687"
+  },
+  "X05": {
+    "path": "08 流体仿真扩展/X05工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "544ed062c59a2589363bc10dba24f58c470df6c062ba47f279089f76407d82bf"
+  },
+  "X05-CL": {
+    "path": "08 流体仿真扩展/X05升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "e0bca462212478d3ce9b6230046207dd733270ce704d5414f9b7757c8f8ff7ad"
+  },
+  "X06": {
+    "path": "08 流体仿真扩展/X06工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "4ebb74965cbaf06f3e79d7e21745369284bda19a55f9271cc0a26f38331f248c"
+  },
+  "X06-CL": {
+    "path": "08 流体仿真扩展/X06升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "c0baf62291a2c2d98d622e3b1ee50614a3cb1f074d927292e059454e56be1697"
+  },
+  "X07": {
+    "path": "08 流体仿真扩展/X07工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "cf30398e0861fcb8d9374124fd6748718fc4549a8642082123cff5a68a16a867"
+  },
+  "X07-CL": {
+    "path": "08 流体仿真扩展/X07升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "30d7a3010cd69c6ea5abb8079e0e461ad629413d08c44b25eec626d388e550d4"
+  },
+  "X08": {
+    "path": "08 流体仿真扩展/X08工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "6bb2a5671f18c05894aa43aa1b8ded27edbbf110d1719bd4874f6b949bd449e8"
+  },
+  "X08-CL": {
+    "path": "08 流体仿真扩展/X08升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "8f1e4dc25eac1aefbb27f5b8afa46fb4261948e895e8e14110744af48694daad"
+  },
+  "X09": {
+    "path": "08 流体仿真扩展/X09工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "35f9a51a0ab86257abf6806404cfa2d257573cd89c65d715bb9f968516c8054b"
+  },
+  "X09-CL": {
+    "path": "08 流体仿真扩展/X09升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "b60332502bd2d6238ffaf236d13eaf7dcbe59c3de529fdc1f23312f001317c8e"
+  },
+  "X10": {
+    "path": "08 流体仿真扩展/X10工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "b5a9a17cd159d0237417551b022a3f4392af1dc7e90adc83c6640e04cf6122ba"
+  },
+  "X10-CL": {
+    "path": "08 流体仿真扩展/X10升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "704b5fa72efdc080e2b1cc5e2ecf246f2fd979c4e403fb6fccca414b56c8a6c0"
+  },
+  "X11": {
+    "path": "08 流体仿真扩展/X11工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "a8a6f4e7f758d4e2e443cd5a0da1e86b5bf252e579e45a5644a2f502b32b8f2a"
+  },
+  "X11-CL": {
+    "path": "08 流体仿真扩展/X11升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "a08184bb0a9e31c87b12c400334329077abbf1279f03d9b79bed175334184070"
+  },
+  "X12": {
+    "path": "08 流体仿真扩展/X12工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "12dbfa74ab14a4d17d8b24a85174194926e0433616cf804c3100b941d1e9a4a3"
+  },
+  "X12-CL": {
+    "path": "08 流体仿真扩展/X12升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "7f9eb3de16ae6041fe58e5c79329b6209286ecfda21c0e8af6e40dc7b4c2e1f7"
+  },
+  "X13": {
+    "path": "08 流体仿真扩展/X13工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "45bb97454297b8f705742668301994c4ec4fe05cdb73410094423ca1eda1a80c"
+  },
+  "X13-CL": {
+    "path": "08 流体仿真扩展/X13升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "e6aae785bfe49918d7e731d8c382f2a2399aa95b26b557700df506cde6a6b563"
+  },
+  "X14": {
+    "path": "08 流体仿真扩展/X14工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "ba691b003e8aaf07722dbaa6e085e4871610a3d4711ebbcc66cc3f4ba7bdcd66"
+  },
+  "X14-CL": {
+    "path": "08 流体仿真扩展/X14升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "a8ee8e894976906ea532aed6e72961344105688b17c1ed4d167c6aaeae94fa77"
+  },
+  "X15": {
+    "path": "08 流体仿真扩展/X15工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "9ead010d6c75cbc1fb37f019b6033eae93a8d6364a82447355209cd47329aa40"
+  },
+  "X15-CL": {
+    "path": "08 流体仿真扩展/X15升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "51edcb3f1b8e3e0bd8b7937a1198ec3d7721dd69c3a78a596e3336dc0b294734"
+  },
+  "X16": {
+    "path": "08 流体仿真扩展/X16工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "2de2a41bc044a0cce2f45d41e72b70e4c5bf331c149b78bafd270759c0115535"
+  },
+  "X16-CL": {
+    "path": "08 流体仿真扩展/X16升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "32b1964cd1fb233318dbb451ef2aca7dfe7870ae5206a7c7694be5dfff9311c4"
+  },
+  "X17": {
+    "path": "08 流体仿真扩展/X17工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "9fea9f7183ad042f526c2ca707134d7fd6f679ab487c5e9f3073bc41459fa3b4"
+  },
+  "X17-CL": {
+    "path": "08 流体仿真扩展/X17升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "a02a967839a2f98c4867881b3b8fb7a5fce9dac135475ddfca4368359a5e25e4"
+  },
+  "X18": {
+    "path": "08 流体仿真扩展/X18工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "8574c4801a153fb44f1b014e0c1757226b95f2c7252f46101c6d129d30c929b3"
+  },
+  "X18-CL": {
+    "path": "08 流体仿真扩展/X18升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "4c3d65eea2518f9608f30cfc958dd54eefc447f03907366641e4f0828d87b887"
+  },
+  "X19": {
+    "path": "08 流体仿真扩展/X19工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "51798e3814585c8d31a22592354af024a5bbd6faeb566665f370995a4d94f212"
+  },
+  "X19-CL": {
+    "path": "08 流体仿真扩展/X19升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "044980f98175f0b741b909111047d095bbc1d52138152610cf4f679e94dfe65c"
+  },
+  "X20": {
+    "path": "08 流体仿真扩展/X20工况卡.txt",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "d2561a9f765cb8da735525e0d4a3f4f10572c467f61778fbadb07cf3b0a8fd01"
+  },
+  "X20-CL": {
+    "path": "08 流体仿真扩展/X20升力时序.csv",
+    "permission": "newcomer",
+    "version": 1,
+    "sha256": "6398d9924e1e31f15365893e5fe5557282f110502821144e4599a566e6b08b66"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "A-01": {
+    "path": "02 仿真复核/A后处理草稿.txt",
+    "permission": "member",
+    "version": 1,
+    "sha256": "15a84496bc69cfa4e55ba4539071e7de151f58a49e1fad6cdcb6d2ecbd523a9a"
+  },
+  "R-01": {
+    "path": "03 纠错交接/A复核意见.txt",
+    "permission": "member",
+    "version": 1,
+    "sha256": "08068c7b87f7677141ccc8bdf5078a6af19eaff50708bb9ecaaabf67168011d2"
+  }
+}
