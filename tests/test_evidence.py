@@ -9,7 +9,7 @@ import tempfile
 import threading
 import unittest
 
-from team_memory.evidence import Originals, PROJECT, compute
+from team_memory.evidence import Originals, PROJECT, compute, filename_ok
 from team_memory.library import BASE, Library, Missing
 from server import Server
 
@@ -140,7 +140,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_storage_boundaries(self):
         for name in ('../外部.txt','D:\\外部.csv','data.sqlite3','CON.txt','script.cmd','a:stream.txt'):
-            with self.assertRaises(ValueError):
+            with self.subTest(name=name), self.assertRaises(ValueError):
                 self.data.store(name, encoded(b'test'))
         for raw in (b'',b'\xff',b'\x00',b'a'*262145):
             with self.assertRaises(ValueError):
@@ -149,6 +149,14 @@ class EvidenceTest(unittest.TestCase):
         self.data.registered['P1']['path'] = '../../outside.txt'
         with self.assertRaisesRegex(ValueError,'获准目录'):
             self.data.read('P1')
+
+    def test_portable_project_filenames(self):
+        for name in ('con.txt', 'NUL.md', 'aUx.notes.csv', 'COM1.csv', 'LPT9.md'):
+            with self.subTest(name=name):
+                self.assertFalse(filename_ok(name))
+        for name in ('config.txt', 'auxiliary.md', '计算结果 01.csv'):
+            with self.subTest(name=name):
+                self.assertTrue(filename_ok(name))
 
     def exercise(self,role):
         with Server(self.lib,0,Originals(self.root,role)) as srv:

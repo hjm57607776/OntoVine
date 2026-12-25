@@ -1,9 +1,9 @@
 """库外原件。仅登记指定样例，按次检查权限与摘要。新增材料保存在独立项目目录。"""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from hashlib import sha256
 from decimal import Decimal, InvalidOperation
 from threading import Lock
-import base64, binascii, json, os, re
+import base64, binascii, json, ntpath, os, re
 
 from team_memory.library import BASE, Missing
 
@@ -36,9 +36,12 @@ def decode_text(content):
 
 
 def filename_ok(name):
+    # Project archives must remain readable after moving from Linux to Windows.
     return (isinstance(name, str) and len(name) <= 78 and
             re.fullmatch(r'[\w（）、() -][\w（）、() .-]*\.(?:txt|md|csv)', name, re.I)
-            and not name.startswith((' ', '-')) and not (os.path.isreserved(name) if hasattr(os.path,'isreserved') else Path(name).is_reserved()))
+            and not name.startswith((' ', '-'))
+            and not (ntpath.isreserved(name) if hasattr(ntpath, 'isreserved')
+                     else PureWindowsPath(name).is_reserved()))
 
 
 class Originals:
