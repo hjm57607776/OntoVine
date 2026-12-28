@@ -6,7 +6,7 @@
 
 English · [简体中文](README.zh-CN.md) · [MIT license](LICENSE.md) · [Download source](https://github.com/hjm57607776/OntoVine/archive/refs/heads/main.zip) · [Report an issue](https://github.com/hjm57607776/OntoVine/issues)
 
-[Quick start](#quick-start) · [Workbench](#memory-workbench) · [Corrections](#recalculate-and-correct) · [Team projects](#team-projects) · [Results](#evaluation) · [Architecture](#architecture) · [Tests](#local-validation)
+[Quick start](#quick-start) · [Chat](#chat) · [Workbench](#memory-workbench) · [Corrections](#recalculate-and-correct) · [Team projects](#team-projects) · [Results](#evaluation) · [Architecture](#architecture) · [Tests](#local-validation)
 
 </div>
 
@@ -34,7 +34,7 @@ Use Python 3.13 with SQLite FTS5. In PowerShell, run the following from the repo
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -B -X utf8 server.py --memory
+.\.venv\Scripts\python.exe -B -X utf8 server.py
 ```
 
 On macOS or Linux, use the virtual environment’s Python executable.
@@ -42,10 +42,25 @@ On macOS or Linux, use the virtual environment’s Python executable.
 ```bash
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -B -X utf8 server.py --memory
+.venv/bin/python -B -X utf8 server.py
 ```
 
 The browser opens automatically. Use the address printed in the terminal if the default port (`18762`) is busy. For later commands activate the virtual environment first or substitute its Python executable for `python`.
+
+## Chat
+
+![English translation of the standalone chat home with history, evidence tools and a local question box.](docs/chat.png)
+
+1. In the standalone demo, select **Find a result** (查一条结论) and send the example about inlet velocity. Open a citation or an underlined value to check the original passage. Project accounts use their own evidence and have no sample fallback.
+2. Try **Attach files** (添加文件). A question with files searches only the selected files. Choose them again for a follow-up. Text PDFs, DOCX, XLSX, CSV, TXT and Markdown are supported. Scans need text extraction first.
+3. Use the sidebar to search, rename, star and resume conversations. The bell shows which replies need another look when a source changes. Check **Knowledge graph** (知识图谱) to follow reviewed relationships, read original statements and compare versions.
+4. Write a verified observation in a single sentence. For example, try `星航试验已核实的目标温度为 55 °C。` in the demo. A local rule can flag your own words in **My tasks** (待我处理). Review the wording and topic before sharing. A submitted passage becomes visible to the team for review. Only approved claims can support team answers.
+
+Chat runs locally by default. **Use model** (模型解读) authorizes a single question after you connect a model. Generation and checking can incur multiple charges. The standalone demo has a single local identity. Use a [team project](#team-projects) for separate accounts. Chat is at `/`, cards at `/library`, and the workbench at `/memory`.
+
+[Answer checks](docs/chat-evidence.md) · [History and alerts](docs/chat-history.md) · [Private files and limits](docs/chat-files.md)
+
+To practice the review process, select **Team memory** (团队记忆) in the sidebar.
 
 1. Open **Practice** (用示例练习). Choose a case and read the source excerpts.
 2. Click **Draft from example** (从示例生成草稿). This replays an [archived response](samples/formation_flash.json) in a separate practice area.
@@ -102,7 +117,7 @@ For a separate data directory and named reviews, create a project and a local ac
 python -B -X utf8 -m tools.projects create flow
 python -B -X utf8 -m tools.projects add-user lin
 python -B -X utf8 -m tools.projects grant flow lin member
-python -B -X utf8 server.py --project flow --user lin --memory
+python -B -X utf8 server.py --project flow --user lin
 ```
 
 To let several people sign in at once, stop that server, add a second account and start the shared server. Use separate browser profiles to try two accounts on one machine.
@@ -110,7 +125,7 @@ To let several people sign in at once, stop that server, add a second account an
 ```sh
 python -B -X utf8 -m tools.projects add-user kai
 python -B -X utf8 -m tools.projects grant flow kai member
-python -B -X utf8 server.py --project flow --shared --memory
+python -B -X utf8 server.py --project flow --shared
 ```
 
 One service owns a project at a time. Each signed-in user has a separate session and model connection. Refresh to see another member’s edits. Local accounts work independently of any platform. Optional OpenID Connect requires additional packages, explicit account mappings and project grants. For access from other machines, follow the HTTPS setup in the shared server guide.
@@ -156,7 +171,7 @@ The workbench scored **100/100 single-hop and 60/100 multi-hop** after checking 
 
 ## Architecture
 
-The workbench, knowledge base and research tools share a memory core. An answer can be traced from a grouped conclusion through its individual claims to a specific passage.
+Chat, the workbench, knowledge base and research tools share a memory core. An answer can be traced from a grouped conclusion through its individual claims to a specific passage.
 
 ![Three layers of memory, a dynamic ontology, reviewed links, source archives and access controls.](docs/memory-architecture.svg)
 
@@ -224,7 +239,7 @@ Practice mode uses simulated roles. Project mode supports named local accounts, 
 | Task | Command |
 | --- | --- |
 | Memory workbench | `python -B -X utf8 server.py --memory` |
-| Knowledge base, originals and calculations | `python -B -X utf8 server.py` |
+| Chat, cards, originals and calculations | `python -B -X utf8 server.py` |
 | Manual evaluation | `python -B -X utf8 -m tests.human_review` |
 | Read-only practice | `python -B -X utf8 server.py --role newcomer --memory` |
 | Visitor view | `python -B -X utf8 server.py --role visitor` |

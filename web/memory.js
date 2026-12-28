@@ -120,7 +120,7 @@ function draw(){
  const {member,visible,pending}=state,demo=space==='demo';
  $('grantPanel').hidden=demo||!member||!state.sources.length;
  if($('grantPanel').hidden)$('grants').replaceChildren();
- $('calculationDesk').hidden=!member;
+ $('calculationDesk').hidden=$('chatHome').hidden=$('libraryLink').hidden=!member;
  $('views').hidden=!member;$('labView').hidden=!demo;$('maintView').hidden=demo;
  $('graphView').hidden=demo;$('findOptions').hidden=demo;
  $('mode').onchange=()=>{$('useGraph').disabled=$('mode').value!=='hybrid'};$('mode').onchange();
@@ -308,14 +308,21 @@ function switchSpace(){
  run(async()=>{
   const hash=location.hash.slice(1);
   panel='homeView';
-  space=projectId||hash==='team'||hash.startsWith('team=')?'team':'demo';
+  space=projectId||['team','graph','review','drafts'].includes(hash)||hash.startsWith('claim=')?'team':'demo';
   $('demo').hidden=!!projectId;
   $('report').replaceChildren();$('question').value=$('secret').value='';$('select').checked=$('send').checked=false;
   $('result').replaceChildren();$('result').hidden=true;$('desk').hidden=true;
   await refresh();$('desk').hidden=false;
   $('home').hidden=false;$('secondary').replaceChildren();$('secondary').hidden=true;
   for(const el of $('views').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.id==='homeView'));
-  if(hash.startsWith('team=')){$('question').value=decodeURIComponent(hash.slice(5));await lookup()}
+  if(state.member&&hash==='graph')await changeView('graphView');
+  if(state.member&&hash==='review')await changeView('revView');
+  if(state.member&&hash==='drafts')$('queue').scrollIntoView({block:'start'});
+  if(hash.startsWith('claim=')){
+   const id=decodeURIComponent(hash.slice(6)),i=state.visible.findIndex(r=>r.id===id);
+   if(i<0)return msg('这条团队结论已暂停或不可用，请重新核对依据。');
+   const item=$('published').children[i];item.open=true;item.scrollIntoView({block:'center'});
+  }
  });
 }
 for(const id of ['demo','team'])$(id).onclick=()=>{if(!busy&&id!==space)location.hash=id};

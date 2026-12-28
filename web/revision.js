@@ -35,8 +35,9 @@ async function graphPanel(){
  const h=heading('03','从关键词找回试验和出处','输入一个设备、参数或方法的名称。箭头表示两者的关系，展开引文可以核对原话。');
  h.append(make('span',g.nodes.length+' 个概念　 /　 '+g.edges.length+' 条有依据的连线','badge'));
  const search=make('input'),list=make('section');
- search.type='search';search.placeholder='查概念、别名、关系或工况';search.setAttribute('aria-label',search.placeholder);
- h.append(search);panelBox().append(h,list);
+ search.type='search';search.placeholder='查概念、别名、关系、工况或结论';search.setAttribute('aria-label',search.placeholder);
+ const map=knowledgeMap(g);
+ h.append(search);panelBox().append(h,map.root,list);
  function paint(){
   list.replaceChildren();
   const term=search.value.trim().toLowerCase();
@@ -44,7 +45,15 @@ async function graphPanel(){
   const nodes=g.nodes.filter(n=>matches([n.label,...n.aliases,n.description].join(' ')));
   const show=new Set(nodes.map(n=>n.id));
   const edges=g.edges.filter(e=>show.has(e.source)||show.has(e.target)||matches([e.relation,e.limits].join(' ')));
-  if(!edges.length&&!nodes.length){list.append(empty(g.nodes.length?'换一个词再试。':'在「审核术语和分类」里核准概念、关系和具体说法后，可在这里查看。'));return}
+  map.paint(nodes,edges,matches);
+  if(!edges.length&&!nodes.length){
+   if(map.root.hidden){
+    const hint=g.pending?'正在核对分类变更，稍后请刷新。':term?'换一个词再试。':'还没有已核结论。在对话里写下实测经验，提交并核准第一条草稿后，就能在这里看到原话和版本。';
+    list.append(empty(hint));
+    if(!term&&!g.pending)list.append(button('去对话首页',()=>location.assign('/')),button('核对草稿',()=>location.hash='drafts'));
+   }
+   return;
+  }
   if(edges.length)list.append(make('h2','可追溯的连线　'+edges.length));
   for(const e of edges){
    const text=names.get(e.source)+'　→　'+e.relation+'　→　'+names.get(e.target);

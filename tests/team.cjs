@@ -10,7 +10,7 @@ const {spawn}=require('child_process'),assert=require('assert/strict');
  const shot=name=>p.screenshot({path:'artifacts/screenshots/'+name+'.png'});
  const click=async text=>p.getByText(text,{exact:true}).filter({visible:true}).first().click();
  try{
-  await p.goto(url);await p.click('#cases');await p.click('#sample');await click('核实并记录这次纠错');await p.waitForSelector('#caseList .box');
+  await p.goto(url+'/library');await p.click('#cases');await p.click('#sample');await click('核实并记录这次纠错');await p.waitForSelector('#caseList .box');
   await p.locator('#caseList summary').first().click();await click('登记同源转述');await p.waitForSelector('text=来源记录　2');
   await p.locator('#caseList summary').nth(1).click();await click('复核通过');await p.waitForSelector('text=本机已核 · v2');
   await p.locator('#caseList summary').nth(1).click();await click('允许新成员查阅方法');await p.waitForSelector('text=新成员可见');
@@ -108,7 +108,7 @@ const {spawn}=require('child_process'),assert=require('assert/strict');
   await p.selectOption('#type',{label:'仿真工况'});await p.fill('#instance','检查本批工况');
   await p.selectOption('#src','A-CL');await p.click('#accept');await p.waitForSelector('#error:text("运动黏度")');
   await p.selectOption('#src','A');await p.click('#accept');await p.waitForSelector('#board td:text("检查本批工况")');
-  await p.goto(url);await p.click('#cases');
+  await p.goto(url+'/library');await p.click('#cases');
   const card=p.locator('#caseList .box').filter({hasText:'R-01'}).last();
   const first=async()=>card.locator('summary').nth(1).click();
   await first();await card.getByText('修订方法',{exact:true}).first().click();

@@ -18,7 +18,7 @@ $('login').onsubmit=async e=>{
   if(!response.ok){showError(response.status===429?'尝试过于频繁，请稍后重试。':'账号、口令或项目授权无效。');return}
   const identity=await response.json();
   if(identity.project!==document.querySelector('meta[name="project"]').content)throw Error();
-  location.replace(identity.role==='visitor'?'/evidence':'/memory');
+  location.replace(identity.role==='visitor'?'/evidence':identity.role==='newcomer'?'/memory':'/');
  }catch{showError('无法登录当前项目，请确认服务是否可用。')}
  finally{$('password').value='';$('submit').disabled=false}
 };

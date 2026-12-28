@@ -6,7 +6,7 @@
 
 [English](README.md) · **简体中文** · [MIT 许可](LICENSE.md) · [下载源码](https://github.com/hjm57607776/OntoVine/archive/refs/heads/main.zip) · [反馈问题](https://github.com/hjm57607776/OntoVine/issues)
 
-[快速开始](#快速开始) · [记忆工作台](#记忆工作台) · [复算与纠错](#复算与纠错) · [多人项目](#独立项目试用) · [评测结果](#效果亮点) · [系统架构](#系统架构) · [工作流程](#工作流程) · [维护与梦境机制](#维护与梦境机制)
+[快速开始](#快速开始) · [对话首页](#对话首页) · [记忆工作台](#记忆工作台) · [复算与纠错](#复算与纠错) · [多人项目](#独立项目试用) · [评测结果](#效果亮点) · [系统架构](#系统架构) · [工作流程](#工作流程) · [维护与梦境机制](#维护与梦境机制)
 
 </div>
 
@@ -59,23 +59,38 @@ git clone https://github.com/hjm57607776/OntoVine.git
 cd OntoVine
 ```
 
-**Windows**　安装 Python 3.13，双击 [安装依赖.cmd](安装依赖.cmd)，检查通过后运行 [启动记忆工作台.cmd](启动记忆工作台.cmd)。
+**Windows**　安装 Python 3.13，双击 [安装依赖.cmd](安装依赖.cmd)，检查通过后运行 [启动知识库.cmd](启动知识库.cmd)。
 
 **命令行**　在仓库根目录用 Python 3.13 创建虚拟环境，确保 SQLite 支持 FTS5。Windows PowerShell 和 macOS / Linux 任选一组。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -B -X utf8 server.py --memory
+.\.venv\Scripts\python.exe -B -X utf8 server.py
 ```
 
 ```bash
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -B -X utf8 server.py --memory
+.venv/bin/python -B -X utf8 server.py
 ```
 
-浏览器会自动打开记忆工作台。后续命令请先激活虚拟环境，或沿用上面虚拟环境中的 Python。默认端口为 `18762`，端口被占用时以控制台给出的地址为准。
+浏览器会自动打开对话首页。后续命令请先激活虚拟环境，或沿用上面虚拟环境中的 Python。默认端口为 `18762`，端口被占用时以控制台给出的地址为准。
+
+## 对话首页
+
+![知藤独立运行的对话首页。可直接提问、添加文件、记下经验，或从侧栏继续上次对话。](docs/zh-CN/chat.png)
+
+1. **查结论**。在独立演练中，点击「查一条结论」，发送示例问题。点回答里的编号或带下划线的数字，就能核对原话、适用条件或计算记录。正式项目只查项目可用的资料。
+2. **读文件**。添加文字版 PDF、Word（DOCX）、Excel（XLSX）、CSV、TXT 或 Markdown。本轮只查所选文件。追问文件内容时需要重新选择。扫描件要先识别文字。
+3. **接着聊**。左侧可搜索历史、改名、收藏和续聊。右上角的铃铛会提醒你哪些旧回答的依据变了。打开「知识图谱」可以沿着已核准的关系查原话，比较历次修订。
+4. **记下经验**。可在独立演练中试着发送「星航试验已核实的目标温度为 55 °C。」这样的单句。知藤用本地规则把合适的原话放到「待我处理」。你可以忽略，或核对主题与原话再分享。提交后团队才能看到草稿，审核通过后才能作为团队回答的依据。
+
+默认在本地检索。连接模型后，点亮「模型解读」仅授权当前这一次提问，生成和复核可能产生多次费用。独立演练共用一个本机身份，按人隔离请用[多人项目](#独立项目试用)。对话、知识卡片和工作台的地址分别为 `/`、`/library` 和 `/memory`。
+
+[回答如何核对](docs/chat-evidence.md) · [历史与提醒](docs/chat-history.md) · [文件支持范围](docs/chat-files.md)
+
+从左侧「团队记忆」进入工作台，或双击 [启动记忆工作台.cmd](启动记忆工作台.cmd) 直接打开。
 
 | 使用方式 | 如何开始 | 数据范围 |
 | --- | --- | --- |
@@ -108,7 +123,7 @@ python3.13 -m venv .venv
 python -B -X utf8 -m tools.projects create flow
 python -B -X utf8 -m tools.projects add-user lin
 python -B -X utf8 -m tools.projects grant flow lin member
-python -B -X utf8 server.py --project flow --user lin --memory
+python -B -X utf8 server.py --project flow --user lin
 ```
 
 多人同时使用时，先停止上面的单账号服务，再给同事建账号，启动共享服务。用两个不同的浏览器配置文件即可在同一台电脑上试用。
@@ -116,7 +131,7 @@ python -B -X utf8 server.py --project flow --user lin --memory
 ```shell
 python -B -X utf8 -m tools.projects add-user kai
 python -B -X utf8 -m tools.projects grant flow kai member
-python -B -X utf8 server.py --project flow --shared --memory
+python -B -X utf8 server.py --project flow --shared
 ```
 
 一个项目由一个服务进程管理，每个人单独登录、单独设置模型连接。刷新页面可以看到同事的更新。知藤可独立运行，不需要连接其他知识平台。组织登录按需启用，账号映射和项目授权由管理员设定。以下详细文档为英文。
@@ -219,7 +234,7 @@ python -B -X utf8 server.py --project flow --shared --memory
 
 ### 从一次讨论到团队记忆
 
-1. **确定本次范围。** 成员在知识库对话中选择同步整理，或直接提供本次问题与原话。程序先确定可读取的材料、版本和调用预算。主控在这些边界内分批，安排可以并行的分析任务。与问题无关的内容仍留在原件中。
+1. **确定本次范围。** 成员可从对话首页提交待核原话，也可在工作台直接提供本次问题与原话。程序先确定可读取的材料、版本和调用预算。主控在这些边界内分批，安排可以并行的分析任务。与问题无关的内容仍留在原件中。
 2. **独立提取，再检查遗漏。** 分析员先读原始材料，提取能够独立核对的判断，再回到原文检查条件、否定、数值、单位和证据缺口。旧记忆查找可以同时进行，但结果只交给整理员。分析员无需迁就现有类别，也无需猜测团队是否已经知道这条知识。
 3. **与已有知识核对。** 整理员对照新旧判断，区分重复表述、补充依据、条件差异和真正的冲突。条件不同的结论可以并列保留。要认定新说法已经替代旧说法，还需核实版本与适用范围。
 4. **补充本体，核实联系。** 整理员检查已有概念和关系能否表达新判断，再借助共同概念、关系和已有路径，找出第一遍对照可能遗漏的判断。逐对核对原文后，把结论、解释和限制放到对应的问题下，形成复合记忆草稿。
@@ -293,7 +308,7 @@ python -B -X utf8 server.py --project flow --shared --memory
 
 ### 离线可以用到哪些功能？
 
-隔离演练可以完全在本机运行。已有库支持本地查阅和来源核对。整理新对话、生成模型解读、语义复盘等功能需要连接模型。启动工作台不会自动把整个知识库发给模型。
+隔离演练可以完全在本机运行。已有库支持本地查阅和来源核对。对话首页可以离线整理单句建议。用模型整理复杂讨论、生成模型解读或语义复盘时需要连接模型。启动工作台不会自动把整个知识库发给模型。
 
 ### 可以直接部署给整个部门吗？
 

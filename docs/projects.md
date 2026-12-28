@@ -18,17 +18,17 @@ Choose **one** way to start `flow`. The server holds an exclusive lock on the pr
 
 | Use case | Command |
 | --- | --- |
-| One local user, browser HTTP Basic login as `lin` | `python -B -X utf8 server.py --project flow --user lin --memory` |
-| Concurrent users with independent browser sessions | `python -B -X utf8 server.py --project flow --shared --memory` |
-| Local demonstration with sample data and no account login | `python -B -X utf8 server.py --memory` |
+| One local user, browser HTTP Basic login as `lin` | `python -B -X utf8 server.py --project flow --user lin` |
+| Concurrent users with independent browser sessions | `python -B -X utf8 server.py --project flow --shared` |
+| Local demonstration with sample data and no account login | `python -B -X utf8 server.py` |
 
-Open the address printed by the server. By default it listens on `127.0.0.1`. Use `--no-browser` to suppress automatic browser launch, or `--port 0` for an available port. A registered single sign-on callback needs a fixed address. See [shared access and HTTPS](multiuser.md) and [OpenID Connect](identity.md).
+Open the address printed by the server. Full members start in [chat](chat-evidence.md). The sidebar opens cards at `/library`, the memory workbench at `/memory`, and the calculation desk at `/calculations`. By default it listens on `127.0.0.1`. Use `--no-browser` to suppress automatic browser launch, or `--port 0` for an available port. A registered single sign-on callback needs a fixed address. See [shared access and HTTPS](multiuser.md) and [OpenID Connect](identity.md).
 
 In single-user mode, the server accepts only the named account. The browser sends Basic credentials with every request. To change users, stop the service, close the private window or use a separate browser profile, and restart with the next account. In shared mode each user signs in separately. To try the project, import a source file approved for retention or authorize a discussion for review. Check what may leave the server before enabling a [model connection](models.md).
 
 ## Manage access
 
-A project grant sets the role. Project services reject `--role` and `--profile`. New projects have an empty source manifest, and ordinary file uploads are visible only to members.
+A project grant sets the role. Project services reject `--role` and `--profile`. New projects have an empty source manifest, and uploads to the source catalog are visible only to members. [Chat files](chat-files.md), personal suggestions and [history](chat-history.md) are scoped to the owning account.
 
 | Role | Access |
 | --- | --- |
@@ -55,7 +55,7 @@ For a given `operation`, look for `started` followed by `ok` or `failed`. An iso
 
 ## Storage and recovery
 
-The default home is `local/ontovine/` under the repository. To choose a different directory, give every administrative command and server the same `--home`. For example, use `python -m tools.projects --home "D:\TeamData" create flow` and `python server.py --home "D:\TeamData" --project flow --shared --memory`.
+The default home is `local/ontovine/` under the repository. To choose a different directory, give every administrative command and server the same `--home`. For example, use `python -m tools.projects --home "D:\TeamData" create flow` and `python server.py --home "D:\TeamData" --project flow --shared`.
 
 | Path relative to the home | Contents |
 | --- | --- |

@@ -1,0 +1,22 @@
+.knowledgeMap{border:1px solid var(--line);border-radius:14px;background:white;padding:18px;margin:16px 0;color:var(--ink);overflow-wrap:anywhere}
+.knowledgeMap[hidden]{display:none}
+.mapNav label{display:flex;align-items:center;gap:6px;color:var(--brand);font-weight:600;white-space:nowrap}
+.mapNav select{max-width:510px;width:100%;min-width:0;text-overflow:ellipsis;color:var(--ink)}
+.mapBody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.mapDiagram,.mapProof{min-width:0;max-height:510px;overflow:auto;padding:15px;border-radius:12px;border:1px solid var(--line)}
+.mapDiagram{display:grid;align-items:center;grid-template-columns:32% minmax(0,1fr);background:radial-gradient(#dbe7fc .9px,transparent 1px) 0 0/16px 16px,#f6f9fd}
+.mapDiagram button,.mapDiagram span{white-space:normal;overflow-wrap:anywhere;line-height:1.55;font-size:14px;min-width:0;z-index:1;position:relative}
+.mapDiagram .mapCenter{color:white;background:#1663be;border:1px solid #1663be;box-shadow:0 4px 14px #1461bc25;max-height:310px;overflow:auto}
+.mapDiagram .mapCenter:hover{background:#114a92}
+.mapBranches{display:grid;gap:12px;padding:6px 0;margin:auto 0}
+.mapBranch{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:6%;position:relative;padding-left:8%}
+.mapBranch:before{content:"";position:absolute;left:0;width:95%;height:1px;background:#83afe2}
+.mapBranch .mapLine{color:#164b85;padding:6px;font-size:13px;text-align:center;border:1px solid #c7def6;background:#eaf4ff;border-radius:16px}
+.mapDiagram .mapLine small{display:block;margin:4px 0;font-size:12px;color:#435678}
+.mapLine[aria-pressed="true"],.mapBranch button:hover{border-color:#1663be;background:#d5ebff}
+.mapBranch .mapNode{border:1px solid #91b8f2;color:#164b85;background:white;padding:9px}
+.mapProof h3{font-size:16px;margin:0;color:#143769}
+.mapCard,.mapHistory{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.mapVersion{margin:10px 0 0 5px;border-left:2px solid #93baf7;padding:2px 0 9px 15px}
+.mapVersion p,.mapCard p{margin:6px 0}
+@media(max-width:850px){.mapBody{grid-template-columns:minmax(0,1fr)}.knowledgeMap,.mapDiagram,.mapProof{padding:10px}.mapDiagram button{font-size:13px;padding:6px}.mapNav label{display:block}.mapNav select{display:block;margin-top:8px}}

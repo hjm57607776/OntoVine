@@ -8,7 +8,7 @@ const {spawn}=require('child_process'),assert=require('assert/strict');
  try{
  const p=await b.newPage({viewport:{width:1370,height:920}}),errors=[];
  p.setDefaultTimeout(3600);p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
- await p.goto(url);await p.waitForSelector('[data-code=K001]');
+ await p.goto(url+'/library');await p.waitForSelector('[data-code=K001]');
  await p.screenshot({path:'artifacts/screenshots/knowledge-desktop.png'});
  const rows=()=>p.locator('.card').count();assert.equal(await rows(),3);
  assert.equal(await p.locator('input[type=file]').count(),0);

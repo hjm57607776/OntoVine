@@ -1,6 +1,8 @@
 # Model connections, usage and withdrawal
 
-Knowledge base chat and the memory workbench use the same server-configured model destination. A member must enable the connection in the UI before use. Offline demos and retrieval without model interpretation can run without a chat model.
+The [chat home](chat-evidence.md), legacy card discussion and memory workbench use the same server-configured model destination. A member must enable the connection in the UI before use. Offline demos and retrieval without model interpretation can run without a chat model.
+
+On the chat home, users opt in to model interpretation for each question. Relevant evidence may include excerpts from the files selected for that turn. The separate discussion tool on the cards page follows its original model and conversation settings.
 
 In a [shared project](multiuser.md), each browser login has its own connection, API key and active chat context. Usage totals cover the project within the server process. In single-user and demo modes, pages connected to the same running service share its connection.
 

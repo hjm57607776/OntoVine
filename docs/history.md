@@ -7,14 +7,14 @@ OntoVine can trace the timestamps through the period count, frequency and St to 
 ## Try it
 
 1. Approve run A in the [calculation workbench](calculations.md). The local demo includes the teaching sources. New projects start empty.
-2. Use a saved knowledge-base conversation containing a reply such as `Batch A St = 0.3`. Matching existing transcripts runs locally without a model. To create a new conversation, check which material you can send before enabling a [model connection](models.md) and opening `知识库对话`.
+2. In [chat](chat-evidence.md), ask `A 批的 St 是多少？` and open the citation. The answer can use the approved record locally. Older knowledge-card discussions can also be checked for matching values.
 3. In `复算与纠错`, select `查聊天引用` (chat references). Inspect the quantity and reason for each link, open the calculation, and confirm a candidate or dismiss a false match. You can reset a manual decision.
 4. In run A, expand `采样时间列` (sample timestamps), select `提出更正` and preview the affected items. The pause starts only after confirmation. In the chat references view, filter by `已暂停或失效` to see the reason.
 5. Check the source before lifting the pause. Another active correction or a stale source can keep the reply unavailable. You can review past corrections after resolving them.
 
 ## How matching works
 
-The matcher reads question and answer pairs from the primary thread of knowledge-base chat in the same project. It checks stored text against approved [calculation records](../team_memory/calculation_graph.py) when you open the workbench, preview a correction or review a link. A conversation can predate the calculation you later approve.
+The matcher reads question and answer pairs from the project’s main chat and earlier knowledge-card discussions. It checks stored text against approved [calculation records](../team_memory/calculation_graph.py) when you open the workbench, preview a correction or review a link. A conversation can predate the calculation you later approve.
 
 | Example | What OntoVine does |
 | --- | --- |

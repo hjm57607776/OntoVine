@@ -12,7 +12,7 @@ async function run(browser,role){
    let clipboard='';
    Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{clipboard=s},readText:async()=>clipboard}});
   });
-  await p.goto(url);
+  await p.goto(role==='member'?url+'/library':url);
   if(role==='member'){
    await p.click('[data-code=K002]');
    await p.locator('a[href="/evidence#P1"]').click();

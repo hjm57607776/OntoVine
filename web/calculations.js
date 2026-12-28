@@ -360,4 +360,5 @@ if(sharedMode){
   }
  });
 }
-act(()=>reload());
+const initialRecord=location.hash.match(/^#record=([RDQ][0-9a-f]{24})$/)?.[1];
+act(()=>reload(initialRecord));

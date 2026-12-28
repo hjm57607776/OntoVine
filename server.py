@@ -22,7 +22,10 @@ from team_memory.dialogue import Dialogue
 from team_memory.evidence import Originals, ROLES
 from team_memory.library import BASE, DB, Library, Missing
 
-STATIC={'/':('index.html','text/html'),'/style.css':('style.css','text/css'),'/app.js':('app.js','text/javascript')}
+STATIC={'/':('chat.html','text/html'),'/library':('index.html','text/html'),
+        '/chat.js':('chat.js','text/javascript'),'/chat.css':('chat.css','text/css'),
+        '/graph.js':('graph.js','text/javascript'),'/graph.css':('graph.css','text/css'),
+        '/style.css':('style.css','text/css'),'/app.js':('app.js','text/javascript')}
 STATIC.update({'/evidence':('evidence.html','text/html'), '/evidence.css':('evidence.css','text/css'),
                '/evidence.js':('evidence.js','text/javascript'), '/common.js':('common.js','text/javascript')})
 STATIC.update({'/structure':('structure.html','text/html'),'/structure.js':('structure.js','text/javascript'),
@@ -48,6 +51,10 @@ _AUDITED.update("memory/" + action for action in (
     "maintenance_start maintenance_run maintenance_stop maintenance_retry hierarchy_run hierarchy_decide "
     "topic_start topic_refresh topic_decide observation_start observation_decide consolidate").split())
 _AUDITED.update("calculations/" + action for action in "run approve compare apply restore cite history_decide".split())
+
+
+_AUDITED.update("chat/" + name for name in
+                "ask rename star read share dismiss files/upload files/remove".split())
 
 
 class Workspace:
@@ -76,6 +83,8 @@ class Workspace:
         self.calculations = CalculationDesk(path, originals, project=self.session is not None)
         originals.correction_ledger = self.calculations
         self.memory = MemoryHub(path, self.role, self.dialogue, allow_guidance=self.guidance, **auth)
+        if self.dialogue is not None:
+            self.dialogue.hub = self.memory
 
     def start_project(self):
         with self._startup:
@@ -260,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
             binding = pool.read_cookie(header, binding=True)
             session = sso.finish(self.path.partition('?')[2], binding, pool.project)
             cookie = self._browser_login(session, pool.read_cookie(header))
-            where = '/evidence' if self.workspace.role == 'visitor' else '/memory'
+            where = {'visitor': '/evidence', 'newcomer': '/memory'}.get(self.workspace.role, '/')
             return self._redirect(where, clear, cookie)
         except Exception:
             # Never include an upstream response, nonce, error detail or callback URL.
@@ -375,7 +384,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         if (self.path.startswith('/memory') or self.path == '/revision.js') and self.workspace.role == 'visitor':
             return self.send_error(404)
-        if (self.path in ('/structure', '/structure.js', '/team.js', '/research.js')
+        if (self.path in ('/structure', '/structure.js', '/team.js', '/research.js', '/library',
+                           '/chat.js', '/chat.css')
                 or self.path.startswith('/calculations')) and self.workspace.role != 'member':
             return self.send_error(404)
         route = '/evidence' if self.path == '/' and self.workspace.role != 'member' else self.path
@@ -394,6 +404,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n = int(self.headers.get('Content-Length', 0))
             limit = 360000 if self.path == '/api/archive' and self.workspace.role == 'member' else 16384
+            if self.path == '/api/chat/files/upload' and self.workspace.role == 'member':
+                limit = 12 * 1024 ** 2
             if not 1 <= n <= limit:
                 raise ValueError('请限制条目长度并确认内容完整')
             v = json.loads(self.rfile.read(n))
@@ -451,10 +463,16 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.startswith('/api/team/') and self.workspace.team:
             result=self.workspace.team.route(self.path[10:],v)
         elif self.path.startswith('/api/calculations/'):
-            result = self.workspace.calculations.route(self.path.removeprefix('/api/calculations/'), v,
-                                                      actor=self.workspace.actor)
+            action = self.path.removeprefix('/api/calculations/')
+            result = self.workspace.calculations.route(action, v, actor=self.workspace.actor)
+            if action in ("history", "history_decide"):
+                from team_memory.chat_history import ChatHistory
+                result = ChatHistory(self.workspace.dialogue).filter_calculations(result)
         elif originals.role!='member':
             raise Missing('接口不可用')
+        elif self.path.startswith('/api/chat/'):
+            from team_memory.chat import route
+            result = route(self.workspace.dialogue, self.path.removeprefix('/api/chat/'), v)
         elif self.path=='/api/connection':
             self.workspace.memory.stop_maintenance()
             result=self.workspace.dialogue.configure(**v)

@@ -24,13 +24,19 @@ def legacy_sessions(store, project, *, session=None, actor=None, remove=False):
         with closing(sqlite3.connect(path)) as db, db:
             db.row_factory = sqlite3.Row
             db.execute("BEGIN" if session is None else "BEGIN IMMEDIATE")
-            rows = db.execute("""SELECT s.id AS session,s.created,
-                    sum(json_extract(e.body,'$.type')='agent.message') AS answers
-                FROM sessions s JOIN events e ON e.session=s.id
-                WHERE s.agent='Dialogue' AND e.thread='primary'
-                GROUP BY s.id
-                HAVING answers>0 AND sum(json_extract(e.body,'$.type')='local.owner')=0
-                ORDER BY s.created""").fetchall()
+            # New turns appended after attribution carry their own identity.
+            # Count only ownerless turns so the original grant can still be
+            # audited or revoked without transferring newer answers.
+            rows = db.execute("""WITH turns AS (
+                    SELECT e.session,json_extract(e.body,'$.turn_id') AS tid,
+                           sum(json_extract(e.body,'$.type')='agent.message') AS answers,
+                           sum(json_extract(e.body,'$.type')='local.owner') AS owners
+                    FROM events e WHERE e.thread='primary'
+                    GROUP BY e.session,tid)
+                SELECT s.id AS session,s.created,sum(t.answers) AS answers
+                FROM sessions s JOIN turns t ON t.session=s.id
+                WHERE s.agent='Dialogue' AND t.owners=0 AND t.answers>0 AND t.tid!=''
+                GROUP BY s.id ORDER BY s.created""").fetchall()
             existing = {}
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dialogue_owners'").fetchone():
                 existing = dict(db.execute("SELECT session,actor FROM dialogue_owners"))

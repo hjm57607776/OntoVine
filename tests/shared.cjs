@@ -16,7 +16,7 @@ const launch=new Promise((resolve,reject)=>{
 const finished=new Promise(resolve=>app.once('exit',resolve));
 const errors=[];
 async function login(page,url,user){
- await page.goto(url+'/memory');
+ await page.goto(url+'/');
  await page.waitForSelector('#login');
  if(user==='lin')await page.screenshot({path:dir+(sso?'sso':'shared')+'-login.png'});
  if(user==='lin'&&sso){
@@ -26,6 +26,8 @@ async function login(page,url,user){
   await page.fill('#password',password);
   await page.click('#submit');
  }
+ await page.waitForSelector('#composer');
+ await page.goto(url+'/memory');
  await page.waitForSelector('#scope:has-text("flow / '+user+'")');
  assert.equal(await page.innerText('#stop'),'退出登录');
 }
@@ -42,7 +44,7 @@ async function run(){
   }
   const [lin,mei]=pages;
   await Promise.all([login(lin,url,'lin'),login(mei,url,'mei')]);
-  await lin.goto(url+'/');await lin.click('#help');
+  await lin.goto(url+'/library');await lin.click('#help');
   assert.match(await lin.innerText('#sessionHelp'),/多人可同时/);
   await lin.goto(url+'/memory');await lin.waitForSelector('#scope:has-text("flow / lin")');
   await lin.click('#connect');await lin.waitForSelector('#connection:has-text("已启用模型")');
@@ -61,12 +63,20 @@ async function run(){
   await lin.getByRole('button',{name:'确认引用'}).click();
   await lin.waitForFunction(()=>document.querySelectorAll('#historyList .active').length===2);
   await lin.screenshot({path:dir+'history.png'});
-  await lin.goto(url+'/');await lin.click('#chatOpen');
+  await lin.goto(url+'/library');await lin.click('#chatOpen');
   await lin.fill('#talkText','A 批的 St 是多少？');await lin.click('#sendTalk');
   await lin.waitForSelector('.calcJump:has-text("找到")');
   await lin.click('#chatClose');
   await lin.goto(url+'/calculations#history');
   await lin.waitForFunction(()=>document.querySelectorAll('#historyList .active').length===3);
+  const chatPage=await lin.context().newPage();
+  chatPage.setDefaultTimeout(10000);chatPage.on('pageerror',e=>errors.push(e.message));
+  await chatPage.goto(url+'/');
+  await chatPage.fill('#question','A 批的 St 是多少？');await chatPage.click('#send');
+  await chatPage.locator('.answerText button.value').first().click();
+  await chatPage.waitForSelector('#panel a[href^="/calculations#record="]');
+  await chatPage.waitForSelector('#panel .notice:has-text("计算公式")');await chatPage.click('#closeDrawer');
+  assert.doesNotMatch(await chatPage.innerText('#sessions'),/私人提问|没有署名/);
   await mei.click('#refresh');await mei.waitForSelector('#detail .approved');
   const time=mei.locator('.node').filter({hasText:'采样时间列'}).first();
   await time.locator('summary').click();await time.getByText('提出更正').click();
@@ -76,8 +86,13 @@ async function run(){
   assert.doesNotMatch(await mei.innerText('#impact'),/频率是多少|没有署名/);
   await mei.check('#confirmImpact');await mei.click('#previewBtn');
   await mei.waitForSelector('#detail>.row .paused');
+  await chatPage.bringToFront();
+  await chatPage.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await chatPage.waitForSelector('#thread .blocked');await chatPage.waitForSelector('#unread');
+  await chatPage.click('#alerts');await chatPage.waitForSelector('#panel h3:has-text("已暂停")');
+  await chatPage.screenshot({path:dir+'chat-paused.png'});await chatPage.close();
   await lin.click('#refresh');
-  await lin.waitForFunction(()=>document.querySelectorAll('#historyList .paused').length===3);
+  await lin.waitForFunction(()=>document.querySelectorAll('#historyList .paused').length===4);
   assert.doesNotMatch(await lin.innerText('#historyList'),/0\.30|私人提问|没有署名/);
   await lin.screenshot({path:dir+'history-suspended.png'});
   await mei.click('#historyTab');await mei.waitForSelector('.chatItem .paused');

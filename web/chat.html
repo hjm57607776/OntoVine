@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="shared" content="@@shared@@"><meta name="local-key" content="@@token@@">
+<meta name="project" content="@@project@@"><meta name="user" content="@@user@@">
+<title>对话 · 知藤 OntoVine</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/chat.css">
+<script defer src="/common.js"></script><script defer src="/chat.js"></script></head>
+<body>
+<button id="shade" hidden aria-label="收起侧栏"></button>
+<aside id="rail" aria-label="我的工作区">
+ <div class="brandRow">
+  <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+    <rect width="36" height="36" rx="11" fill="currentColor"/>
+    <g fill="none" stroke="#fff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M11 28c1-8 4-11 14-18m-8 7C10 16 9 12 9 8c5 0 9 2 8 9zM14 21c4-4 9-4 13-3-1 6-6 9-13 3z"/>
+     <circle cx="25" cy="10" r="2.5" fill="white"/>
+    </g>
+  </svg>
+  <b>知藤</b><span>OntoVine</span>
+  <button id="hideRail" class="icon" data-icon="panel" aria-label="收起侧栏"></button>
+ </div>
+ <button id="newChat" class="primary" data-icon="plus">新对话</button>
+ <nav aria-label="团队资料">
+  <a href="/memory#team" data-icon="book">团队记忆</a>
+  <a href="/memory#graph" data-icon="graph">知识图谱</a>
+  <a href="/library" data-icon="cards">知识卡片</a>
+  <a href="/evidence" data-icon="folder">原件管理</a>
+  <a href="/calculations" data-icon="calc">复算与纠错</a>
+  <button id="todo" data-icon="inbox">待我处理<span class="counter" id="pending" hidden></span></button>
+ </nav>
+ <div class="historyHead"><b>历史对话</b><button id="starFilter" data-icon="star" aria-pressed="false">仅收藏</button></div>
+ <label class="search" data-icon="search"><input id="search" type="search" maxlength="200" placeholder="搜索对话" aria-label="搜索我的对话"></label>
+ <div id="sessions"></div>
+ <div class="account"><b id="avatar"></b><div><strong id="userName"></strong><small id="spaceName"></small></div>
+  <button id="stop">退出</button></div>
+</aside>
+<main>
+ <div class="top">
+  <button id="showRail" class="icon" data-icon="panel" aria-label="展开侧栏"></button>
+  <b id="current">新对话</b>
+  <button id="rename" class="icon" hidden data-icon="edit" aria-label="重命名当前对话"></button>
+  <button id="star" class="icon" hidden data-icon="star" aria-pressed="false" aria-label="收藏当前对话"></button>
+  <span class="push"></span>
+  <button id="myFiles" data-icon="files">我的文件</button>
+  <button id="settings" data-icon="settings" aria-label="模型设置">模型设置</button>
+  <button id="alerts" class="icon" data-icon="bell" aria-label="纠错提醒"><span class="counter" id="unread" hidden></span></button>
+ </div>
+ <div id="warn" hidden role="alert"></div>
+ <div id="conversation" class="welcome">
+  <div id="feed"><div id="thread" role="log" aria-label="对话记录"></div></div>
+  <div id="start">
+   <svg class="sprig" viewBox="0 0 112 84" aria-hidden="true">
+    <defs><linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+     <stop stop-color="#1351b1"/><stop offset="1" stop-color="#48a7fe"/></linearGradient></defs>
+    <path fill="none" stroke="#b3d4fb" stroke-width="1.5" d="M14 46l21-22 22 17 27-24 14 33-29 17L35 57 14 46m84 4-41-9"/>
+    <g fill="#b1d4fc"><circle cx="14" cy="46" r="3"/><circle cx="98" cy="50" r="4"/><circle cx="69" cy="67" r="3"/></g>
+    <path fill="url(#leaf)" d="M55 44C37 43 27 33 27 16c20 0 30 11 28 28zM47 55c11-12 28-14 41-10-5 17-22 25-41 10z"/>
+    <path d="M40 72c2-12 6-21 14-28l22-21" fill="none" stroke="#155eca" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="79" cy="20" r="9" fill="#217bed"/><circle cx="79" cy="20" r="4" fill="white"/>
+   </svg>
+   <h1>今天想查点什么？</h1>
+   <p id="intro">查团队经验、读文件，或记下刚验证的做法。</p>
+  </div>
+  <div class="composerWrap">
+   <form id="composer">
+    <div id="attached"></div>
+    <textarea id="question" maxlength="1400" rows="2" required aria-label="输入问题或经验" placeholder="输入问题，或把文件拖到这里…"></textarea>
+    <div class="tools">
+     <button type="button" id="attach" data-icon="clip" title="可添加 PDF、Word、Excel、CSV、TXT 或 Markdown">添加文件</button>
+     <input type="file" id="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md" multiple hidden>
+     <button type="button" id="mode" aria-pressed="false" data-icon="spark">模型解读</button>
+     <span class="push"></span><small id="len"></small>
+     <button class="primary" id="send" aria-label="发送" data-icon="send"></button>
+    </div>
+   </form>
+   <div id="tip">默认在本地查找依据。按 Enter 发送，Shift + Enter 换行。</div>
+  </div>
+  <div id="starters">
+   <button id="example" data-icon="book"><strong>查一条结论</strong><small>入口均速和峰值怎么换算？</small></button>
+   <button id="exampleFile" data-icon="files"><strong>从文件找答案</strong><small>添加文档或表格，定位原文</small></button>
+   <button id="exampleNote" data-icon="edit"><strong>记下经验</strong><small>先为你整理，再决定是否分享</small></button>
+  </div>
+ </div>
+</main>
+<dialog id="drawer" aria-labelledby="drawerTitle">
+ <div class="drawerHead"><h2 id="drawerTitle"></h2><button class="icon" id="closeDrawer" aria-label="关闭" data-icon="close"></button></div>
+ <div id="panel"></div><p id="panelError" role="alert"></p>
+</dialog>
+<dialog id="config" aria-labelledby="modelTitle">
+ <div class="drawerHead"><h2 id="modelTitle">模型设置</h2><button class="icon" id="closeConfig" aria-label="关闭设置" data-icon="close"></button></div>
+ <p id="modelTarget"></p>
+ <p>不连接模型也能查找证据。启用后，只有点亮「模型解读」的那次提问会发送问题、相关证据和待核答复，可能多次调用并产生费用。</p>
+ <input type="password" autocomplete="off" id="secret" placeholder="本次运行的 API 密钥" aria-label="模型 API 密钥">
+ <div class="tools"><button id="connect" class="primary">连接</button><button id="disconnect">断开连接</button></div>
+ <p id="configError" role="alert"></p>
+</dialog>
+<div id="toast" role="status" hidden></div></body></html>

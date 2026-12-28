@@ -62,6 +62,7 @@ def candidate(data,message,evidence):
 class Dialogue:
     def __init__(self,lib,team,key='',*,authorization_check=None,actor='local'):
         self.lib=lib;self.team=team
+        self.hub = None
         self.actor = actor
         self.config = ModelConfig.from_env()
         self.authorization_check = authorization_check
@@ -125,6 +126,113 @@ class Dialogue:
         return [dict(user=t["user"], assistant=t["assistant"]) for t in turns
                 if statuses.get(t["turn_id"], {}).get("status") not in ("paused", "stale", "review")]
 
+    def citation_checker(self):
+        """One read projection per history request. Never cache grants across requests."""
+        from team_memory.chat_evidence import check
+        snapshot = {}
+        return lambda citations: check(self, citations, snapshot)
+
+    def check_citations(self, citations):
+        return self.citation_checker()(citations)
+
+    def ask(self, message, session='', attachments=None, use_model=False):
+        """Answer using current sources only. The legacy dialogue.turn contract is separate."""
+        from team_memory import chat_evidence, chat_claims
+        from team_memory.chat_history import ChatHistory
+        from team_memory.session_records import _clean
+        self.team.member()
+        authorize(self.authorization_check)
+        if attachments is None:
+            attachments = []
+        if (not isinstance(session, str) or type(use_model) is not bool or not isinstance(attachments, list)
+                or len(attachments) > 5 or any(not isinstance(x, str) for x in attachments)
+                or len(set(attachments)) != len(attachments)):
+            raise ValueError("请检查会话、附件和本轮模型授权。")
+        message = field(message, 1400)
+        if _clean(message) != message or (self.key and self.key in message):
+            raise ValueError("请勿在对话中填写凭据。")
+        with self._turn_lock:
+            history = ChatHistory(self)
+            prior = history.resume(session) if session else []
+            resume = bool(session)
+            session = session or uid()
+            actor = self.actor
+            grant = self.connection if use_model else None
+            sources, status, note = chat_evidence.collect(self, message, attachments, prior)
+            if chat_evidence.held(self, message, sources):
+                sources, status, note = [], "insufficient", "摘录中含暂停或失效的复算结果，请先在「复算与纠错」核对。"
+            sources = [dict(item, number=i) for i, item in enumerate(sources, 1)]
+            usage = {}
+            model = "local"
+            model_status = "skipped" if use_model else "off"
+
+            def guard():
+                self.team.member()
+                authorize(self.authorization_check)
+                if self.actor != actor or (grant is not None and self.connection is not grant):
+                    raise PermissionError("登录或模型连接已变化，请重新提问。")
+                if resume and history.resume(session) != prior:
+                    raise PermissionError("会话或引用状态已变化，请刷新后重试。")
+                if self.check_citations(sources) != "ok" or chat_evidence.held(self, message, sources):
+                    raise PermissionError("依据已暂停、失效或撤回，请重新查询。")
+
+            def send(stage, prompt, payload):
+                nonlocal model
+                if (grant.key and grant.key in json.dumps(payload, ensure_ascii=False)) or _clean(payload) != payload:
+                    raise ValueError("请移除凭据。")
+                with self.runtime.measure(stage, grant, guard) as call:
+                    guard()
+                    reply, model, cost = call.complete(prompt, payload, rec, dialogue=True)
+                    guard()
+                for key, count in cost.items():
+                    usage[key] = usage.get(key, 0) + count
+                if grant.key and grant.key in json.dumps(reply, ensure_ascii=False):
+                    raise ValueError("回复中包含凭据。")
+                return reply
+
+            guard()
+            with self.records.turn(session, agent_name="Dialogue",
+                                   model=grant.config.model if grant and sources else model) as rec:
+                rec.event("local.owner", actor=actor)
+                rec.user(message)
+                citations = sources
+                answer = chat_claims.render(sources) if sources else note
+                if not sources:
+                    note = ""
+                elif status == "clarify":
+                    answer = note + "\n" + answer
+                    note = ""
+                elif use_model and grant is None:
+                    note = "未连接模型，已在本机查阅依据。" + note
+                elif grant is not None:
+                    try:
+                        answer, citations = chat_claims.generate(message, sources, send)
+                        model_status = "applied"
+                        if not citations:
+                            answer = "这些材料还不足以支持结论。请说明要核对的对象、条件或原始出处。"
+                            status, note = "insufficient", ""
+                    except ValueError:
+                        # Connection failures and malformed or rejected drafts never enter the archive.
+                        model_status = "fallback"
+                        note = "未取得通过引文核验的模型答复，已改为展示本地依据。" + note
+                with self.runtime.writer:
+                    guard()
+                    output = dict(status=status, note=note, model=model, model_status=model_status,
+                                  citations=citations)
+                    if usage:
+                        rec.usage(usage)
+                    rec.message(answer, model_output=dict(output, chat_evidence=True, attachment=bool(attachments)))
+                    result = dict(output, session=session, turn_id=rec.turn_id,
+                                  answer=answer, usage=usage, kind="none")
+                    calc = self._chat_status(session, rec.turn_id).get(rec.turn_id)
+                    authorize(self.authorization_check)
+                    if calc:
+                        result["calculation"] = calc
+                        if calc["status"] in ("stale", "paused", "review"):
+                            return dict(result, status="insufficient", citations=[], note="",
+                                        answer="这条回答涉及暂停、失效或待核的数值，请先核对复算记录。")
+                    return result
+
     def turn(self,message,session=''):
         self.team.member()
         authorize(self.authorization_check)
@@ -171,7 +279,7 @@ class Dialogue:
         if not isinstance(answer,str) or not answer.strip():
             if usage:rec.usage(usage)
             raise ValueError('未收到有效回答。')
-        rec.message(answer,model_output=value)
+        rec.message(answer,model_output={k: v for k, v in value.items() if k != "chat_evidence"})
         if usage:rec.usage(usage)
         self.sessions[session]=(history+[dict(user=message,assistant=answer[:1700],turn_id=rec.turn_id)])[-6:]
         while len(self.sessions)>30:self.sessions.pop(next(iter(self.sessions)))

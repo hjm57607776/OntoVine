@@ -55,6 +55,7 @@ class ReadmeTests(unittest.TestCase):
                             header = f.read(24)
                         self.assertTrue(header.startswith(b"\x89PNG\r\n\x1a\n"))
                         pairs[lang][path.name] = struct.unpack(">II", header[16:])
+        self.assertIn("chat.png", pairs["en"])
         self.assertIn("memory-workbench.png", pairs["en"])
         self.assertIn("correction-path.svg", pairs["en"])
         self.assertEqual(pairs["en"], pairs["zh-CN"])

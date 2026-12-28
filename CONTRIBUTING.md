@@ -7,6 +7,7 @@ Set up an isolated Python environment using the [README](README.md). Run command
 - For missing conditions or overly broad extraction, check the [analyzer](formation/analyzer.py) and its [prompt](formation/analyzer_extract.md).
 - For concept reuse, deduplication and links between claims, see the [workflow](formation/lead_workflow.py), [ontology review](team_memory/memory_taxonomy.py) and [graph](team_memory/memory_graph.py).
 - For retrieval, citations and applicability, see [recall](team_memory/memory_recall.py) and [answer generation](team_memory/memory_answer.py).
+- For chat, follow a question from [source selection](docs/chat-evidence.md) to [private history](docs/chat-history.md). Check [file extraction and withdrawal](docs/chat-files.md) with synthetic uploads in separate accounts.
 - For [calculation dependencies](docs/calculations.md), check how a pause affects older calculation tools, range searches, [chat history](docs/history.md), saved answers and [read-only clients](docs/sdk.md).
 - For [project access](docs/projects.md), [shared sessions](docs/multiuser.md), model use and withdrawals, work with temporary projects. Run the [restore drill](docs/backup.md) and the [concurrency tests](docs/models.md).
 - For UI changes, run the relevant [browser tests](#browser-tests).
@@ -34,7 +35,9 @@ python -B -X utf8 -m tools.package_source
 
 The packager reads the current Git commit. Uncommitted changes stay outside the snapshot. It writes `dist/OntoVine-<commit>.zip` and a matching `.zip.sha256` file. Use `--out` to select a different directory.
 
-The archive excludes Git history, local databases and downloaded models. The packager checks for common local files and credential formats, extracts the archive into a temporary directory, verifies the scorecard and charts, then runs a subset of the tests. [CI](.github/workflows/ci.yml) checks packaging on Windows and Linux. Publishing a release remains a separate step.
+The archive excludes Git history, local databases and downloaded models. The packager checks for required pages, scripts, documentation, test fixtures, common local files and credential formats. It extracts the archive into a temporary directory, verifies the scorecard and charts, then runs a subset of the tests, including the chat, attachment, citation and history suites.
+
+After installing the [browser test dependencies](#browser-tests), use `python -B -X utf8 -m tools.package_source --browser` to run the chat browser test against the extracted snapshot before writing the ZIP. [CI](.github/workflows/ci.yml) checks packaging on Windows and Linux. The Linux job includes the browser test. Publishing a release remains a separate step.
 
 ## Extended validation
 
@@ -43,7 +46,8 @@ A skipped test needs a separate run with its prerequisites available. The defaul
 | Area | How to verify |
 | --- | --- |
 | Project access and recovery | Run `python -B -m unittest tests.test_project_access tests.test_multiuser tests.test_backup` with local loopback ports available. |
-| Calculations, chat and SDK | Run `python -B -m unittest tests.test_calculations tests.test_calculation_history tests.test_dialogue_history tests.test_sdk`. |
+| Chat, private files, citations and history | Run `python -B -m unittest tests.test_chat tests.test_chat_files tests.test_chat_evidence tests.test_chat_history`. |
+| Calculations, historical corrections and SDK | Run `python -B -m unittest tests.test_calculations tests.test_calculation_history tests.test_dialogue_history tests.test_sdk`. |
 | OpenID Connect | Install [optional dependencies](requirements-sso.txt) and run the [signed-token tests](#openid-connect). |
 | MCP | Install `"./sdk/python[mcp]"` in a separate environment. Run `python -B -X utf8 -m tests.sdk_stdio <path-to-that-python>` from the project environment. |
 | Semantic matching and workflow budgets | [Install Chinese BGE](#models-and-adapters) and repeat the full test suite. |
@@ -65,12 +69,18 @@ The tests start a temporary local HTTPS issuer, generate keys and use signed ID 
 
 ### Browser tests
 
-Install Node.js, npm and Chinese BGE. Make sure `python` selects your project environment. To use an existing Chrome installation, set `CHROME_PATH` to its executable and skip the Chromium download.
+Install Node.js and npm. Make sure `python` selects your project environment with the current [requirements](requirements.txt). To use an existing Chrome installation, set `CHROME_PATH` to its executable and skip the Chromium download. The chat test runs without BGE, a model endpoint or an API key.
 
 ```bash
-npm install --no-save --package-lock=false playwright
+npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
 npx playwright install chromium
 node -e "require('fs').mkdirSync('artifacts/screenshots', {recursive:true})"
+node tests/chat.cjs
+```
+
+Install [Chinese BGE](#models-and-adapters) before running the remaining browser tests.
+
+```bash
 node tests/desktop.cjs
 node tests/evidence.cjs
 node tests/knowledge_graph.cjs

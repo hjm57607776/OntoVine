@@ -31,7 +31,7 @@ async function list(){
  $('role').textContent=(projectId?projectId+' / '+projectUser:'本机演练')+'　·　'+d.label;
  $('calculationDesk').hidden=d.role!=='member';
  if(projectId)$('sampleCompute').hidden=true;
- $('back').hidden=$('archive').hidden=d.role!=='member';
+ $('chatHome').hidden=$('back').hidden=$('archive').hidden=d.role!=='member';
  $('openMemory').hidden=d.role==='visitor';
  if(!$('batch').options.length){
   for(const batch of d.batches)$('batch').add(new Option(batch+' 批工况和时序',batch));

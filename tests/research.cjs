@@ -10,7 +10,7 @@ const {spawn}=require('child_process'),assert=require('assert/strict');
  const shot=name=>p.screenshot({path:'artifacts/screenshots/'+name+'.png'});
  const click=async text=>p.getByText(text,{exact:true}).filter({visible:true}).first().click();
  try{
-  await p.goto(url);
+  await p.goto(url+'/library');
   const ask=async t=>{await p.fill('#q',t);await p.press('#q','Enter')};
   const close=()=>p.click('#researchClose');
   await ask('把单元划得更密，解还会不会变？');
