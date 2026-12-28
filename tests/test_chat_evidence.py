@@ -221,7 +221,13 @@ class ChatEvidence(unittest.TestCase):
                 self.assertEqual(call.call_count, 1)
                 self.assertEqual(r["model_status"], "fallback")
                 self.assertEqual(r["answer"], good + " [1]")
-                self.assertNotIn("999", json.dumps(self.detail(r), ensure_ascii=False))
+                # Turn IDs, digests and timestamps can contain any sequence of digits.
+                saved = self.detail(r)
+                self.assertEqual(saved["assistant"], good + " [1]")
+                self.assertEqual(saved["model_status"], "fallback")
+                self.assertNotIn("999", saved["note"])
+                citation, = saved["citations"]
+                self.assertEqual((citation["number"], citation["statement"], citation["quote"]), (1, good, good))
         for response in (vote(False), vote(1), {"verdicts":[]}, {"approved":True}):
             with self.subTest(review=response), patch.object(Call, "complete", side_effect=[
                     (draft(good), "fixture", {}), (response, "fixture", {})]) as call:
