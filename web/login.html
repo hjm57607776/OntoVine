@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="project" content="@@project@@"><meta name="sso" content="@@sso@@"><meta name="local" content="@@local@@">
+<title>登录项目 · 知藤 OntoVine</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/login.css">
+<script src="/login.js" defer></script></head>
+<body><main>
+<div class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="currentColor"/><path stroke="#fff" fill="none" stroke-width="2" d="M6 13 Q12 6 20 12T31 12 M6 19 Q12 12 20 18T31 18 M6 25 Q12 18 20 24T31 24"/></svg>知藤 <span>OntoVine</span></div>
+<section>
+<h1>登录团队项目</h1>
+<p class="current">当前项目 <b>@@project@@</b></p>
+<p role="alert" id="error" hidden></p>
+<a class="primary" id="ssoLogin" href="/auth/oidc/start" hidden>使用组织账号登录 <span aria-hidden="true">↗</span></a>
+<div class="or" id="or" hidden>或使用知藤账号</div>
+<form id="login" method="post" action="/api/login" hidden>
+<label for="username">账号</label><input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="48" required>
+<label for="password">口令</label><input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+<button id="submit" class="primary">登录</button>
+</form>
+<noscript>请启用 JavaScript 后重新打开此页。</noscript>
+<p class="help">无法进入项目时，请联系项目管理员核对账号和访问权限。</p>
+</section>
+<p class="foot">使用共用电脑时，离开前请退出登录。</p>
+</main></body></html>

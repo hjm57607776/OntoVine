@@ -1,14 +1,31 @@
-# 运行与数据边界
+# Security and data handling
 
-这是本机研究原型。服务绑定 `127.0.0.1`，页面请求校验 Host、Origin 和本次服务令牌。不要把端口直接开放给局域网或公网。命令行角色、本机进度分组和页面令牌都不能承担企业身份认证。
+OntoVine is a research application intended for controlled environments. Use the default demo for synthetic material, a registered project for named access, and a shared HTTPS listener for a trusted team network. Keep the development server off the public internet.
 
-## 数据处理
+## Choose the access boundary
 
-- 本机原件、SQLite 文件、会话记录、工具输入输出及备份可能含有内部资料。按项目授权限制目录访问与保留期限。忽略规则只控制 Git 收录。
-- 隔离演练无需在线凭据。使用工作台的连接设置时，密钥在当前服务进程中使用。仅在获准的范围内发送问题、摘句、历史判断和本体定义。
-- 不在源码、截图、问题单或日志中提交密钥。发现凭据泄漏应尽快停用旧凭据并更换。
-- 只对可信的独立解释器设置 `TEAM_HINDSIGHT_PYTHON`，只对可信的上游文件设置 `TEAM_COOKBOOK_UTILS`。配置前确认文件来源。
+| Mode | Identity and access |
+| --- | --- |
+| Demo | Local loopback, no login. Command-line roles and progress profiles simulate access. Anyone with access to the service can use the configured role |
+| [Single-user project](docs/projects.md) | One named local account on loopback. HTTP Basic credentials accompany each request. Stop and restart the service to change accounts or refresh a changed grant |
+| [Shared project](docs/multiuser.md) | Separate browser sessions for concurrent users. Local accounts work by default. Non-loopback access requires an explicit IPv4 bind address, public hostname, TLS certificate and private key |
+| [Organization login](docs/identity.md) | `--shared --sso` accepts organizational and local logins. `--shared --sso-only` requires OpenID Connect on that listener. The administrator still maps identities and grants project roles locally |
 
-## 报告问题
+The server checks the Host header on every request. Authenticated API POST requests also require the expected Origin and a current request token. Shared browser login uses an HttpOnly cookie. HTTPS adds the Secure attribute and a `__Host-` cookie name. Browsers send host cookies across ports, so avoid running untrusted services on the same hostname. Restrict network access with host and firewall rules. Do not forward a plaintext loopback listener to other computers.
 
-涉及密钥、授权绕过或内部资料的情况，请通过项目维护者的私密渠道报告。说明版本、操作顺序和影响范围，用合成输入展示问题。不要公开原始会话、数据库或真实凭据。
+In shared mode, sign out before leaving a shared device. Signing out of OntoVine does not end the identity provider's session. For urgent access changes, revoke the project grant or remove the identity binding locally. Grant changes invalidate previous sessions. A role or account change in an external directory may take time to reach the application.
+
+The [Python SDK and MCP server](docs/sdk.md) use Basic authentication over local HTTP. Verify the process listening on the intended port before supplying a password. Only authorize trusted clients to receive project data. The local client cannot authenticate against an SSO-only listener.
+
+## Protect the host and project data
+
+- Restrict access to project directories, the account registry, private keys, logs and backups using operating system permissions. Anyone who can read or rewrite these files, run the administrative CLI or start a different listener can bypass application controls. The project audit trail helps reconstruct events but provides no tamper-proof guarantee.
+- Treat source files, SQLite databases, conversation history, tool inputs and outputs as potentially sensitive. Apply the team's access and retention policies to all copies. Git ignore rules only control which files are tracked.
+- [Project backups](docs/backup.md) contain conversation records and application audit history. They are neither encrypted nor signed. Restore only trusted archives, review destination identities and grant access again. Host account verifiers, authorization grants and OIDC bindings stay outside project archives.
+- Verify the configured [model destination](docs/models.md) before enabling it. Model keys are held in process memory, scoped to the active login in a shared project. Use the connection controls for keys. Never paste credentials into conversations or project documents. Send only authorized questions, excerpts, prior claims and ontology definitions. Withdrawal can prevent affected work from being committed but cannot recall already transmitted data.
+- Keep secrets, identity tokens, callback codes, private keys and credentials out of repositories, screenshots, public issues and logs. Revoke and replace exposed credentials promptly.
+- Set `TEAM_HINDSIGHT_PYTHON` only to a trusted interpreter and `TEAM_COOKBOOK_UTILS` only to a verified upstream file.
+
+## Report a security concern
+
+Contact the project maintainers privately about credential exposure, authorization failures or access to internal material. Include the version, affected mode, impact and reproduction steps using synthetic inputs. Do not publish original transcripts, databases, credentials or identity tokens.

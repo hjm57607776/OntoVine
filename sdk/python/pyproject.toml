@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ontovine-client"
+version = "0.1.0"
+description = "Read-only Python and optional MCP client for a local OntoVine project"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp==1.30.0"]
+
+[project.scripts]
+ontovine-mcp = "ontovine.mcp_server:main"
+
+[tool.setuptools]
+packages = ["ontovine"]

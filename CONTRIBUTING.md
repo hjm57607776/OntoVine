@@ -1,15 +1,17 @@
-# 开发与提交
+# Contributing to OntoVine
 
-按[安装说明](README.md#快速开始)建立独立环境。请用虚构材料复现问题，先写能暴露问题的测试，再调整实现。对审批、撤回、版本和权限的改动需要同时验证正常路径和拒绝路径。
+Set up an isolated Python environment using the [README](README.md). Run commands from the repository root. Reproduce an issue with synthetic inputs and add a failing test before changing the implementation. Test both allowed and denied operations whenever a change touches approvals, permissions, versions or withdrawals.
 
-## 修改前先定位代码
+## Where to start
 
-- 提取尺度或漏掉条件，查看 [Analyzer](formation/analyzer.py) 与 [提取提示词](formation/analyzer_extract.md)。
-- 概念复用、去重、关系端点或知识关联，查看 [整理流程](formation/lead_workflow.py)、[本体审核](team_memory/memory_taxonomy.py) 与 [图谱](team_memory/memory_graph.py)。
-- 检索、引用或适用性，查看 [记忆查阅](team_memory/memory_recall.py) 与 [回答](team_memory/memory_answer.py)。
-- 改动桌面页面时，在临时数据库上执行相关 [Playwright 回归](#扩展验证)。
+- For missing conditions or overly broad extraction, check the [analyzer](formation/analyzer.py) and its [prompt](formation/analyzer_extract.md).
+- For concept reuse, deduplication and links between claims, see the [workflow](formation/lead_workflow.py), [ontology review](team_memory/memory_taxonomy.py) and [graph](team_memory/memory_graph.py).
+- For retrieval, citations and applicability, see [recall](team_memory/memory_recall.py) and [answer generation](team_memory/memory_answer.py).
+- For [calculation dependencies](docs/calculations.md), check how a pause affects older calculation tools, range searches, [chat history](docs/history.md), saved answers and [read-only clients](docs/sdk.md).
+- For [project access](docs/projects.md), [shared sessions](docs/multiuser.md), model use and withdrawals, work with temporary projects. Run the [restore drill](docs/backup.md) and the [concurrency tests](docs/models.md).
+- For UI changes, run the relevant [browser tests](#browser-tests).
 
-## 提交前
+## Before submitting
 
 ```bash
 python -B -m tools.scorecard
@@ -18,38 +20,52 @@ git diff --check
 git status --short
 ```
 
-说明运行环境、通过项和跳过原因。评测结果请同时给出题目来源、范围、模型、有效样本数和失败例子。修改提示词时保留历史回放版本和输入摘要，不要用新响应覆盖原始记录。
+Report the environment, tests that passed and reasons for any skips. For evaluation results, include the question source, scope, model, sample count and examples of failures. Keep previous prompts, input digests and replay responses intact when testing a new prompt.
 
-只提交经过检查的源码、说明和可公开的合成样例。发现真实材料、凭据或包含这些信息的日志时，先移出待提交内容。
+Review each file you intend to share. Keep real project data, credentials, model weights and private transcripts or logs out of the commit. Check the [license](LICENSE.md), [third-party notices](NOTICE.md) and [security guidance](SECURITY.md).
 
-## 从提交生成源码包
+## Source packages
 
-在已安装项目依赖的环境中，从 Git 仓库根目录运行以下命令。打包只读取当前提交，未提交的修改不会进入压缩包。
+Run the following command with the [project dependencies](requirements.txt) installed.
 
 ```bash
 python -B -X utf8 -m tools.package_source
 ```
 
-默认输出为 `dist/OntoVine-<提交号>.zip` 和对应的 `.zip.sha256`。可用 `--out` 指定其他目录。压缩包只包含源码快照，不带 Git 历史、本机数据库和本地模型。构建时会检查常见的本地文件与凭据格式，再将压缩包解到临时目录，复算评测、核验 README 消融表和图表，运行工作台与本体相关测试。
+The packager reads the current Git commit. Uncommitted changes stay outside the snapshot. It writes `dist/OntoVine-<commit>.zip` and a matching `.zip.sha256` file. Use `--out` to select a different directory.
 
-提交前检查待发布内容和[许可范围](LICENSE.md)。[持续集成](.github/workflows/ci.yml)在 Windows 与 Linux 上检查打包流程，不会自动发布到 GitHub Releases。
+The archive excludes Git history, local databases and downloaded models. The packager checks for common local files and credential formats, extracts the archive into a temporary directory, verifies the scorecard and charts, then runs a subset of the tests. [CI](.github/workflows/ci.yml) checks packaging on Windows and Linux. Publishing a release remains a separate step.
 
-## 扩展验证
+## Extended validation
 
-| 检查 | 需要的额外资源 | 如何运行 |
-| --- | --- | --- |
-| 基础回归 | [依赖清单](requirements.txt) | 上方的 unittest discover 命令 |
-| 中文语义改写、预算和并行工作流 | [已校验的中文 BGE](README.md#向量检索) | 安装模型后重跑回归 |
-| 留档 Lead 桥 | Node.js 在 PATH 中 | `python -B -m unittest tests.test_dream_bridge` |
-| 上游会话格式对照 | Anthropic Cookbook 独立副本 | 将 `TEAM_COOKBOOK_UTILS` 指向可信副本的 `managed_agents/memory_distill_utils.py`，运行[兼容性测试](tests/test_cookbook_session.py) |
-| 原生 Reflect 工具 | 独立安装 Hindsight API 的环境 | 用该解释器执行 `python -B -m unittest tests.test_native_reflect16` |
-| 本体与关联 | RDF 相关依赖和虚构材料 | `python -B -m unittest tests.test_subclass_rules tests.test_memory_recall` |
+A skipped test needs a separate run with its prerequisites available. The default tests use fixed similarities in two workflow and budget checks to avoid changes in ranking. Their integration variants repeat the assertions with verified Chinese BGE weights. Historical claim and relation checks use [frozen fixtures](tests/fixtures/) and match earlier decisions by input and output digest.
 
-输出里的 `skipped` 表示对应资源缺失，不能算作通过。两项编排和预算单元测试注入固定相似度以隔离排序差异，同时保留了用真实 BGE 重跑同一断言的集成版本。核对历史原子和关系时使用 [冻结输入](tests/fixtures/)，旧检查器的判定按输入和输出摘要匹配。
+| Area | How to verify |
+| --- | --- |
+| Project access and recovery | Run `python -B -m unittest tests.test_project_access tests.test_multiuser tests.test_backup` with local loopback ports available. |
+| Calculations, chat and SDK | Run `python -B -m unittest tests.test_calculations tests.test_calculation_history tests.test_dialogue_history tests.test_sdk`. |
+| OpenID Connect | Install [optional dependencies](requirements-sso.txt) and run the [signed-token tests](#openid-connect). |
+| MCP | Install `"./sdk/python[mcp]"` in a separate environment. Run `python -B -X utf8 -m tests.sdk_stdio <path-to-that-python>` from the project environment. |
+| Semantic matching and workflow budgets | [Install Chinese BGE](#models-and-adapters) and repeat the full test suite. |
+| Archived Lead workflow | Put Node.js on the system path. Run `python -B -m unittest tests.test_dream_bridge`. |
+| Cookbook transcript compatibility | Set `TEAM_COOKBOOK_UTILS` to a trusted checkout's `managed_agents/memory_distill_utils.py` and run `python -B -m unittest tests.test_cookbook_session`. |
+| Native Reflect tools | Run `python -B -m unittest tests.test_native_reflect16` using a separate interpreter with the Hindsight API installed. |
+| Ontology and graph retrieval | Install the RDF dependencies and run `python -B -m unittest tests.test_subclass_rules tests.test_memory_recall`. |
 
-**桌面浏览器**
+### OpenID Connect
 
-安装 Node.js、npm 和中文 BGE，确保 `python` 指向项目环境。以下命令使用 Playwright。已有 Chrome 时可以设置 `CHROME_PATH` 指向可执行文件，并省略浏览器下载。
+The core project runs without a single sign-on provider. To test [OpenID Connect](docs/identity.md), use a project environment with the core requirements installed.
+
+```bash
+python -m pip install -r requirements-sso.txt
+python -B -X utf8 -m unittest tests.test_oidc -v
+```
+
+The tests start a temporary local HTTPS issuer, generate keys and use signed ID tokens. They exercise login, account mapping, expiry, unlinking and invalid credentials. No live identity account or provider secret is required. Manually dispatched CI runs include this check.
+
+### Browser tests
+
+Install Node.js, npm and Chinese BGE. Make sure `python` selects your project environment. To use an existing Chrome installation, set `CHROME_PATH` to its executable and skip the Chromium download.
 
 ```bash
 npm install --no-save --package-lock=false playwright
@@ -60,12 +76,31 @@ node tests/evidence.cjs
 node tests/knowledge_graph.cjs
 node tests/research.cjs
 node tests/team.cjs
+node tests/calculations.cjs
+node tests/shared.cjs
 ```
 
-脚本会启动隔离服务并写出 `artifacts/screenshots/`。它们分别覆盖知识库操作、访问权限、证据关联、检索和研究、团队纠错与本体操作。
+Each script starts an isolated service. Screenshots go to `artifacts/screenshots/`. The tests cover knowledge editing, access control, graph links, retrieval, research, team reviews, withdrawals during model calls, uploaded calculations and corrections. The shared-project script runs two browser contexts against the same project.
 
-### 模型与适配器
+For the optional sign-in flow, install the [OpenID Connect dependencies](#openid-connect) and run `tests/shared.cjs` with `TEST_OIDC=1`. Set `SHARED_PYTHON` to the full path of another interpreter if that environment holds the project and SSO dependencies. Both the issuer and the project fixture use disposable local data.
 
-- 英文会话重排可用 `python -B -m tools.models --download --language en`。把 `en` 换为 `all` 可处理两种语言。
-- 离线迁移可运行 `python -B -m tools.models --language all --source "E:\模型备份"`。该目录应有 `bge` 和 `bge-en` 子目录，分别包含 `model_quantized.onnx` 和 `tokenizer.json`。校验失败时停止安装该语种。
-- 原生归纳适配器可通过 `TEAM_HINDSIGHT_PYTHON` 指向使用 Hindsight API 1.3.3 的可信独立解释器，未指定时使用当前解释器。基础安装不含 Hindsight，不启动第三方数据库，也不会自动开启 Reflect。
+### Chinese multi-hop retrieval and vector caching
+
+Install Chinese BGE before running the following checks. Manually dispatched CI runs also execute the first command.
+
+```bash
+python -B -X utf8 -m benchmarks.retrieval_regression --check
+python -B -X utf8 -m benchmarks.retrieval_regression --sizes 650 700 1000 --repeats 3
+```
+
+The benchmark uses synthetic material and fixed model responses. It records retrieval hits, the candidates sent to selection, citations at each step and the final display decision. It covers English and Chinese queries and distracting branches in Chinese. It does not measure the accuracy of a live model. Pass `--sizes` without values to check evidence paths only.
+
+Timing starts after the model loads. Each group clears the document cache, runs a cold query, then repeats the query. The benchmark checks that the top six results keep their order and measures vector reuse by the number of encodings. Under the default budget, a repeated query against the 650- and 700-record fixtures should encode only the query. Omit `--check` to examine misses with a smaller cache or larger data set.
+
+The cache budget covers document vector matrices. Model weights, Python objects and temporary arrays also use memory. Call `team_memory.retrieval.vector_cache_info()` in the same process to inspect capacity, hits, misses, evictions and bypasses. Use `clear_vector_cache()` to clear the matrices and counters.
+
+### Models and adapters
+
+- Install Chinese BGE with `python -B -m tools.models --download`. Add `--language en` for the English model or `--language all` for both.
+- For an offline installation, run `python -B -m tools.models --language all --source "E:\model-backup"`. The source directory must contain `bge` and `bge-en` subdirectories, each with `model_quantized.onnx` and `tokenizer.json`. Verification failures stop installation for the affected language.
+- Set `TEAM_HINDSIGHT_PYTHON` to a trusted interpreter running Hindsight API 1.3.3 to use the native adapter. The default is the current interpreter. The core installation excludes Hindsight and starts no third-party database or Reflect service.

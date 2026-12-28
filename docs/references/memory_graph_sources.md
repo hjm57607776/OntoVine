@@ -1,21 +1,23 @@
-# 图谱的参照实现和使用边界
+# Building a graph from reviewed claims
 
-`memory_graph.build_graph(rows, taxonomy)` 每次从当前成员获准使用的正式判断和同一时点的已核本体重建查询视图。调用方先执行权限、版本、时效、撤回及依赖检查，变动后重新读取二者。函数以宿主传入的快照为准，不自行查询数据库。宿主不得直接采用浏览器提交的自称已核数据。图存在内存，不替代原件和原审批记录。
+`memory_graph.build_graph(rows, taxonomy)` rebuilds an in-memory view for each query. Its inputs are the approved claims available to the current member and the reviewed ontology from the same point in time. The host checks permissions, versions, validity periods, withdrawals and dependencies before calling the function. If any of these change, the host must read both inputs again.
 
-## 借鉴和修改
+The function trusts the host's snapshot and makes no database queries. The host must verify review status itself, even if the browser labels data as approved. The original documents and approval records remain authoritative.
 
-- 复用了 [Graphiti 0.32.1 的端点类型匹配方法](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/utils/maintenance/edge_operations.py#L696-L717)。原函数把起点、终点分别具备的标签两两组合，查询允许的关系。本地改写为已核类别和祖先编号的组合，不引入原项目的通用 Entity 通配、模型类型库和图数据库。该片段原始版权归 Zep Software, Inc.，2024，许可证附后。核对了本地 `Agent记忆学习资料/GitHub 源码/长期记忆项目/graphiti.zip` 的提交号 736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2。归档 SHA256 为 `e512b3da2a5a0e5e797d5cdc0cf1cff96e574d1dbd269f0325921bbaa6b69d8d`。
-- 对照 [Graphiti 的重复边判断](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/utils/maintenance/edge_operations.py#L666-L694)，自行实现带方向的分组。两端编号、关系定义编号、肯否、说法的限定和正式判断的限制全部相同，才合用一条边。相反方向、不同工况和否定证据各自保留。分组仅便于找回，多次抄录不能充当多次独立试验。
-- 参照 [Wikidata 的陈述、限定和参考来源](https://www.wikidata.org/wiki/Help:Statements/en) 和 [W3C 关于为关系附加更多信息的模式](https://www.w3.org/TR/swbp-n-aryRelations/)，为每条说法单独保留判断编号、限定、原文和材料版本位置。可从 `edges[].assertions[].evidence` 找到实际引文，从 `statements[id]` 打开完整结论、限制和解释。无依据的标签不能产生说法。
-- [W3C SHACL](https://www.w3.org/TR/shacl/) 提供了按结构检查数据的参考。这里调用项目已有的 `Vocabulary.lineage` 做类别和方向检查，没有部署 SHACL 引擎，没有把有条件的结论当作子类通用公理。
+## Sources and adaptations
 
-## 检索和撤权
+- **Endpoint types.** [Graphiti 0.32.1's endpoint matching](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/utils/maintenance/edge_operations.py#L696-L717) looks up allowed relations for every pair of labels on the source and target. OntoVine adapts that logic to pairs of reviewed class and ancestor IDs. It omits Graphiti's generic `Entity` wildcard, model type library and graph database. The original code is copyright 2024 Zep Software, Inc. The license appears below. The local archive `Agent记忆学习资料/GitHub 源码/长期记忆项目/graphiti.zip` was checked against commit `736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2`. Its SHA-256 digest is `e512b3da2a5a0e5e797d5cdc0cf1cff96e574d1dbd269f0325921bbaa6b69d8d`.
+- **Grouping directed edges.** [Graphiti's duplicate edge check](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/utils/maintenance/edge_operations.py#L666-L694) informed the local implementation. Two assertions share an edge only when the ordered endpoint IDs, relation definition ID, polarity, assertion qualifiers and limits on the approved claim all match. This keeps reversed relations, different operating conditions and negative evidence separate. Grouping aids retrieval. Multiple copies of a result still count as a single experiment.
+- **Evidence for each assertion.** [Wikidata statements, qualifiers and references](https://www.wikidata.org/wiki/Help:Statements/en) and the [W3C pattern for adding information to a relation](https://www.w3.org/TR/swbp-n-aryRelations/) informed the evidence structure. Each assertion retains its claim ID, qualifiers, original passage and location in a specific source version. Read the quotation in `edges[].assertions[].evidence` and the full claim, limits and explanations in `statements[id]`. A label alone cannot establish an assertion.
+- **Structural checks.** [W3C SHACL](https://www.w3.org/TR/shacl/) provided a reference for validation. OntoVine uses its existing `Vocabulary.lineage` method to check classes and direction. It runs no SHACL engine. Conditional conclusions apply only within their stated limits, even for subclasses.
 
-`nodes[].aliases` 只有获准全局使用的别名。限定别名及来源在 `scoped_aliases`，不做全局匹配。已核说法能连接两个概念。正文、解释或限制中出现唯一的正式名称或通用别名，只在 `binding_details` 标记为 mention 供导航，不能由共现生成关系。两篇材料同样写到“截面均速”，并不证明圆管与平行板的平均比例相同。
+## Retrieval and changes to access
 
-图中的版本号和指纹用于核对查询时的快照。判断的版本、提案中原子的草稿标记、材料版本属于不同层次，不能直接比较。图逐条检查材料编号、材料版本和原文定位是否仍与可见判断中的完整引文组一致。图本身不了解外部授权的变更，宿主必须在权限或审核状态改变时丢弃旧图。
+`nodes[].aliases` contains only aliases approved for global use. `scoped_aliases` keeps restricted aliases with their sources and excludes them from global matching. A reviewed assertion can connect two concepts. When a unique canonical name or global alias occurs in a claim, explanation or limit, `binding_details` records a `mention` for navigation. Co-occurrence alone creates no relation. Two documents may both mention cross-sectional mean velocity without establishing that the same averaging ratio applies in a circular pipe and between parallel plates.
 
-## Graphiti 许可证原文
+Versions and fingerprints identify the snapshot used at query time. Claim versions, draft markers for atoms in a proposal and document versions belong to different layers. Comparing them directly is invalid. For each citation, the graph checks the source ID, source version and passage location against the complete citation set in the visible claim. The graph cannot detect external changes to authorization. The host must discard it whenever permissions or review status change.
+
+## Graphiti license
 
 Copyright 2024, Zep Software, Inc.
 

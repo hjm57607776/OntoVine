@@ -30,6 +30,11 @@ const app=cp.spawn('python',['-B','-c',py],{cwd:path.resolve(__dirname,'..'),win
  page.setDefaultTimeout(15000);
  const errors=[];page.on('pageerror',er=>errors.push(er.message));
  await page.goto(url+'/memory#team');
+ await page.waitForSelector('#guideSteps b');
+ assert.equal(await page.locator('#guideSteps b').count(),3);
+ await page.click('#walkthrough summary');
+ await page.waitForSelector('#guideExample:has-text("入口速度")');
+ await page.screenshot({path:'artifacts/screenshots/memory-home.png'});
  await page.click('#graphView');
  await page.getByText(/可追溯的连线/).waitFor();
  await page.locator('#secondary input[type=search]').fill('圆管');
@@ -39,6 +44,13 @@ const app=cp.spawn('python',['-B','-c',py],{cwd:path.resolve(__dirname,'..'),win
  await page.screenshot({path:'artifacts/screenshots/knowledge-graph.png'});
  await page.click('#taxView');
  await page.getByText(/审核概念、关系和说法/).waitFor();
+ await page.waitForSelector('#guideSteps:has-text("叫法")');
+ await page.click('#maintView');
+ await page.waitForSelector('#secondary:has-text("对照新旧结论")');
+ await page.waitForSelector('#guideSteps:has-text("重复")');
+ await page.click('#revView');
+ await page.waitForSelector('#secondary:has-text("检查一批结论")');
+ await page.screenshot({path:'artifacts/screenshots/memory-revision.png'});
  await page.click('#homeView');
  await page.check('#lessons');
  await page.fill('#question','圆管的中心峰值怎么换算截面均速？');
@@ -51,6 +63,19 @@ const app=cp.spawn('python',['-B','-c',py],{cwd:path.resolve(__dirname,'..'),win
  await page.click('#demo');
  await page.locator('#graphView').waitFor({state:'hidden'});
  await page.locator('#findOptions').waitFor({state:'hidden'});
+ await page.waitForSelector('#guideSteps:has-text("示例")');
+ await page.click('#labView');
+ await page.waitForSelector('#secondary:has-text("W 批")');
+ await page.waitForSelector('#guideSteps:has-text("虚构数据")');
+ await page.click('#homeView');
+ await page.waitForSelector('#demoPanel');
+ await page.waitForSelector('body:not(.busy) #demoPanel');
+ await page.waitForSelector('#source b');
+ await page.screenshot({path:'artifacts/screenshots/memory-demo.png'});
+ for(const width of [1080,760,390]){
+  await page.setViewportSize({width,height:850});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'width '+width);
+ }
  assert.equal(await page.locator('#warn').isVisible(),false);
  assert.deepEqual(errors,[]);
  page.on('dialog',d=>d.accept());await page.click('#stop');

@@ -28,7 +28,9 @@ async function list(){
  const ticket=++query;
  const d=await api('sources',{q:$('q').value.trim()});
  if(ticket!==query)return;
- $('role').textContent='本机演练　·　'+d.label;
+ $('role').textContent=(projectId?projectId+' / '+projectUser:'本机演练')+'　·　'+d.label;
+ $('calculationDesk').hidden=d.role!=='member';
+ if(projectId)$('sampleCompute').hidden=true;
  $('back').hidden=$('archive').hidden=d.role!=='member';
  $('openMemory').hidden=d.role==='visitor';
  if(!$('batch').options.length){
@@ -162,6 +164,7 @@ async function init(){
   for(let n=first;n<=(end||first);n++)lines.push(n);
  }
  if(doc)await openOriginal(doc,lines);
+ else if(!wanted&&!items.length)$('panel').replaceChildren(make('p','本项目尚无原件。完整成员可先保存基准定义、工况卡和时序文件。','blank'));
  else fail(new Error('未找到可访问的原件。'));
 }
 init();

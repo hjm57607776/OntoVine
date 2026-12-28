@@ -50,6 +50,7 @@ class Originals:
         self.role = role
         self.grants = GRANTS[role]
         self.registered = json.loads(Path(manifest).read_text('utf-8-sig'))
+        self.correction_ledger = None
 
     def records(self):
         for code, record in self.registered.items():
@@ -140,7 +141,25 @@ class Originals:
             rec = self.read('X' + digest[:12])['source']
             return dict(source=rec, duplicate=False)
 
+    def paused_fields(self, batch):
+        """The server binds this check to the current project's correction ledger."""
+        return self.correction_ledger.paused_fields(batch) if self.correction_ledger else set()
+
     def calculate(self, batch):
+        result = self._compute(batch)
+        if self.paused_fields(batch):
+            raise ValueError('本批有暂停使用的计算项。请在复算与纠错中核对可用结果。')
+        return result
+
+    def metric(self, batch, key):
+        result = self._compute(batch)
+        paused = self.paused_fields(batch)
+        if key in paused:
+            raise ValueError('该计算项已暂停，请先复核相关依据。')
+        span = [] if 'window' in paused else [result['start'], result['end']]
+        return result[key], span, result['sources']
+
+    def _compute(self, batch):
         if batch == 'P1':
             self.read('P1')
             raise ValueError('文献只给出定义和基准范围。还缺本批工况、带时间单位的升力序列和统计窗口，无法给出本批结果。')

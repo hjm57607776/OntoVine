@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="local-key" content="@@token@@"><title>原件与复算 · 知藤 · OntoVine</title><link rel="stylesheet" href="/style.css"><script src="/common.js" defer></script><link rel="stylesheet" href="/evidence.css"><script src="/evidence.js" defer></script><link rel="stylesheet" href="/team.css"><script src="/advice.js" defer></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="shared" content="@@shared@@"><meta name="local-key" content="@@token@@"><meta name="project" content="@@project@@"><meta name="user" content="@@user@@"><title>原件与复算 · 知藤 · OntoVine</title><link rel="stylesheet" href="/style.css"><script src="/common.js" defer></script><link rel="stylesheet" href="/evidence.css"><script src="/evidence.js" defer></script><link rel="stylesheet" href="/team.css"><script src="/advice.js" defer></script></head>
 <body>
-<header><div class="wrap row"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146256"/><path stroke="#fff" fill="none" stroke-width="2" d="M6 13 Q12 6 20 12T31 12 M6 19 Q12 12 20 18T31 18 M6 25 Q12 18 20 24T31 24"/></svg><b>知藤 · OntoVine</b><span class="path">原件与复算</span><div class="push"></div><span class="live" id="role"></span><a href="/memory#team" class="jump" id="openMemory" hidden>记忆工作台</a><a href="/" class="jump" id="back" hidden>返回知识库</a><button id="stop">退出</button></div></header>
+<header><div class="wrap row"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="currentColor"/><path stroke="#fff" fill="none" stroke-width="2" d="M6 13 Q12 6 20 12T31 12 M6 19 Q12 12 20 18T31 18 M6 25 Q12 18 20 24T31 24"/></svg><b>知藤 · OntoVine</b><span class="path">原件与复算</span><div class="push"></div><span class="live" id="role"></span><a id="calculationDesk" href="/calculations" class="jump" hidden>复算与纠错</a><a href="/memory#team" class="jump" id="openMemory" hidden>记忆工作台</a><a href="/" class="jump" id="back" hidden>返回知识库</a><button id="stop">退出</button></div></header>
 <main class="wrap">
 <div class="row title"><div><div class="kicker">第二阶段　 /　 基础存储与查询</div><h1>查原件，核对计算结果</h1></div><div class="push"></div><button id="archive" hidden>＋　保存新原件</button></div>
-<section class="toolbar row"><div><h2>圆柱绕流　<span class="tag">教学复算</span></h2><p>按选定材料核对入口平均速度、雷诺数 Re、频率 f 和斯特劳哈尔数 St。</p></div><span class="push"></span>
+<section class="toolbar row" id="sampleCompute"><div><h2>圆柱绕流　<span class="tag">教学复算</span></h2><p>按选定材料核对入口平均速度、雷诺数 Re、频率 f 和斯特劳哈尔数 St。</p></div><span class="push"></span>
 <select id="batch" aria-label="复算材料"></select><button class="primary" id="run">开始复算</button></section>
 <details id="advice" hidden><summary>用团队经验核对本批判断</summary><div id="scopeNote" class="hint">以下条件用于独立核对，可以测试例外。上方的复算始终读取已登记的原始工况。</div>
 <div class="row workbar">
@@ -29,6 +29,6 @@
 <dialog id="preview"><div class="row bar"><h2>核对原件</h2><span class="push"></span><button id="dismiss">返回计算结果</button></div><div id="view"></div></dialog>
 <dialog id="saving"><form id="upload"><div class="row"><h2>保存到项目原件目录</h2><div class="push"></div><button type="button" id="cancel">关闭</button></div>
 <p>在当前原件目录的“项目原件”子目录中保存独立副本。原文件保持不变，知识库与全文索引均不接收文件内容。</p>
-<label>选择一份 UTF-8 文件，限 256 KB 以内<input required type="file" id="file" accept=".txt,.md,.csv"></label><p>支持 TXT、MD 和 CSV。内容相同的文件只保留一份。内容变化后会获得新编号，原记录仍可查询。新增文件只供完整成员查阅，不能自动代入教学复算。</p>
+<label>选择一份 UTF-8 文件，限 256 KB 以内<input required type="file" id="file" accept=".txt,.md,.csv"></label><p>支持 TXT、MD 和 CSV。内容相同的文件只保留一份。内容变化后会获得新编号，原记录仍可查询。新增文件只供完整成员查阅，可在“复算与纠错”中手动选取相应模板文件。</p>
 <p role="alert" id="error"></p><button type="submit" class="primary">保存原件</button></form></dialog>
 <div id="toast" role="status" hidden></div></body></html>

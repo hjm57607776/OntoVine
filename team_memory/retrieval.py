@@ -1,6 +1,6 @@
 """Offline BGE semantic recall. Inputs are projections of currently visible records only."""
-import hashlib,re,sys,threading
-from collections import OrderedDict
+import hashlib,os,re,sys,threading
+from collections import Counter, OrderedDict
 from pathlib import Path
 from functools import lru_cache
 
@@ -10,6 +10,8 @@ DIGEST={'model_quantized.onnx':'15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454a
         'tokenizer.json':'48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26'}
 LOCK=threading.RLock()
 CACHE=OrderedDict()
+_VECTOR_STATS = Counter()
+_DEFAULT_MIB = 64
 INSTRUCTION='为这个句子生成表示以用于检索相关文章：'
 MODES=('hybrid','lexical','vector','exact')
 def exact(q):
@@ -44,24 +46,89 @@ def encoder():
         return np.stack(vectors)
     return encode
 
+def _vector_budget():
+    """Per-process limit on cached vector payloads, including every long-text chunk."""
+    try:
+        mib = int(os.environ.get("ONTOVINE_VECTOR_CACHE_MIB", _DEFAULT_MIB))
+    except ValueError:
+        mib = _DEFAULT_MIB
+    return max(0, mib) * 1024 * 1024
+
+
+def _trim(used, limit):
+    while used > limit and CACHE:
+        used -= CACHE.pop(next(iter(CACHE))).nbytes
+        _VECTOR_STATS["evictions"] += 1
+    return used
+
+
+def vector_cache_info():
+    """Process-wide document counters only. Questions are always freshly encoded."""
+    with LOCK:
+        limit = _vector_budget()
+        used = _trim(sum(v.nbytes for v in CACHE.values()), limit)
+        return dict(limit_bytes=limit, bytes=used, entries=len(CACHE),
+                    **{k: _VECTOR_STATS[k] for k in ("hits", "misses", "evictions", "bypassed")})
+
+
+def clear_vector_cache():
+    with LOCK:
+        CACHE.clear()
+        _VECTOR_STATS.clear()
+
+
+def document_vectors(items, encode):
+    """Yield (id, matrix) for the current authorized inputs, in cache-hit order.
+
+    Callers hold LOCK for the entire encoding operation and restore input order
+    before ranking. Consume hits first: inserting even a single miss up front
+    could evict the next hit and cascade through the entire sequential scan.
+    """
+    budget = _vector_budget()
+    used = _trim(sum(v.nbytes for v in CACHE.values()), budget)
+    model = tuple(DIGEST.items())
+    pending = []
+    for ident, namespace, text in items:
+        key = (model, namespace, hashlib.sha256(text.encode("utf8")).digest())
+        if key in CACHE:
+            _VECTOR_STATS["hits"] += 1
+            CACHE.move_to_end(key)
+            yield ident, CACHE[key]
+        else:
+            pending.append((ident, key, text))
+    for ident, key, text in pending:
+        if key in CACHE:  # Repeated definitions in the same ontology snapshot.
+            _VECTOR_STATS["hits"] += 1
+            CACHE.move_to_end(key)
+            yield ident, CACHE[key]
+            continue
+        _VECTOR_STATS["misses"] += 1
+        vector = encode(text)
+        if 0 < vector.nbytes <= budget:
+            used = _trim(used, budget - vector.nbytes)
+            CACHE[key] = vector
+            used += vector.nbytes
+        else:
+            _VECTOR_STATS["bypassed"] += 1
+        yield ident, vector
+
+
 def dense_scores(q,pool,category):
     # No persistent copies of the text, inputs, queries, raw series or indexes.
-    with LOCK:
-        encode=encoder()
-        query=encode(INSTRUCTION+q)[0]
-        scores={}
+    def documents():
+        fields=('title','topic','tags','rule','scope','limits') if category in ('card','topic') else ('title','tags','condition','action','reason','stop')
         for ident,record in pool.items():
-            fields=('title','topic','tags','rule','scope','limits') if category in ('card','topic') else ('title','tags','condition','action','reason','stop')
             text=' '.join(record[k] for k in fields)
             if category=='topic':text+=' '+record['next']
             if 'trace' in record:text+=' '+record['trace']['issue']
-            sig=hashlib.sha256(text.encode('utf8')).digest()
-            key=(category,ident,record.get('version',record.get('rev')),sig)
-            if key not in CACHE:
-                CACHE[key]=encode(text)
-                if len(CACHE)>2000:CACHE.popitem(last=False)
-            else:CACHE.move_to_end(key)
-            scores[ident]=float((CACHE[key]@query).max())
+            yield ident, (category, ident, record.get('version', record.get('rev'))), text
+
+    with LOCK:
+        encode=encoder()
+        query=encode(INSTRUCTION+q)[0]
+        scores = dict.fromkeys(pool)  # Preserve tie order, including partial hits.
+        for ident, vector in document_vectors(documents(), encode):
+            scores[ident] = float((vector @ query).max())
         return scores
 
 def combine(q,eligible,hits,category,mode):

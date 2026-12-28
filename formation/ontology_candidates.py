@@ -1,7 +1,6 @@
 """Authorized, read-only schema retrieval for the Organizer. See ontology_sources.md."""
 from collections import defaultdict
 from copy import deepcopy
-from hashlib import sha256
 import re
 import unicodedata
 
@@ -47,7 +46,7 @@ def _document(row, names):
 
 def _dense(queries, docs, embed):
     """EDC retrieve_similar_relations, adapted for multi-chunk local BGE and both node kinds."""
-    from team_memory.retrieval import CACHE, INSTRUCTION, LOCK, encoder
+    from team_memory.retrieval import INSTRUCTION, LOCK, document_vectors, encoder
     with LOCK:
         encode = encoder() if embed is None else embed
         import numpy as np
@@ -62,18 +61,13 @@ def _dense(queries, docs, embed):
                 raise ValueError("零向量")
             return value / sizes
 
-        def document(text):
-            if embed is not None:
-                return vector(text)
-            key = ("ontology", sha256(text.encode("utf-8")).digest())
-            if key not in CACHE:
-                CACHE[key] = vector(text)
-                if len(CACHE) > 2000:
-                    CACHE.popitem(last=False)
-            CACHE.move_to_end(key)
-            return CACHE[key]
-
-        chunks = [document(doc) for doc in docs]
+        if embed is None:
+            chunks = [None] * len(docs)
+            items = ((i, "ontology", doc) for i, doc in enumerate(docs))
+            for i, chunk in document_vectors(items, vector):
+                chunks[i] = chunk
+        else:
+            chunks = [vector(doc) for doc in docs]
         matrix = np.vstack(chunks)
         offsets = np.cumsum([0, *(len(chunk) for chunk in chunks[:-1])])
         best = np.full(len(chunks), -np.inf)

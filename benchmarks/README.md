@@ -1,91 +1,104 @@
-# 评测、消融与复核记录
+# Benchmarks, ablations and review records
 
-[项目首页](../README.md) · [知识关联消融](#知识关联消融实验) · [工作台分项实测](#工作台分项实测) · [四系统排名](#历史横向对比与消融) · [引文复核](#答案与引文的独立复核) · [检索指标](#检索与答题指标) · [历次数据](#历次数据) · [字段说明](#逐题文件怎样读)
+[Project overview](../README.md) · [Knowledge links](#knowledge-link-ablation) · [Workbench results](#workbench-results-by-question-type) · [Four systems](#single-retrieval-comparison) · [Citation review](#independent-citation-review) · [Retrieval](#retrieval-coverage-and-answer-accuracy) · [Runs](#archived-runs) · [CSV fields](#csv-field-guide)
 
-## 知识关联消融实验
+The main experiments use 455 synthetic records, 100 single-hop questions and 100 multi-hop questions from FactConsolidation 6k in the [Conflict Resolution split of MemoryAgentBench](https://huggingface.co/datasets/ai-hyz/MemoryAgentBench/blob/7ea066982b140a19337e17e60d45d4076e042faf/data/Conflict_Resolution-00000-of-00001.parquet). The team used the questions during development. Treat the results as regression baselines for the versions and settings described below. Performance on unseen production data remains unmeasured.
 
-### 沿关联检索对最终答案的影响
+Three measures answer different questions.
 
-首页消融与四系统排名采用同一份[历史逐题记录](results/main.csv)。在 OntoVine 的两组配置间，保持知识库、本体分组、问题、答题模型和单次检索预算一致。关闭沿关联查找对应 `nojoin`，开启对应 `full`。每题最多取 6 条材料，共 4,000 字符，按最终答复是否命中参考答案统计。
+| Measure | What counts as a success |
+| --- | --- |
+| Answer accuracy | A definite answer matches at least one reference after normalization. Clarifications, withheld answers and unanswered questions stay in the denominator. |
+| Citation support | A reviewer can infer the conclusion from the passages the answer actually cited. The strict score requires both reviewers to agree and the answer to match a reference. |
+| Reference text coverage | At least one retrieved passage contains a full reference string. This can include a namesake or an unrelated mention. A text match alone leaves the reasoning chain unverified. |
 
-| 题型 | 关闭后答对 | 开启后答对 | 由错转对 | 由对转错 | 命中率变化 |
+## Knowledge-link ablation
+
+### Does following links improve the final answer?
+
+In [round 16](results/main.csv), both OntoVine configurations used the same indexed knowledge base, ontology groups, questions, answer model and retrieval budget. Each question had one retrieval with up to six passages totaling at most 4,000 characters. Only the use of existing links during retrieval changed. The table counts **final answers matching a reference**.
+
+| Questions | Links off (`nojoin`) | Links on (`full`) | Gained | Lost | Change in accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 多步题 | 21/100 | 78/100 | 58 | 1 | +57 个百分点 |
-| 单步题 | 100/100 | 100/100 | 0 | 0 | 持平 |
-| 合计 | 121/200 | 178/200 | 58 | 1 | +28.5 个百分点 |
+| Multi-hop | 21/100 | 78/100 | 58 | 1 | +57 percentage points |
+| Single-hop | 100/100 | 100/100 | 0 | 0 | No change |
+| All | 121/200 | 178/200 | 58 | 1 | +28.5 percentage points |
 
-多步题的变化全部来自 59 道结果不同的题。这里保留了建库结果，单独检验使用已有关系找证据的收益。没有移除整套本体，不能把 57 个百分点全部归因于自动建模、继承推理或复合记忆。这组实验也没有给两种配置的每份答复都做双人引文复核。
+All 59 questions whose outcomes changed were multi-hop questions. Keeping the index fixed isolates the effect of following existing links on answer accuracy. The experiment leaves automatic ontology construction, inheritance and grouping in place, so it cannot tell us how much each of them contributed. The experiment did not include paired citation reviews of every answer in both configurations.
 
-### 本体能否补回整理时漏掉的联系
+### Can the ontology recover links the organizer missed?
 
-在三组离线演练中，先从整理员的对照清单里移除 4 对已知候选，再分别关闭和开启本体补查。输入的原子判断和概念定义保持一致。测试只检查系统会不会重新选出这两条判断交给整理员核对，不调用回答模型。
+We removed four known candidate pairs from the organizer's comparison list across three offline practice cases. We held the atomic claims and concept definitions fixed and checked which pairs the ontology search could send back for review. This test does not call an answer model.
 
-| 场景 | 刻意移除 | 关闭本体补查后找回 | 开启本体补查后找回 |
+| Case | Pairs removed | Recovered with search off | Recovered with search on |
 | --- | ---: | ---: | ---: |
-| 流体仿真 | 1 | 0 | 1 |
-| 理论研究 | 2 | 0 | 1 |
-| 知识问答 | 1 | 0 | 1 |
-| 合计 | 4 | 0 | 3 |
+| Fluid simulation | 1 | 0 | 1 |
+| Theoretical research | 2 | 0 | 1 |
+| Knowledge base Q&A | 1 | 0 | 1 |
+| Total | 4 | 0 | 3 |
 
-这是人为制造遗漏的小样本检查。补回的 3 对都没有自动成为已核关系。结果只能说明本体为整理提供了额外线索，不能据此估算真实业务中的关联准确率。
+All three recovered pairs still needed review. This small test shows that the ontology can surface additional candidates after an artificial omission. It gives no estimate of link precision on a real workload.
 
-在仓库根目录运行以下命令即可复算首页并重放[三场景验证](../tests/test_ontology_pairs.py)。第一条读取存档，第二条实际执行本体补查。
+Run these commands from the repository root. The first checks the archived scores and charts. The second executes the [three-case ontology test](../tests/test_ontology_pairs.py).
 
 ```bash
 python -B -m tools.scorecard
 python -B -X utf8 -m unittest tests.test_ontology_pairs.OntologyPairs.test_three_archived_scenarios_withhold_original_model_suggestions
 ```
 
-## 工作台分项实测
+## Workbench results by question type
 
-首页的工作台成绩按每类题最近一次完整的答题记录汇总。两次使用同一份知识库快照，单步、多步的题号互不重叠。
+The latest complete results for each question type use the same knowledge base snapshot. The two sets of question IDs are disjoint.
 
-| 题型 | 答案来源 | 命中 | 命中率 |
+| Questions | Source | Matches | Accuracy |
 | --- | --- | ---: | ---: |
-| 单步 | [第 24 轮 S00–S99](results/round24.csv) | 100/100 | 100% |
-| 多步 | [第 25 轮 M00–M99](results/round25.csv) | 60/100 | 60% |
-| **分项合计** | **200 道不同题目** | **160/200** | **80%** |
+| Single-hop | [Round 24, S00–S99](results/round24.csv) | 100/100 | 100% |
+| Multi-hop | [Round 25, M00–M99](results/round25.csv) | 60/100 | 60% |
+| **Combined** | **200 distinct questions across two runs** | **160/200** | **80%** |
 
-80% 是两组实测结果的汇总。最近一次从建库到答题在同一次运行中完成的整套测试为 158/200。四系统排名保留[原始对比实验](#历史横向对比与消融)中四方的答复，未用工作台分项成绩替换其中任何一方。
+The most recent single run to rebuild the knowledge base and answer all 200 questions was round 24, with **158/200** matches. Round 25 reran only the multi-hop questions. The [four-system comparison](#single-retrieval-comparison) keeps the original responses from all four systems.
 
-## 答案与引文的独立复核
+## Independent citation review
 
-严格计分要求最终答案匹配参考答案，且两位模型复核员都判定原答复引用的材料足以支持结论。以下结果取自[有两份复核意见的记录](results/round22.csv)，其中 Hindsight 使用原生 Reflect 多轮查询，与四系统榜单中的单次 Recall 分开统计。
+The [round 22 review records](results/round22.csv) compare OntoVine with Hindsight's native multi-step Reflect workflow. For the strict score, the answer must match a reference and both reviewers must judge the original citations sufficient.
 
-| 已复核的系统配置 | 单步题通过 | 多步题通过 | 答对且引文通过 | 占全部题目 |
+| Configuration | Single-hop passed | Multi-hop passed | Both criteria met | Share of all questions |
 | --- | ---: | ---: | ---: | ---: |
-| OntoVine 工作台 · 第 22 轮 | 100/100 | 63/100 | 163/200 | 81.5% |
-| Hindsight 1.3.3 · 原生 Reflect | 100/100 | 62/100 | 162/200 | 81% |
+| OntoVine workbench, round 22 | 100/100 | 63/100 | 163/200 | 81.5% |
+| Hindsight 1.3.3, native Reflect | 100/100 | 62/100 | 162/200 | 81% |
 
-两组相差 1 题，查询预算也有差别，不能据此认定稳定领先。两位复核员是同模型的不同实例。工作台在此组有 165 题答中，2 题复核意见不同。Hindsight 有 186 题答中，其中 18 题双方都认为缺乏证据，6 题意见未达一致。复核使用原始答复和引文，按全体 200 题计分。
+The difference is one question. The systems used different query budgets, and the two reviewers were separate instances of the same model, so they may share biases. The results give little evidence of a consistent advantage.
 
-第 25 轮工作台的 62 份确定答复中有 60 份命中，2 份未命中。这里的 62 是作答数量，不能与 Hindsight 通过双人核验的 62 道多步题混为同一种指标。
+- Of 165 matching OntoVine answers, the reviewers disagreed on two.
+- Of 186 matching Hindsight answers, both reviewers found insufficient support for 18 and disagreed on six.
 
-## 检索与答题指标
+In round 25, OntoVine gave **62 definite answers**, of which 60 matched. Hindsight's **62 multi-hop passes** in the table above count answers that also passed both citation reviews.
 
-检索实验使用 MemoryAgentBench 的 FactConsolidation 多步 6k 子集。题号为 M00 至 M99，全部纳入统计。这批题用于开发验证，结果不代表未经调试的业务题表现。
+## Retrieval coverage and answer accuracy
 
-![前六条原文中的答案文字覆盖率与最终答题命中率](../docs/retrieval-coverage.svg)
+The retrieval experiment covers all 100 multi-hop questions, M00–M99, in FactConsolidation 6k.
 
-| 检索方式 | 前 6 条原文中含参考答案文字的题数 |
+![Reference text coverage rises from 25% to 91% when hybrid retrieval follows links. Round 25 produced 60 matching answers out of 100 questions.](../docs/retrieval-coverage.svg)
+
+| Retrieval method | Questions with reference text in the top six passages |
 | --- | ---: |
-| 关键词 | 15/100 |
-| 向量 | 22/100 |
-| 混合检索 | 25/100 |
-| 混合检索加知识关联 | 91/100 |
+| Lexical | 15/100 |
+| Vector | 22/100 |
+| Hybrid | 25/100 |
+| Hybrid with knowledge links | 91/100 |
 
-**检索**　[离线测试](retrieval_coverage.py)固定同一份含 294 条现行判断的快照及本体分组，以当前工作台的检索函数执行 400 次查询。四组仅输入问题，每次最多取 6 条原文，完成所有检索后才读取参考答案。表中后两组只切换 `expand_graph`，有 68 题从未覆盖变为覆盖，2 题失去覆盖，净增 66 题。这一对照衡量沿关系查找的影响，无法分离建模或复合记忆的贡献。
+**Retrieval.** The [offline script](retrieval_coverage.py) ran 400 queries against the same frozen snapshot of 294 current claims and their ontology groups. Each method received the question alone and could return up to six passages. The script read the references only after completing all queries. The last two methods differ only in the `expand_graph` setting. Following links added coverage on 68 questions and lost it on two, a net gain of 66. This comparison leaves the independent contributions of modeling and topic grouping unresolved.
 
-[检索表](results/retrieval-coverage.csv)的 `lexical`、`vector`、`hybrid`、`linked` 对应上述四组。逐条原文独立匹配，使用 Unicode NFKC 规范化、忽略大小写、合并空白并检查词边界。任一原文出现完整参考答案文字记 1，否则记 0。提及同名对象也可能命中，覆盖率不衡量证据链是否充分。
+The [coverage CSV](results/retrieval-coverage.csv) uses `lexical`, `vector`, `hybrid` and `linked` in the order shown. The script normalizes Unicode with NFKC, folds case, collapses whitespace and checks word boundaries. It scores each passage separately. A question scores one if a single passage contains the complete text of any reference.
 
-**答题**　[答题表](results/round25.csv)来自同一快照上的 GPT-6.1 Terra 工作台实测，按最终展示状态统计。62 份确定答复均附引文，60 份与参考答案匹配。其余 38 题包括 21 题无可用依据或在选材前停止、16 题核验未通过和 1 题澄清。全部题目命中率为 60%。此次离线重跑只执行检索，未重新生成答复，未运行第三方系统。
+**Answers.** The [round 25 answer records](results/round25.csv) come from a GPT-6.1 Terra workbench run on that same snapshot. All 62 definite answers included citations. Sixty matched, giving **60% accuracy over all 100 questions**. Of the other 38 questions, 21 lacked usable evidence or stopped before selection, 16 failed verification and one prompted a clarification. The offline retrieval rerun reused archived answer outcomes. It did not generate answers or run third-party systems.
 
 <details>
-<summary>复算图表与重跑检索</summary>
+<summary>Check the charts or rerun retrieval</summary>
 
-在仓库根目录执行 `python -B -m tools.scorecard` 可离线复算首页图表与归档数据，无需模型和原始材料。加 `--write-chart` 可重新生成图表。
+Run `python -B -m tools.scorecard` from the repository root to check archived results and both language versions of the README tables and charts. The [scoring script](../tools/scorecard.py) checks IDs, status flags, paired comparisons, grouped results and the generated SVG files. It needs no model or source texts. Add `--write-chart` to regenerate the English figures in `docs/` and the Chinese figures in `docs/zh-CN/`.
 
-完整重跑检索还需取得对应的原始 Parquet、冻结快照中的 `rows.json` 和 `graph.json`，准备中文 BGE 模型与 DuckDB。脚本校验输入文件摘要。快照不随仓库发布，输出仅写入新文件。下方路径为本地文件位置占位符。
+To rerun retrieval, supply the original Parquet file, the frozen snapshot's `rows.json` and `graph.json`, the Chinese BGE model and DuckDB. The script verifies the input digests and writes to a new output file. The repository does not distribute the snapshot. Replace the example paths with your local paths.
 
 ```bash
 python -B -m benchmarks.retrieval_coverage --dataset path/to/cr.parquet --snapshot path/to/snapshot --output coverage.csv
@@ -93,126 +106,120 @@ python -B -m benchmarks.retrieval_coverage --dataset path/to/cr.parquet --snapsh
 
 </details>
 
-## 怎样读这些分数
+## Workbench evaluation
 
-本项目主要使用 [MemoryAgentBench 的 Conflict Resolution 材料](https://huggingface.co/datasets/ai-hyz/MemoryAgentBench/blob/7ea066982b140a19337e17e60d45d4076e042faf/data/Conflict_Resolution-00000-of-00001.parquet)中的 FactConsolidation 6k。455 条合成记录对应 100 道单步题和 100 道多步题。这些问题参与过开发，适合回归检查。请把结论限定在相应版本、数据和运行方式内。
-
-- **参考项命中**　规范化后的确定答复与任一参考答案匹配。按全部题目计分，包括澄清、拦截和未作答。第 25 轮只跑多步题，不能把上轮单步题加进来当作新一轮总分。
-- **引文核验**　独立检查答复是否能从实际引用的原话推出。两位复核员可来自同一个模型，存在共同偏差。
-- **同题开关**　固定同一版本、问题和输入，改变一个环节。比跨轮总分更适合判断某个环节起了什么作用。
-
-在仓库根目录运行 `python -B -m tools.scorecard`，用 [Python 计分工具](../tools/scorecard.py)校验题号、状态、历史对照、分组统计和图表。以下 CSV 只包含题号、结果、计数和复核标记。不能只靠这批文件重新判断引文语义或重跑在线模型。
-
-## 工作台验收
-
-| 口径 | 材料与模型 | 确定答复 | 命中参考项 |
+| Run | Procedure | Definite answers | Matches |
 | --- | --- | ---: | ---: |
-| [第 25 轮](results/round25.csv) | 第 24 轮现行库，重新检索、选材、作答和复核 | 62/100 | 60/100 |
-| [第 24 轮](results/round24.csv) | 从原件重新提取、建模、组合和复盘后，检索回答全部问题 | 161/200 | 158/200 |
+| [Round 25](results/round25.csv) | Repeated retrieval, selection, answering and verification on the round 24 index | 62/100 | 60/100 |
+| [Round 24](results/round24.csv) | Rebuilt the index from source records, modeled and grouped claims, reviewed them and answered all questions | 161/200 | 158/200 |
 
-两轮使用 GPT-6.1 Terra 高推理强度，模型实例分批处理原型发出的任务，程序逐份核对请求和回复指纹。第 24 轮建库阶段不使用问题和参考项。问答时首轮最多取 6 组判断，可补查一次，答案封存后再对照参考项。
+Both runs used GPT-6.1 Terra with high reasoning effort. Model instances processed the prototype's requests in batches. The program checked the fingerprints of each request and reply. The round 24 build excluded questions and references. The first retrieval could return up to six groups of claims, with one follow-up search allowed. The system froze the answers before scoring them against the references.
 
-### 原答复议
+### Reconsidering withheld answers
 
-[固定草稿专项回归](results/round25-regression.csv)使用上轮 17 份被拦草稿及其引文。程序检查本体路径和原文对应关系，两次独立核对均通过才恢复原答。
+A [fixed-draft regression](results/round25-regression.csv) took 17 drafts withheld in round 24 and kept their original citations. The program checked each ontology path against its source passages. Reinstatement required two independent approvals.
 
-| 第 24 轮盲审意见 | 草稿 | 第一版恢复 | 第二版恢复 |
+| Round 24 blind review | Drafts | Reinstated by version 1 | Reinstated by version 2 |
 | --- | ---: | ---: | ---: |
-| 双方支持 | 4 | 1 | 2 |
-| 意见不同 | 2 | 0 | 0 |
-| 双方认为依据不足 | 11 | 0 | 0 |
+| Both reviewers supported the answer | 4 | 1 | 2 |
+| Reviewers disagreed | 2 | 0 | 0 |
+| Both found insufficient evidence | 11 | 0 | 0 |
 
-第一版恢复 M41。第二版增加逐步比对问题与引文所表达的关系，另恢复 M03。M27 的配偶与扮演者身份不同，M89 的关联未必证明包含，维持拦截。
+Version 1 reinstated M41. Version 2 also checked the relationship expressed at each step against the question and citations, allowing M03 through. M27 conflated a spouse with a performer. In M89, an association did not establish containment. Both stayed on hold.
 
-**重新作答**时，17 题进入复议，其中 14 题也在专项组中。首审命中 57 题，复议恢复 M03，补查后再命中 2 题。其余 38 题没有确定答复，其中 21 题无可用依据或在选材前停止、16 题核验未通过、1 题展示澄清。历史复核覆盖展示的 63 份解读，疑点落在 M43 的澄清问句。
+The fresh answer run reconsidered 17 questions, 14 of which also appeared in the fixed-draft test. The first review yielded 57 matches. Reconsideration restored M03, and follow-up retrieval added two more. A retrospective review covered the 62 definite answers and one clarification. It flagged the clarification on M43.
 
-- 与第 24 轮相比，57 题都命中，39 题都未命中。新增 M03、M41、M97，丢失 M81。M97 在专项与重跑中对表演者与作品风格的判断不同。M81 的已知雇主是大学，问题却要求公司。
-- M03 单题对照固定选材、草稿与首审。关闭复议时，补查新增 4 条，重选仍只使用原来的 3 条，因此不能换答。开启复议后，两次独立核对均支持原引文，原答得以展示。
+- **Changes since round 24.** The two runs shared 57 matches and 39 misses. Round 25 gained M03, M41 and M97 and lost M81. The fixed-draft check and fresh run differed on how a performer's style related to a work in M97. For M81, the known employer was a university while the question asked for a company.
+- **Controlled comparison on M03.** We fixed the selected evidence, draft and first review. With reconsideration off, the follow-up retrieved four new passages but selected only the same three as before, leaving no basis for a new answer. With reconsideration on, both checks supported the original citations and the workbench displayed the original answer.
 
-### 建库与梦境
+### Building and reviewing the index
 
-第 24 轮的 455 条原话按顺序分成 23 批。161 个旧值转入历史，现行图包含 294 条判断、41 个概念、39 类关系和 295 条连线。复核员检查全部当前判断与连线，以及同一整理问题的 15 批组合，提出两条关联疑点。大组采用分批检查，不能把 15 批当成 15 个独立知识专题。
+Round 24 processed the 455 source statements in order over 23 batches. After moving 161 superseded values into history, the active graph held 294 claims, 41 concepts, 39 relation types and 295 links. Reviewers checked every current claim and link, plus 15 batches of claims grouped around the same organizing question. They flagged two potential link issues. Large groups spanned multiple batches, so the 15 batches do not represent 15 independent topics.
 
-- [类别与继承](results/round24-hierarchy.csv)　分批建库形成 3 条继承。全局比较 389 对类别，提出 7 条新建议，6 条进入待审。隔离副本模拟核准后，允许的关系组合从 50 增至 68，出现将国家填入首都位置的风险。复核员建议修订 3 条涉及角色的层级。撤销后恢复原图。问答库未启用这 6 条待审建议。
-- [历史回答与盲审](results/round24-review.csv)　单步命中 100、多步命中 58。历史复核覆盖 161 份确定答复和 1 份澄清。另把 17 份被拦草稿与 10 份随机命中的多步答复混排，隐藏参考项和原判。15 份被拦草稿文字命中参考，只有 4 份获得两人支持，10 份对照均获支持。复核不改变得分。
+- **[Classes and inheritance](results/round24-hierarchy.csv).** The batch build produced three inheritance links. Comparing 389 class pairs across the index yielded seven new suggestions, six of which reached the review queue. Simulated approval in an isolated copy expanded the allowed relation combinations from 50 to 68. One risk was that the graph could place a country in the role of a capital city. Reviewers recommended revising three role-related links. Rolling back the simulation restored the original graph. The answering index never used the six pending suggestions.
+- **[Answer history and blind review](results/round24-review.csv).** Round 24 matched 100 single-hop and 58 multi-hop questions. The retrospective review covered 161 definite answers and one clarification. A separate blind review shuffled 17 withheld drafts together with ten randomly selected correct multi-hop answers, hiding the references and original decisions. Fifteen withheld drafts matched the reference text, but only four received support from both reviewers. Both reviewers supported all ten controls. The review left the recorded scores unchanged.
 
-## 历史横向对比与消融
+## Single-retrieval comparison
 
-![四系统历史排名，按单次检索后的最终答案命中率统计](../docs/answer-ranking.svg)
+![Four-system ranking by final answer accuracy after one retrieval per question in round 16.](../docs/answer-ranking.svg)
 
-此榜统计最终答案是否命中参考答案，未要求逐题双人引文复核。只在四套系统都参加的这组配置内排名。多轮查询的结果见[独立复核](#答案与引文的独立复核)。
+The [round 16 archive](results/main.csv) ranks four specific configurations by final answer matches across 200 questions. The ranking does not require two citation reviews per answer. See the [independent citation review](#independent-citation-review) for the separate multi-step evaluation.
 
-以下为[第 16 轮存档](results/main.csv)。同一批材料分别建库，每题检索一次，至多 6 条、合计 4,000 字符。GPT-6.1 Terra 按匿名材料作答。此轮部分重复句式采用经模型核对的批处理。相同题目、相同顺序、相同原文的证据包共用答复。索引、检索实现和信息密度仍有差别。
+Each system indexed the same material independently. Every question had one retrieval, with at most six passages and 4,000 characters in total. GPT-6.1 Terra answered from anonymized evidence. Some recurring sentence patterns used model-checked batch processing. When systems returned the same passages in the same order for the same question, they shared the generated answer. Indexing, retrieval implementations and information density still differed.
 
-| 系统与配置 | 单步 / 100 | 多步 / 100 | 总命中 / 200 |
+| System and configuration | Single-hop / 100 | Multi-hop / 100 | Total / 200 |
 | --- | ---: | ---: | ---: |
-| OntoVine · 当时的直接回答流程 | 100 | 78 | 178 |
-| Mem0 2.2.1 · 推理写入、混合检索与重排 | 100 | 18 | 118 |
-| Graphiti 0.32.1 · 实体与冲突处理、混合检索 | 100 | 15 | 115 |
-| Hindsight 1.3.3 · 自动归纳和 Recall | 82 | 6 | 88 |
+| OntoVine, direct answering in round 16 | 100 | 78 | 178 |
+| Mem0 2.2.1, inference on write, hybrid search and reranking | 100 | 18 | 118 |
+| Graphiti 0.32.1, entity and conflict handling, hybrid search | 100 | 15 | 115 |
+| Hindsight 1.3.3, automatic consolidation and Recall | 82 | 6 | 88 |
 
-![第 16 轮单次检索和知识关联开关对照](../docs/multihop.svg)
+![Multi-hop answers in round 16. Following links increased OntoVine's score from 21 to 78 out of 100.](../docs/multihop.svg)
 
-### 其他消融与版本控制
+### Other ablations and version control
 
-| 配置 | 总命中 / 200 | 相对当轮完整配置 | 返回过旧原文的题数 |
+| Configuration | Matches / 200 | Change from full | Questions retrieving superseded text |
 | --- | ---: | ---: | ---: |
-| 当轮完整配置 | 178 | — | 0 |
-| 关闭知识关联 | 121 | −57 | 0 |
-| 跳过跨批复审 | 134 | −44 | 198 |
-| 关闭同专题扩展 | 178 | 0 | 0 |
-| 只更新记忆，原文层仍可取回旧值 | 182 | +4 | 146 |
+| Full round 16 configuration | 178 | — | 0 |
+| Link traversal off | 121 | −57 | 0 |
+| Cross-batch review skipped | 134 | −44 | 198 |
+| Same-topic expansion off | 178 | 0 | 0 |
+| Memory updated, superseded passages still retrievable | 182 | +4 | 146 |
 
-- 开启关联后，58 题由错转对，1 题退步。该实验测量沿关联查找的作用，无法单独分出形式化本体推理的贡献。
-- 当轮 294 条现行判断分属 294 个单条专题。关闭专题扩展没有改变任何有序证据包。这批题无法评价跨资料组合的独立收益。
-- 开启跨批复审后，46 题改善、2 题退步。比较的是复审前后整体版本，没有单独关闭某一个复核角色。
+- Link traversal gained 58 correct answers and lost one. This measures the effect of following existing links. Formal ontology reasoning was not isolated.
+- Each of the 294 current claims occupied its own topic. Disabling topic expansion left every ordered evidence set unchanged. This dataset cannot measure the independent value of grouping claims across sources.
+- Cross-batch review gained 46 correct answers and lost two. The comparison used complete index versions before and after review, with no individual reviewer disabled.
 
-### 多轮查询与证据质量
+### Multi-step queries and evidence quality
 
-原生 Reflect 使用 MID 预算，最多三轮。OntoVine 接入该接口后命中 193/200，Hindsight 原生库命中 186/200。两侧工具返回的材料量不同，不能直接对照单次检索。Mem0 和 Graphiti 未参加这一组。
+Native Reflect used its MID budget with up to three rounds. Reflect matched 193/200 when querying OntoVine and 186/200 on Hindsight's native index. The tools returned different evidence volumes. The single-retrieval ranking above used a different budget. Mem0 and Graphiti did not take part in this experiment.
 
-- OntoVine 比同轮直接回答多命中 15 题，14 题被两位复核员一致判定依据不足，另 1 题意见有分歧。
-- Hindsight 的 186 份命中中，有 162 份同时得到两位复核员支持，18 份双方都认为缺证，6 份有分歧。[复核记录](results/round18.csv)保留参考项得分和支持判断。
+- Reflect added 15 matches over direct answers on OntoVine. Both reviewers found insufficient evidence for 14, and they disagreed on the remaining one.
+- Of Hindsight's 186 matches, both reviewers supported 162, both found insufficient evidence for 18 and they disagreed on six. The [review records](results/round18.csv) keep match scores and citation judgments separate.
 
-## 历次数据
+## Archived runs
 
-| 记录 | 主要用途与限制 |
+| Record | Purpose and limits |
 | --- | --- |
-| [36 题](results/pilot.csv) | 早期小样本，27 题与主集重合，不与主集相加 |
-| [第 16 轮](results/main.csv) | 四系统单次检索、原生 Reflect 及消融实验 |
-| [第 17 轮](results/round17.csv) | 模板提取与检索实验。多步 88 题命中，双方支持 67 题，不能代表实际工作台全流程 |
-| [第 18 轮](results/round18.csv) | 暴露选材与澄清限制。工作台当时没有展示确定答复，另有直接阅读材料的对照 |
-| [第 19 至 21 轮](results/round21.csv) | 分开保留三个工作台版本，末轮命中 162/200 |
-| [第 22 轮](results/round22.csv) | 重新建库及补查。命中 165/200，其中 163 题同时获得两位复核员支持 |
-| [第 23 轮](results/round23.csv) | 单独检查类别归纳。49 对候选，10 条继承建议，6 条待审，没有问答分数 |
-| [第 24 轮](results/round24.csv) | 统一梦境与全部 200 题。另存[继承演练](results/round24-hierarchy.csv)和[盲审](results/round24-review.csv) |
-| [第 25 轮](results/round25.csv) | 100 题重跑与独立的[17 份草稿回归](results/round25-regression.csv) |
+| [36-question pilot](results/pilot.csv) | Shares 27 questions with the main set. Keep the scores separate. |
+| [Round 16](results/main.csv) | Single retrieval across four systems, native Reflect and ablations. |
+| [Round 17](results/round17.csv) | Template extraction and retrieval experiment. Of 88 multi-hop matches, both reviewers supported 67. This was a partial workbench workflow. |
+| [Round 18](results/round18.csv) | Examined selection and clarification limits. The workbench gave no definite answers. A control read the same materials directly. |
+| [Rounds 19–21](results/round21.csv) | Three separate workbench versions. The last matched 162/200. |
+| [Round 22](results/round22.csv) | Rebuilt index and follow-up search. Of 165/200 matches, both reviewers supported 163. |
+| [Round 23](results/round23.csv) | Classification only. Of 49 candidate pairs, ten led to proposed inheritance links and six reached review. No question-answering scores. |
+| [Round 24](results/round24.csv) | Unified retrospective review and all 200 questions. Includes a [hierarchy simulation](results/round24-hierarchy.csv) and [blind review](results/round24-review.csv). |
+| [Round 25](results/round25.csv) | Reran 100 multi-hop questions and separately [tested 17 fixed drafts](results/round25-regression.csv). |
 
-## 逐题文件怎样读
+## CSV field guide
 
-- 题号前缀 `S` 为单步，`M` 为多步。`1` 表示命中或满足列名指定的条件，`0` 表示未满足。
-- 第 25 轮的 `prior24/exact` 为前后命中，`first` 为首次核验命中，`appeal/reviews` 为复议结论和调用次数，`followup` 为补查状态，`history` 为展示后的复核。专项表的 `prior_support` 是前轮支持人数，`draft_matches` 是文字匹配，`pass1/pass2` 是两版是否恢复，`step/gap` 是未通过的位置和原因类型。
-- 第 24 轮的 `prior22/exact` 为前后命中，`shown` 含展示的澄清，`history_check` 区分未标疑点、标疑点和无可核解读。`first` 在题目表指首轮命中，在层级表指首次复核决定，`simulation` 指隔离副本演练。`vote_a/vote_b` 记录两个模型实例对引文的意见。第 24 轮层级记录的 refs 指向原始材料行号。
-- 第 23 轮按类别对计数。`shared` 是同名实例数，`decision` 为整理员意见，`blocked` 为程序暂缓，`dream` 为独立复盘，`pending` 表示送审，`simulation_review` 为模拟核准后的复查。
-- 第 18、21、22 轮表中 `workstation` 是相应工作台，`href` 是第 16 轮 Hindsight 原生 Reflect。后缀 `_cited` 表示确定答复的引用数，`_a` 和 `_b` 为复核意见。`X` 表示没有确定作答。第 18 轮的 `reader` 是直接阅读同一批材料的对照。第 21 轮的 `trial19` 和 `trial20` 为中间版本的逐题命中，`_status` 区分作答、依据不足、澄清和核验未通过。
-- 第 22 轮的 `first` 是首轮命中，`followup` 是补查结果，`added` 是新增候选数。`held_votes` 是被拦草稿的两份盲审意见。`path_active/off/on/after` 依次表示历史对照的引文是否在现行库中、关闭或开启沿边查找时首轮能否取齐、补查后最终保留的候选能否取齐。仅历史 Hindsight 命中且两位都支持的题填写这四列。
-- 早期样本的 `P` 表示论文问答。计分列中 `1` 为命中，`0` 为未命中。
-- `full` 是完整原型直接回答，`mem0`、`graphiti`、`hindsight` 是其余三套系统的一次检索结果。`team` 和 `href` 是两套知识库分别接入原生 Reflect 后的结果。
-- `raw` 为原文检索，`atom` 加入原子，`graph` 再加入关联，`nodream` 保留关联和专题但未跨批次复审。`nojoin` 仅关闭关联，`nocomposite` 仅关闭同专题扩展，`oldsource` 允许原文查到旧值。
-- `*_stale` 记录该题是否返回过已被替代的原文。`composite_changed` 表示关闭同专题扩展后，有序证据包是否变化。`*_observations`、`*_records` 分别记录原生 Reflect 返回的归纳、原文条数。
-- `review_a` 和 `review_b` 是两位模型复核员的判断。第 17 轮复核开启关联后命中的多步题，第 16 轮复核部分补查答案。`Y` 为支持，`N` 为依据不足，`U` 为有歧义，留空表示未复核。`r15_` 前缀保留第 15 轮的历史对照。
-- 第 17 轮的 `prior_` 列为第 16 轮同题得分。`unknown` 标记证据不足，`cited` 记录引用条数，`nojoin_` 前缀表示关闭关联，`retriever_shared` 表示同题两组返回的原文和顺序完全一致。
+The public CSV files contain identifiers, labels, outcomes, counts and review flags. Reassessing citation meaning or rerunning the four systems requires the source data, isolated environments, historical scripts and model call records.
 
-复跑四套系统需要原始数据、独立环境、当时的实验脚本和模型调用记录。
+### Shared fields and configurations
 
-## 回归组件与离线输入
+- Question IDs start with `S` for single-hop, `M` for multi-hop and `P` for paper questions in the pilot. Binary columns use `1` for a match or a satisfied condition and `0` otherwise.
+- `full` is the complete prototype with direct answers. `mem0`, `graphiti` and `hindsight` store the other three single-retrieval results. `team` and `href` store native Reflect outcomes on the OntoVine and Hindsight indexes respectively.
+- `raw` retrieves source text, `atom` adds atomic claims and `graph` adds links. `nodream` keeps links and topics but skips cross-batch review. `nojoin` disables link traversal, `nocomposite` disables same-topic expansion and `oldsource` allows superseded source values.
+- `*_stale` flags any superseded passage in the results. `composite_changed` flags a change in the ordered evidence after disabling same-topic expansion. `*_observations` and `*_records` count the observations and source records returned by native Reflect.
+- `review_a` and `review_b` record model judgments on selected follow-up answers in round 16 and matching multi-hop answers with links enabled in round 17. `Y` means supported, `N` means insufficient evidence and `U` means ambiguous. Blank cells indicate no review. The `r15_` prefix preserves historical comparisons from round 15.
 
-这里保留自动化测试涉及的知识召回、原始会话处理、本体约束和评测工具。早期试验的多轮脚本、外部数据和模型回答不参与服务启动。
+### Workbench and review fields by round
 
-- `ontology_case.py` 与 `terra66_ontology_lab.py` 为工作台和本体回归提供样例及辅助函数。
-- `raw_*.py`、`terra66_*.py`、`fixed10_bank.py` 等保留了分段处理、检索与独立评测的逻辑。请从项目根目录以 Python 模块方式导入。
-- 扩展实验需要另备数据和中间产物。LongMemEval 输入根目录为 `local/datasets/LongMemEval/`，LoCoMo 的路径为 `local/datasets/LoCoMo/locomo10.json`。实验输出位于 `_build/`。基础测试不依赖这两个数据集。
-- 本目录不能独立重放历史付费模型评测。对比系统效果应统一题目、语料版本、模型、运行预算和计分方式，区分离线回归与新一轮模型推理。
+- **Round 25.** `prior24` and `exact` are the previous and current match flags. `first` marks a match after initial verification. `appeal` and `reviews` give the reconsideration decision and call count. `followup` records the search outcome and `history` the retrospective review of displayed responses. In the fixed-draft file, `prior_support` counts prior supporting reviewers, `draft_matches` flags a text match, `pass1` and `pass2` record reinstatement by each version, and `step` and `gap` locate a failed check and classify its cause.
+- **Round 24.** `prior22` and `exact` compare matches with round 22. `shown` includes displayed clarifications. `history_check` distinguishes a flag, no flag and no interpretation to review. In the question table `first` is an initial match. In the hierarchy table it is the first decision, `simulation` records the isolated test and `refs` cites original material line numbers. `vote_a` and `vote_b` record two model instances' judgments in the blind review.
+- **Round 23.** Each row is a class pair. `shared` counts instances with matching names, `decision` records the organizer's assessment, `blocked` marks a programmatic hold, `dream` records independent review, `pending` marks submission for approval and `simulation_review` records review after simulated approval.
+- **Rounds 18, 21 and 22.** `workstation` identifies the workbench under test. `href` preserves native Hindsight Reflect from round 16. `_cited` counts citations in a definite answer. `_a` and `_b` store review judgments, with `X` for no definite answer. Round 18's `reader` is the direct-reading control. Round 21's `trial19` and `trial20` preserve the intermediate versions' matches. `_status` distinguishes an answer, insufficient evidence, a clarification and a failed verification.
+- **Round 22.** `first` marks an initial match, `followup` records the follow-up outcome, `added` counts additional candidates and `held_votes` gives both blind reviews of a withheld draft. `path_active` checks whether the original comparison's citations remain current. `path_off` and `path_on` check whether the first retrieval recovered them all with traversal disabled or enabled. `path_after` checks the final candidates after follow-up. These four fields apply only to historical Hindsight matches that both reviewers supported.
+- **Round 17.** `prior_` columns preserve round 16 scores on the same questions. `unknown` flags insufficient evidence, `cited` counts citations, `nojoin_` records results without link traversal and `retriever_shared` marks identical ordered passages in both configurations.
+
+## Offline inputs and regression tests
+
+The repository includes components for recall, raw session processing, ontology constraints and scoring. Starting the service requires none of the early multi-round experiment scripts, external datasets or historical model calls.
+
+- [ontology_case.py](ontology_case.py) and [terra66_ontology_lab.py](terra66_ontology_lab.py) supply fixtures and helpers for workbench and ontology tests.
+- `raw_*.py`, `terra66_*.py` and [fixed10_bank.py](fixed10_bank.py) contain segmentation, retrieval and independent evaluation logic. Import them as Python modules from the project root.
+- Extended experiments need additional datasets and intermediate artifacts. Put LongMemEval under `local/datasets/LongMemEval/` and LoCoMo at `local/datasets/LoCoMo/locomo10.json`. Experiment outputs go to `_build/`. The basic tests require neither dataset.
+- Historical paid model runs cannot be reproduced from this directory alone. For a fresh comparison, align the questions, corpus version, model, runtime budget and scoring method. Report offline regression checks separately from new model inference.
 
 ```bash
 python -B -X utf8 -m unittest tests.test_cross_case_knowledge tests.test_terra_independent tests.test_dialogue_completion

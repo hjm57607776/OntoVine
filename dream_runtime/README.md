@@ -1,17 +1,23 @@
-# 本地执行 Anthropic 留档的 Lead 工作流
+# Running the archived Anthropic Lead workflow locally
 
-这里保留 [Anthropic 官方 Notebook](https://github.com/anthropics/claude-cookbooks/blob/6456e20168a6041444f863c702f8b742497b27a1/managed_agents/CMA_dreaming_with_a_dynamic_workflow.ipynb) 第 24 号单元输出中的工作流。原项目采用 [MIT 许可](LICENSE)。本地出处为[留档脚本](lead-workflow.js)和[本地执行桥](bridge.cjs)。
+This directory contains the workflow emitted by cell 24 of [Anthropic's dynamic workflow notebook](https://github.com/anthropics/claude-cookbooks/blob/6456e20168a6041444f863c702f8b742497b27a1/managed_agents/CMA_dreaming_with_a_dynamic_workflow.ipynb). See the [MIT license](LICENSE), [archived script](lead-workflow.js) and [local bridge](bridge.cjs).
 
-本目录的 `lead-workflow.js` 是原复现脚本的逐字节副本。启动时校验 SHA-256 为 `2e3d52ca2ff61559cb35a5400886b8606b74c804698bb02e4de5e7f35fd9431b`。只在运行时替换 `files`、`memDir`、`groupSize` 的初始值。官方脚本决定分组、阶段顺序、角色任务和汇总方式。桥负责本机文件交换，宿主负责权限、角色隔离、模型调用和记忆目录的读写。桥不执行回复中的代码。
+The bridge verifies the original bytes of `lead-workflow.js` at startup. The expected SHA-256 digest is `2e3d52ca2ff61559cb35a5400886b8606b74c804698bb02e4de5e7f35fd9431b`. The bridge supplies the initial values of `files`, `memDir` and `groupSize` at runtime. The archived script controls grouping, phase order, role assignments and aggregation.
 
-宿主为每次运行创建独立目录，放入输入文件和 `manifest.json`，从该目录执行 `node <桥的绝对路径>/bridge.cjs`。例如
+The bridge exchanges local files and treats replies as data. The host controls permissions, isolates the roles, invokes the model and manages the memory directory.
+
+## Run protocol
+
+Create a fresh directory for each run. Place the input files under `inputs/` and provide a `manifest.json` file like this one.
 
 ```json
 {"files":["inputs/00.txt","inputs/01.txt"],"memDir":"memory","groupSize":3}
 ```
 
-1. 宿主按 `threads/00.task.json` 等文件分发分析任务，先把完整的 `{"summary":"已核对"}` 写入临时文件，再在同目录改名为 `00.result.json`。角色失败时返回 `{"error":"简要原因"}`。
-2. 组内所有任务都有返回后才发下一组。最后一次 `threads/organizer.task.json` 对应 `threads/organizer.result.json`，回复形如 `{"index_entries":2,"changes":["更新目录"]}`。分析摘要不会作为整理员的输入。
-3. 查看 `events.jsonl` 和 `workflow-result.json`。单个角色报错时沿用原工作流的失败汇总，宿主还需核对 `failures`、`organized` 和 `organizer_error`。传输超时会中止运行，进程以非零状态退出。默认每个任务最多等 180 分钟，宿主可通过 `DREAM_BRIDGE_TIMEOUT_MS` 调整。
+The host may place a copy of the current memory in `memory/` before launch. From the run directory, start the bridge with `node /absolute/path/to/dream_runtime/bridge.cjs`.
 
-每次运行保留记录。遇到重复启动、已存在的任务或回复时拒绝覆盖。新运行使用另一个独立目录，允许宿主事先放入本轮记忆副本。离线测试使用临时目录和模拟回复，执行 `python -B -m unittest tests.test_dream_bridge`。
+1. The host dispatches analysis tasks from files such as `threads/00.task.json`. Write the complete response, such as `{"summary":"Checked"}`, to a temporary file in the same directory, then rename it to `00.result.json`. A failed role returns `{"error":"Brief explanation"}`.
+2. The workflow waits for every result in a group before dispatching the next group. The final task, `threads/organizer.task.json`, expects `threads/organizer.result.json`. One valid response is `{"index_entries":2,"changes":["Updated the index"]}`. The organizer receives no analyst summaries.
+3. Inspect `events.jsonl` and `workflow-result.json`. The original workflow aggregates individual role failures. The host should check `failures`, `organized` and `organizer_error`. A transport timeout aborts the run with a nonzero exit status. Each task has a default timeout of 180 minutes. Set `DREAM_BRIDGE_TIMEOUT_MS` to change it.
+
+The bridge preserves run records and refuses to overwrite existing tasks or responses. To check the protocol offline, run `python -B -m unittest tests.test_dream_bridge` from the repository root. The test uses temporary directories and simulated replies.

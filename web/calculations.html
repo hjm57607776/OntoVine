@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shared" content="@@shared@@"><meta name="local-key" content="@@token@@"><meta name="project" content="@@project@@"><meta name="user" content="@@user@@">
+<title>复算与纠错 · 知藤 OntoVine</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/calculations.css">
+<script defer src="/common.js"></script><script defer src="/calculations.js"></script></head>
+<body><header><div class="wrap row"><b>知藤 · OntoVine</b><span class="path">复算与纠错</span>
+<span class="push"></span><a class="jump" href="/evidence">原件管理</a><a class="jump" href="/memory#team">记忆工作台</a><button id="stop">退出</button></div></header>
+<main class="wrap">
+<div class="row title"><div><div class="kicker" id="projectName">圆柱绕流　/　后处理</div><h1>复算与纠错</h1></div>
+<span class="push"></span><button id="refresh">刷新状态</button><button class="primary" id="newRun">＋ 新建复算</button></div>
+<div id="warn" role="alert" hidden></div>
+<section class="explain">
+<div class="guideHead">
+ <div><h2>这个数怎么算出来的？如果算错，哪些回答要改？</h2>
+ <p>用原始文件再算一次，叫作「复算」。发现某个输入有问题时，知藤会顺着计算步骤，找出引用了这个结果的比较和聊天。</p></div>
+ <button id="demoGuide" aria-expanded="false" aria-controls="example">用例子看一遍</button>
+</div>
+<div id="example" hidden>
+ <p class="sampleTitle"><strong>练习示例</strong>　假设 A 批的时间单位写错了，点击下面的按钮看看影响。这里不会修改你的记录。</p>
+ <div class="sampleFlow">
+  <div><small>原始数据</small><b>采样时间列</b></div><span>→</span>
+  <div><small>每秒振动几次</small><b>频率 3 Hz</b></div><span>→</span>
+  <div><small>由频率算出的指标</small><b>St = 0.30</b></div><span>→</span>
+  <div><small>以前的聊天</small><b>“A 批的 St 是 0.30”</b></div>
+ </div>
+ <div class="row lesson"><button id="exampleToggle" aria-pressed="false">模拟时间列出错</button>
+ <p id="sampleResult" aria-live="polite">直径和速度来自工况卡。它们不需要时间列，仍然可以使用。</p></div>
+</div>
+</section>
+<nav class="row workTabs" aria-label="查看内容">
+<button id="runsTab" aria-pressed="true">核对计算结果</button>
+<button id="historyTab" aria-pressed="false">查聊天引用 <span id="chatCount"></span></button>
+<button id="eventLink">看纠错记录</button>
+</nav>
+<section id="historyPanel" hidden>
+<div class="row"><h2>我的聊天中，哪些回答用到了计算结果？</h2><span class="push"></span>
+<select aria-label="按聊天状态筛选" id="historyFilter"><option value="all">全部关联</option><option value="blocked">已暂停或失效</option><option value="review">等我确认</option><option value="active">正常使用</option><option value="dismissed">已排除</option></select></div>
+<p>知藤会在本项目保存的知识库对话中查找引用。能确定的自动关联，拿不准的交给你核对。这里只显示你自己的对话。</p>
+<div id="chatSummary" class="subtle"></div><div id="historyList" aria-live="polite"></div>
+</section>
+<div class="layout" id="runsPanel"><aside>
+<section><div class="row"><h2>记录</h2><span class="push"></span><small id="count"></small></div><div id="records"></div></section>
+<section><h2>比较两次结果</h2><p>想知道两批的 St 相差多少？先核准两份记录，确认工况可比，再选本次和对照批次。</p>
+<form id="compare"><label>本次批次<select id="left" required></select></label><label>对照批次<select id="right" required></select></label><button id="compareBtn">生成比较草稿</button></form></section>
+</aside>
+<div id="work"><section id="detail" aria-live="polite"></section>
+<section id="eventLog" tabindex="-1"><div class="row"><h2>纠错记录</h2><span class="push"></span><small id="eventCount"></small></div><div id="events"></div></section>
+</div></div>
+<p class="foot">按已登记的二维模板核对数据。未运行求解器，结果不能单独证明仿真收敛。</p>
+</main>
+<dialog id="create"><form id="newForm">
+<div class="row"><h2>新建复算</h2><span class="push"></span><button type="button" data-close>取消</button></div>
+<p>选好材料后，知藤会按公式计算并保存为草稿。你可以先看结果，确认无误后再核准。</p>
+<label>材料组合<select id="preset"></select></label>
+<div id="manual" hidden>
+<label>批次编号<input id="batch" placeholder="与工况卡、CSV 一致，例如 Q29" maxlength="64" pattern="[A-Z][A-Z0-9]*"></label>
+<label>基准定义 · 说明速度取值和计算公式的 TXT 文件<select id="reference"></select></label>
+<label>工况卡 · 记录本批参数和计算时间段的 TXT 文件<select id="card"></select></label>
+<label>升力时序 · 记录每个时刻升力系数的 CSV 文件<select id="series"></select></label>
+<p>请用 <a class="jump" href="/evidence">原件管理</a> 保存符合模板的 UTF-8 文本和 CSV。选择新时序可生成独立记录。</p>
+</div>
+<p id="newError" class="error" role="alert"></p>
+<button class="primary">复算并保存草稿</button>
+</form></dialog>
+<dialog id="correction"><form id="fixForm">
+<div class="row"><h2>改动这一项，会影响什么？</h2><span class="push"></span><button type="button" data-close>取消</button></div>
+<p id="targetLabel"></p>
+<label>更正原因<textarea rows="2" required maxlength="500" id="reason" placeholder="例如，导出时间换算有误，暂停依赖该列的结论"></textarea></label>
+<p>预览只列出影响。确认暂停后，相关结果和答复会停止使用，原始文件和记录都保留。</p><div id="impact"></div><p class="error" role="alert" id="fixError"></p>
+<button id="previewBtn" class="primary">预览影响</button>
+</form></dialog>
+<div id="toast" role="status" hidden></div></body></html>

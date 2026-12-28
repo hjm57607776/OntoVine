@@ -37,5 +37,18 @@ jobs:
         run: python -m tools.models --download
       - name: Run regression suite without chat API keys
         run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Check multi-hop citations and vector reuse with local BGE
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m benchmarks.retrieval_regression --check
+      - name: Check the optional read-only MCP tools over stdio
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m pip install "./sdk/python[mcp]"
+          python -B -X utf8 -m tests.sdk_stdio
+      - name: Check optional OpenID Connect login with a local test issuer
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m pip install -r requirements-sso.txt
+          python -B -X utf8 -m unittest tests.test_oidc -v
       - name: Package the committed sources and smoke-test the extracted workbench
         run: python -B -X utf8 -m tools.package_source

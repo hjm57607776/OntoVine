@@ -11,10 +11,10 @@ function checkedAction(text,action,fn){
  return group('row actions',label,btn)
 }
 async function changeView(next){
- panel=next;
+ panel=next;showHelp(next);
  $('home').hidden=next!=='homeView';panelBox().hidden=next==='homeView';
  for(const el of $('views').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.id===next));
- $('title').textContent=({homeView:'核对与复用',taxView:'本体审核',graphView:'知识关联',revView:'纠错与复盘',labView:'两种纠错方式',maintView:'知识维护'})[next];
+ $('title').textContent=({homeView:'查经验，整理新结论',taxView:'统一术语和分类',graphView:'顺着一条结论找证据',revView:'找出错误，暂停受影响的结论',labView:'跟着示例练习纠错',maintView:'检查旧结论是否还适用'})[next];
  panelBox().replaceChildren();
  if(next==='homeView'){await refresh();return}
  if(next==='maintView')return maintenancePanel();
@@ -32,7 +32,7 @@ async function graphPanel(){
    ...x.limits.flatMap(a=>[make('p','限制　'+a.claim,'limit'),...a.refs.map(quote)]),
    ...x.explanations.flatMap(a=>[make('p','说明　'+a.claim),...a.refs.map(quote)]))
  });
- const h=heading('03','从概念找回试算和依据','从已核准的说法生成连线。箭头表示原有关系的方向，沿反方向可以找回依据。');
+ const h=heading('03','从关键词找回试验和出处','输入一个设备、参数或方法的名称。箭头表示两者的关系，展开引文可以核对原话。');
  h.append(make('span',g.nodes.length+' 个概念　 /　 '+g.edges.length+' 条有依据的连线','badge'));
  const search=make('input'),list=make('section');
  search.type='search';search.placeholder='查概念、别名、关系或工况';search.setAttribute('aria-label',search.placeholder);
@@ -44,7 +44,7 @@ async function graphPanel(){
   const nodes=g.nodes.filter(n=>matches([n.label,...n.aliases,n.description].join(' ')));
   const show=new Set(nodes.map(n=>n.id));
   const edges=g.edges.filter(e=>show.has(e.source)||show.has(e.target)||matches([e.relation,e.limits].join(' ')));
-  if(!edges.length&&!nodes.length){list.append(empty(g.nodes.length?'换一个词再试。':'在本体审核里核准概念、关系和具体说法后，可在这里查看。'));return}
+  if(!edges.length&&!nodes.length){list.append(empty(g.nodes.length?'换一个词再试。':'在「审核术语和分类」里核准概念、关系和具体说法后，可在这里查看。'));return}
   if(edges.length)list.append(make('h2','可追溯的连线　'+edges.length));
   for(const e of edges){
    const text=names.get(e.source)+'　→　'+e.relation+'　→　'+names.get(e.target);
@@ -63,7 +63,7 @@ async function hierarchyPanel(catalog,report){
  const byId=new Map(catalog.classes.map(c=>[c.编号,c]));
  function definitions(x){
   const box=group('quote'),parent=byId.get(x.parent),child=byId.get(x.child);
-  if(!parent||!child){box.append(info('定义已变化，请重新打开本体审核。'));return box}
+  if(!parent||!child){box.append(info('定义已变化，请重新打开「审核术语和分类」。'));return box}
   box.append(make('b','子类　'+child.名称),make('p',child.含义),make('b','父类　'+parent.名称),make('p',parent.含义));
   const rules=[],seen=new Set();
   for(let c=parent;c&&!seen.has(c.编号);c=byId.get(c.上位)){
@@ -75,11 +75,11 @@ async function hierarchyPanel(catalog,report){
   box.append(rules.length?fold('会继承的字段和约束　'+rules.length,...rules):info('父类没有声明额外字段。具体实例的取值不会传给其他对象。'));
   return box
  }
- const section=heading('05','全局本体归纳与梦境复盘','整理员对照跨批次实例和类别定义。复核员独立检查原文、反例和已有层级，两轮都支持且通过校验的新建议交给团队审核。');
+ const section=heading('05','哪些类别可以归到一起？','例如，圆管是管道的一种。系统跨批次查找类似的分类关系，再用原文和反例复查。你确认后，子类才能沿用上一级的定义。');
  const where=x=>x.child_label+'　是　'+x.parent_label+'　的一种';
  const notes=make('div');
  if(state.connected){
-  section.append(checkedAction('同意发送当前授权范围的已审定义、关系、实例及相关原文到 DeepSeek，可能多次调用','归纳并复盘',async()=>{
+  section.append(checkedAction('同意发送当前授权范围的已审定义、关系、实例及相关原文到所选模型，可能多次调用','查找分类建议',async()=>{
    notes.replaceChildren(info('正在比对全库类别，并核对候选关系的原始依据…'));
    try{
     const result=await request('hierarchy_run',{send:true});
@@ -129,11 +129,11 @@ async function hierarchyPanel(catalog,report){
 }
 async function catalogView(){
  const data=await request('taxonomy');
- const h=heading('05','审核概念、关系和说法','主判断核准后才会出现相应提案。后续新材料建模只参照已核准且依据仍有效的定义。数量只作提醒，演练回放始终复现当时的输入。');
+ const h=heading('05','审核概念、关系和说法','先到「提问与整理」核准结论。这里会列出相关的术语建议。采用后，系统整理新材料时会参考这些定义。');
  h.append(make('span','可用类别 '+data.classes.length+'　 /　 可用关系 '+data.relations.length+'　 /　 待审 '+data.pending.length+'　 /　 暂停 '+data.paused.length,'badge'));
  for(const s of data.warnings)h.append(make('p',s,'note'));
  const search=make('input'), found=group('entry');
- search.type='search';search.placeholder='输入简称，查找已核准的限定别名';
+ search.type='search';search.placeholder='查简称或别名，核对它在哪些场景可用';
  search.setAttribute('aria-label','按简称查找限定别名');
  found.setAttribute('aria-live','polite');
  let seq=0,timer;
@@ -158,12 +158,12 @@ async function catalogView(){
   if(fresh.visible.length){
    const pick=make('select');pick.setAttribute('aria-label','选择补建本体的已核判断');pick.style.maxWidth='100%';
    for(const row of fresh.visible){const opt=make('option',row.claim);opt.value=row.id;pick.append(opt)}
-   const consent=checkedAction('允许将所选判断、附注、摘句和相关定义发给 DeepSeek','生成待核提案',async()=>{
+   const consent=checkedAction('允许将所选判断、附注、摘句和相关定义发给 所选模型','生成待核提案',async()=>{
     const out=await request('remodel',{id:pick.value,send:true});
     await changeView('taxView');toast(out.created?'已增加 '+out.created+' 项待核提案。':out.reason||'没有新增提案。')
    });
    pick.onchange=()=>{const check=consent.querySelector('input');check.checked=false;check.onchange()};
-   h.append(fold('为以前的判断补建本体',info('每次处理一个完整判断，不改动原有知识。核准后才会参与关联。'),pick,consent))
+   h.append(fold('从旧结论中补充术语和关系',info('选一条已核准的结论，让模型提出分类建议。原结论不会改变。'),pick,consent))
   }
  }
  function item(x,pending){
@@ -187,14 +187,14 @@ async function catalogView(){
   const box=make('section');box.append(make('h2',tag+'　'+data[key].length));
   for(const x of data[key])box.append(item(x,key==='pending'));panelBox().append(box)
  }
- if(!data.pending.length&&!data.active.length&&!data.paused.length)h.append(empty('当前没有可审提案。先在“整理与问答”中核准一条有依据的判断。'))
+ if(!data.pending.length&&!data.active.length&&!data.paused.length)h.append(empty('这里暂时没有建议。先在「提问与整理」核准一条有出处的结论。'))
 }
 function runSummary(d){
  const box=make('div');
  if(!d?.workflow)return box;
  const w=d.workflow;
- box.append(make('h3','Lead 分派 '+w.inputs_expected+' 份　·　Analyzer 完成 '+w.inputs_processed+' 份'),
-            info('Organizer '+(w.organized?'完成一次整理':'未完成')+'，目录 '+w.index_entries+' 项。'));
+ box.append(make('h3','待检查 '+w.inputs_expected+' 份　·　已检查 '+w.inputs_processed+' 份'),
+            info('系统整理'+(w.organized?'完成一次整理':'未完成')+'，目录 '+w.index_entries+' 项。'));
  if(w.failures?.length)box.append(make('p','有 '+w.failures.length+' 项分析未通过，保留上一次完整目录。','note'));
  const pages=Object.entries(d.pages||{}).filter(([k,v])=>!v.startsWith('MOVED TO')).map(([k,v])=>{
    const lines=v.split('\n').filter(s=>!s.startsWith('<!-- dream-item ')&&!s.startsWith('metadata:'));
@@ -205,15 +205,15 @@ function runSummary(d){
  return box
 }
 function unifiedReview(label){
- const section=heading('4.2','统一记忆复核','主控安排复查顺序。复核员分别对照原子记忆、知识关联、同题结论、本体层级和可追溯的历史解读。复核只提建议，不能核准修订。');
+ const section=heading('4.2','让模型交叉查错','系统会一起核对结论、出处、术语分类和过往回答，找出可能矛盾的地方。你决定要不要更正。');
  if(!state.connected){
-  section.append(info('连接模型后可以运行跨层复核。下面的本机复盘仍可离线使用。'));
+  section.append(info('要用模型交叉检查，先在「提问与整理」连接模型。只想检查本库的记录时，可以直接使用下面的「检查一批结论」。'));
   return section
  }
  const full=make('input');full.type='checkbox';
  const choice=make('label','完整复盘所有可用判断及可追溯历史解读。默认只排日常批次。');choice.prepend(full);
  const out=make('div');
- const action=checkedAction('同意本轮向 DeepSeek 分批发送授权的判断、原文、关系、类别和历史解读。完整复盘可能产生较多调用。','开始统一复核',async()=>{
+ const action=checkedAction('同意本轮向所选模型分批发送授权的判断、原文、关系、类别和历史解读。完整复盘可能产生较多调用。','开始统一复核',async()=>{
    const all=full.checked;
    const consent=action.querySelector('input');consent.checked=false;consent.onchange();
    out.replaceChildren(info('正在核对材料和引用，请保持当前页面打开…'));
@@ -241,7 +241,7 @@ function unifiedReview(label){
      const reviews=r.hierarchy.dream.reviews;
      out.append(make('h3','本体复盘 '+reviews.length+' 项　·　送审 '+r.queued+' 项'));
      for(const x of reviews)out.append(fold(r.hierarchy.labels[x.child]+' → '+r.hierarchy.labels[x.parent],info(x.reason),...(x.issues||[]).map(info)));
-     out.append(button('前往本体审核',()=>run(()=>changeView('taxView'))))
+     out.append(button('去审核术语和分类',()=>run(()=>changeView('taxView'))))
     }
     const flagged=r.answers.flatMap(x=>x.report.suggestions);
     out.append(make('h3','历史解读 '+r.answers.length+' 次　·　疑点 '+flagged.length+' 处'));
@@ -254,8 +254,8 @@ function unifiedReview(label){
 async function revisionView(lab){
  const d=await request('cycle',{lab}),s=d.state,names=new Map(d.nodes.map(x=>[x.id,x.label]));
  const label=id=>names.get(id)||id;
- const left=heading('4.1',lab?'已知更正 · W 批时间轴':'有人指出了问题',lab?'更正只针对 W 批导出工具。预览时可核对影响链，确认前不改变状态。':'选择有问题的判断或依据，写明更正原因。暂停后它将退出查询、旧记忆核对和本体复用，保留历史记录。');
- const right=heading('4.2',lab?'主动复盘 · A 批早期草稿':'主动复盘',lab?'复查工况、公开依据、升力时序及初稿。没有提供复核意见。':'按会话分派给分析员，最后由一名整理员合并目录。每天首次打开或依据与反馈有变化时，在本机复查至多 5 条判断及相关解读。');
+ const left=heading('4.1',lab?'已知问题 · W 批的时间单位错了':'有人指出了问题',lab?'更正只针对 W 批导出工具。预览时可核对影响链，确认前不改变状态。':'选择有问题的结论或出处，写下原因。确认暂停后，系统会保留记录，但不再把它用于问答和整理。');
+ const right=heading('4.2',lab?'找未知问题 · 检查 A 批草稿':'检查一批结论',lab?'复查工况、公开依据、升力时序及初稿。没有提供复核意见。':'首次打开或内容发生变化时，系统会在库内检查最多 5 条结论。你也可以随时点下面的按钮再查一批。');
  const actions=make('div'),preview=make('div'),scan=make('div'),history=make('section');
  async function update(){
   $('result').hidden=true;$('result').replaceChildren();await refresh();await changeView(lab?'labView':'revView')
@@ -284,10 +284,10 @@ async function revisionView(lab){
   if(sel.length)actions.append(sel,why,button('预览影响范围',()=>run(()=>plan({target:sel.value,reason:why.value.trim()})),'primary'));
   else actions.append(info('当前没有可暂停的记录。'));
   actions.className='revForm';left.append(actions)
- }else left.append(empty('当前还没有已核判断。可先进入隔离演练中的 A / W 实验。'));
+ }else left.append(empty('还没有核准的结论。先去「提问与整理」核对一条草稿，再回来查错。'));
  const online=make('input');online.type='checkbox';
  if(!lab&&space==='team'&&state.connected){
-  const ck=make('label','同时将本批判断、引文与相关历史解读发送给 DeepSeek 复核');ck.prepend(online);right.append(ck)
+  const ck=make('label','同时将本批判断、引文与相关历史解读发送给所选模型复核');ck.prepend(online);right.append(ck)
  }
  const suggestion=(v,caption)=>{
   const b=group('quote',make('b',caption+label(v.target)),make('p',v.reason),info(v.proposal||''));
@@ -297,7 +297,7 @@ async function revisionView(lab){
  };
  for(const item of d.alerts||[])scan.append(suggestion(item,'上次复查　'));
  if(d.directory?.workflow)scan.append(runSummary(d.directory));
- const scanButton=button(lab?'独立复查 A 批':'立即复盘一批',()=>run(async()=>{
+ const scanButton=button(lab?'独立复查 A 批':'检查一批结论',()=>run(async()=>{
   scan.replaceChildren(info('正在复查…'));
   const send=online.checked;online.checked=false;
   const report=await request('scan',{lab,send});
@@ -317,11 +317,11 @@ async function revisionView(lab){
   for(const m of report.model_suggestions||[])if(!items.some(x=>x.target===m.target))scan.append(fold('模型另提建议 · 仅供核查',make('p',m.reason||m.proposal||label(m.target)),...(m.refs||[]).map(quote)));
  }),'primary');
  right.append(group('row actions',scanButton),scan);
- if(!lab&&space==='team')right.append(button('前往本体审核，复盘类别继承',()=>run(()=>changeView('taxView'))));
+ if(!lab&&space==='team')right.append(button('去审核分类建议',()=>run(()=>changeView('taxView'))));
  history.append(make('h2','更正与恢复记录'));
  for(const event of [...s.events].reverse()){
   const box=group('entry',make('b',(event.active?'暂停中　':'已恢复　')+label(event.target)),make('p',event.reason));
-  if(event.active)box.append(checkedAction('已确认应撤销本次暂停','按事件恢复',async()=>{
+  if(event.active)box.append(checkedAction('已确认应撤销本次暂停','解除这次暂停',async()=>{
    const r=await request('restore',{lab,event:event.id,checked:true});await update();toast('本次恢复 '+r.restored.length+' 项。其他失效原因保持不变。')
   }));history.append(box)
  }

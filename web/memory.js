@@ -57,16 +57,16 @@ function entry(row,pending){
  for(const text of [...row.blockers,...row.review_notes])e.append(make('p',text,'note'));
  const details=row.atoms.map(a=>make('p',a.编号+'　'+a.完整陈述));
  for(const r of row.relations)details.push(make('p',r.依据编号+' → '+r.目标编号+'　'+r.关系+'　·　'+r.处理));
- if(row.ontology_proposals.length)details.push(make('p','本体提案仅供查看，核准判断不会自动新增类别。','minor'));
+ if(row.ontology_proposals.length)details.push(make('p','这是系统建议的分类。核准结论后，分类仍需要单独审核。','minor'));
  for(const r of row.ontology_proposals)details.push(make('p',r.类型+'　'+(r.候选.名称||r.候选.关系||'待核')+'　'+(r.隔离?'隔离':'候选')));
- e.append(fold('查看原子判断、关系和本体提案',...details));
+ e.append(fold('看这段话被拆成了哪些结论、联系和分类',...details));
  const ck=make('input');ck.type='checkbox';ck.disabled=!row.can_accept;
- const label=make('label','已核对原话、条件、解释及待核项');label.prepend(ck);
+ const label=make('label','我已逐项核对原话和适用条件');label.prepend(ck);
  function decide(decision){
   run(async()=>{
    await request('decide',{id:row.id,decision,checked:ck.checked});
    $('result').hidden=true;await refresh();
-   toast(decision==='accept'?'已核准，可换个问法查询。':'已驳回，不参与回答。')
+   toast(decision==='accept'?'已核准。现在可以在上方提问，查看结论和出处。':'已驳回，不参与回答。')
   });
  }
  const ok=button('核准',()=>decide('accept'),'primary');ok.disabled=true;
@@ -77,8 +77,50 @@ function entry(row,pending){
 function renderVotes(){
  $('votes').textContent=Object.entries(votes).map(([k,t])=>t+' '+(state.feedback[k]||0)).join('　')
 }
+const guides={
+ demo:['先选一组示例，看看一段对话怎样变成可查的经验。','系统从原话中提炼结论，标出出处和限制。','核对草稿后点「核准」，再试着用自己的话提问。'],
+ team:['有问题就直接查。有新经验要分享，再把讨论整理成草稿。','系统会列出相关结论和原话，整理时会提示重复内容。','只在发布新结论前核对出处和条件。日常查阅无需审批。'],
+ reader:['把你正在解决的问题写在下方，可以带上批次、时间和条件。','系统只查你有权读取、经团队核准的内容。','点开出处对照原文。如果条件不同，可以留下反馈。'],
+ taxView:['同一个词有几种意思，或两个叫法可能指同一件事时，来这里核对。','系统列出可能的分类、别名和关系，附上提出建议的原话。','确认叫法、含义和适用范围都相符再采纳。看不准可以先放着。'],
+ graphView:['已经找到一条结论，想知道它依赖什么、和哪些试验有关时来这里。','系统把已核准的联系画成箭头，并附上每条联系的出处。','输入关键词，展开箭头下的引文。看到联系不代表已经证明因果。'],
+ revView:['发现一句话有错，或想查哪些旧答案可能过时时用这里。','系统先列出受影响的内容。预览不会改动任何记录。','核对后再确认暂停。重新核实依据后，可到更正记录逐项恢复。'],
+ maintView:['团队有了新结论，想知道旧说法是否重复、过期或互相冲突。','系统对照新旧原话，标出失效来源，提出更新建议。','首次使用先登记现状。是否合并、替换或采用专题新版由你决定。'],
+ labView:['用两组虚构数据试一遍查错。这里的修改与团队资料分开保存。','W 批展示一个错误会影响哪些结论。A 批让系统自己找疑点。','先看影响预览，再试暂停和恢复，观察哪些结论仍可用。']
+};
+const lessons={
+ demo:'例如，一段讨论说“只有圆管充分发展层流才用这个换算”。核对时要看草稿有没有保留这个条件。漏了条件，就别核准。',
+ team:'例如，搜“入口速度应该取哪个值”。先核对结果中的工况，再展开原文。找不到可靠依据时，可以改用批次号或原句。只想查资料时，不必连接模型。',
+ reader:'例如，查“上次用的时间步长是多少”。如果查到的是另一批工况，请补充本批编号再查，不要直接套用。',
+ taxView:'例如，“平均速度”和“峰值速度”都属于速度，但计算时不能互换。团队统一使用的词义、分类和关系合起来叫作“本体”。审核术语只改变整理方式，不能替代对数值本身的核对。',
+ graphView:'例如，从“入口峰值”查到“截面均速”。展开证据后，先核对入口剖面的条件，再决定这个换算能否用于手上的工况。',
+ revView:'例如，旧结论漏写了“仅适用于层流”。选择这条结论，写明原因，点「预览影响范围」。确认暂停后，后续问答将跳过它，历史记录仍保留。要查的是某一列数据算错了，请去「复算与纠错」。',
+ maintView:'例如，团队以前说“默认步长是 0.01 秒”，后来又说“新设备改为 0.005 秒”。如果只对新设备有效，应该分别保留，并写清各自的条件。',
+ labView:'例如，W 批导出的时间单位有误。频率依赖时间，直径却来自工况卡。试着暂停时间列，再看为什么直径仍能使用。'
+};
+function showHelp(view){
+ const key=view==='homeView'?(!state.member?'reader':space):view;
+ const text=guides[key];if(!text)return;
+ $('helpPanel').hidden=false;
+ $('guideSteps').replaceChildren(...['什么时候用','知藤会做什么','你要做什么'].map((s,i)=>group('',make('b',s),make('p',text[i]))));
+ $('guideExample').textContent=lessons[key];
+ $('walkthrough').open=false;
+ const nav=$('guideLinks');nav.replaceChildren();
+ if(key==='team'||key==='demo'||key==='reader'){
+  nav.append(button('去提问',()=>$('question').focus()));
+  if(key!=='reader'){
+   nav.append(button(key==='demo'?'查看示例':'去填讨论原话',()=>$(key==='demo'?'cases':'topic').scrollIntoView({block:'center'})));
+   nav.append(button('去看待核草稿',()=>$('queue').scrollIntoView({block:'center'})));
+  }
+ }
+ if(state.member&&['revView','labView','team','demo'].includes(key)){
+  const a=make('a','去核对计算结果','jump');a.href='/calculations';nav.append(a);
+ }
+}
 function draw(){
  const {member,visible,pending}=state,demo=space==='demo';
+ $('grantPanel').hidden=demo||!member||!state.sources.length;
+ if($('grantPanel').hidden)$('grants').replaceChildren();
+ $('calculationDesk').hidden=!member;
  $('views').hidden=!member;$('labView').hidden=!demo;$('maintView').hidden=demo;
  $('graphView').hidden=demo;$('findOptions').hidden=demo;
  $('mode').onchange=()=>{$('useGraph').disabled=$('mode').value!=='hybrid'};$('mode').onchange();
@@ -90,27 +132,45 @@ function draw(){
  $('planOption').hidden=$('useModel').hidden||!$('select').checked;
  $('select').onchange=()=>{$('planOption').hidden=!$('select').checked;if(!$('select').checked)$('reason').checked=false};
  $('demo').setAttribute('aria-pressed',String(demo));$('team').setAttribute('aria-pressed',String(!demo));
- $('title').textContent=member?'核对与复用':'查询团队已核记忆';
+ $('title').textContent=member?'查经验，整理新结论':'查询团队已核结论';
+ showHelp('homeView');
  $('scope').textContent=(demo?'隔离演练':'团队工作区')+'　 /　 '+(member?'完整成员':'新成员 · 只读');
- $('availability').textContent='当前可查 '+visible.length+' 条　·　'+(demo?'演练基于历史响应，无需联网':'默认在本机检索，原文随回答展示');
+ $('availability').textContent='当前可查 '+visible.length+' 条　·　'+(demo?'示例与团队库分开保存':'默认不调用模型');
  $('count').textContent=visible.length+' 条';$('waiting').textContent=pending.length+' 条待核';
  $('published').replaceChildren(...visible.map(r=>fold(r.claim,...[entry(r,false)])));
- if(!visible.length)$('published').append(empty('当前范围没有可查询的判断。只有已核准、来源仍可用的内容会出现在这里。'));
+ if(!visible.length)$('published').append(empty('还没有可用的结论。有权限的成员核准草稿后，就可以在这里查阅。'));
  if(!member)return;
  renderVotes();
  $('pending').replaceChildren(...pending.map(x=>entry(x,true)));
- if(!pending.length)$('pending').append(empty(demo?'选择左侧材料，生成草稿后逐条核对。已处理的同一批草稿不会重复入库。':'尚无待核判断。可以从知识库对话同步整理，或在左侧输入本轮原话。'));
+ if(!pending.length)$('pending').append(empty(demo?'先选一组示例，点击「从示例生成草稿」。已经处理过的草稿不会重复出现。':'还没有待核对的草稿。可以从知识库对话同步整理，也可以填入一段讨论原话。'));
  if(demo)example();else{
-  $('connection').textContent=state.connected?'已连接 DeepSeek · 管理凭据':'连接 DeepSeek';
+  $('connection').textContent=state.connected?'已启用模型 · 管理连接':'连接设置';
   $('config').open=!state.connected;
   $('grants').replaceChildren(...state.sources.map(({id:source,preview})=>group('row',group('',make('small',source),make('div',preview)),make('span','','push'),
-    button('撤回',()=>{if(confirm('撤回后，依赖这份原话的判断和草稿将停止显示，档案仍保留。'))run(async()=>{
-     await request('withdraw',{source});$('result').hidden=true;await refresh();toast('已更新可用范围。')
-    })}))));
+    button('撤回',ev=>withdrawSource(source,ev.currentTarget)))));
   if(!state.sources.length)$('grants').append(make('small','暂无已授权的对话原话。'));
  }
 }
-async function refresh(){state=await request('state');draw()}
+async function withdrawSource(source,control){
+ const reload=busy||!$('secondary').hidden;
+ const prompt='撤回后，依赖这份原话的判断和草稿将停止显示，档案仍保留。';
+ if(!confirm(prompt+(reload?'当前页面会重新载入，未保存的输入将清空。':'')))return;
+ if(!reload)return run(async()=>{
+  await request('withdraw',{source});$('result').hidden=true;await refresh();toast('已更新可用范围。')
+ });
+ // Never queue a withdrawal behind the model request it is intended to stop.
+ control.disabled=true;
+ try{
+  await api('memory/withdraw',{space:'team',source});
+  location.reload();
+ }catch(e){msg(e.message);control.disabled=false}
+}
+async function refresh(){
+ state=await request('state');
+ if(state.member&&space==='team')await modelPanel();
+ draw();
+ if(projectId)$('scope').textContent=projectId+' / '+projectUser+'　·　'+(state.member?'完整成员':'新成员 · 只读');
+}
 async function lookup(){
  const q=$('question').value.trim();if(!q)return;
  $('result').hidden=false;$('result').textContent='正在核对适用条件和原话…';
@@ -118,7 +178,7 @@ async function lookup(){
  const reason=select&&$('reason').checked;$('reason').checked=false;$('planOption').hidden=true;
  const a=await request('ask',{question:q,mode:$('mode').value,graph:$('useGraph').checked,lessons:space==='team'&&$('lessons').checked,limit:Number($('limit').value),track:true,task:$('task').value,select,interpret:select,reason});
  const box=$('result'),reading=a.interpretation;
- const label=a.boundary?'仅供对照 · 当前条件尚未核实':reading?.state==='unverified'?'解读未通过核验 · 仅展示原有依据':({answered:'已核判断',clarify:'还需确认',no_evidence:'依据不足'})[a.status];
+ const label=a.boundary?'仅供对照 · 当前条件尚未核实':reading?.state==='unverified'?'解读未通过核验 · 仅展示原有依据':({answered:'已核结论',clarify:'还需确认',no_evidence:'依据不足'})[a.status];
  box.replaceChildren(make('div',label,'answerLabel'));
  const appeal=a.appeal;
  if(appeal){
@@ -161,9 +221,9 @@ async function lookup(){
   }
   if(reading.comparisons?.length)box.append(ruleCheck(reading.comparisons));
   if(reading.details)box.append(fold('展开相关背景与其他分支',make('p',reading.details,'memoryText aiDetails')));
-  box.append(fold('查看全部已核判断和适用条件',make('p',a.answer,'memoryText')));
+  box.append(fold('查看全部已核结论和适用条件',make('p',a.answer,'memoryText')));
  }else{
-  if(reading&&reading.state!=='skipped')box.append(make('p','本次解读未通过核对，保留已核判断。','note'));
+  if(reading&&reading.state!=='skipped')box.append(make('p','本次解读未通过核对，保留已核结论。','note'));
   box.append(make('p',a.answer,'memoryText'));
  }
  if(a.notice)box.append(make('p',a.notice,'minor'));
@@ -214,7 +274,7 @@ async function lookup(){
  for(const [choice,label] of Object.entries(votes)){
   feedback.append(button(label,()=>run(async()=>{
    await request('feedback',{query_id:a.query_id,choice});
-   feedback.replaceChildren(make('small','已记录“'+label+'”，原判断保持不变。'));
+   feedback.replaceChildren(make('small','已记录“'+label+'”，原结论保持不变。'));
    if(state.member){state.feedback=(await request('state')).feedback;renderVotes()}
   })));
  }
@@ -227,9 +287,9 @@ async function form(data){
   $('result').hidden=true;
   await refresh();
   target.textContent=(space==='demo'?'历史响应 ':'模型调用 ')+x.calls+' 次，形成 '+x.proposed+' 条判断、'+x.linked+' 条关系提案。'
-   +(space==='demo'?'本次回放沿用存档时的候选范围。':'本体匹配 '+x.ontology_pairs+' 对，其中补查 '+x.extra_pairs+' 对，新增 '+x.extra_links+' 条待核关联。')
-   +(x.limited?'已达到本轮本体补查范围，仍有判断待核对。':'')
-   +(x.isolated?'隔离本体提案 '+x.isolated+' 条。':'')+(x.missing?'存在待澄清项，核准前请检查。':'')
+   +(space==='demo'?'本次回放沿用存档时的候选范围。':'系统对照了 '+x.ontology_pairs+' 组术语，补查 '+x.extra_pairs+' 组，新增 '+x.extra_links+' 条可能的联系。')
+   +(x.limited?'本轮补查已达上限，仍有结论待核对。':'')
+   +(x.isolated?'暂未采用的分类建议 '+x.isolated+' 条。':'')+(x.missing?'存在待澄清项，核准前请检查。':'')
    +(x.held?'暂缓 '+x.held+' 条。':'')+(!state.pending.some(r=>r.batch_id===x.batch)?'该批次已处理。':'');
   if(space==='demo'&&x.preview?.length){
    const entries=x.preview.map(h=>{
@@ -237,8 +297,8 @@ async function form(data){
     return group('',make('b',(h.补查?'本体补查':'已有对照')+' · '+h.编号.join(' 与 ')),
      make('p','共同线索　'+why,'minor'),...h.编号.map(k=>make('p',k+'　'+x.atoms[k])));
    });
-   target.append(fold('新版本体对照预览 · '+entries.length+' 对判断',
-    make('p','本机重新筛选了值得核对的判断。补查项尚未交给模型，不会改动上面的历史结果。'),...entries));
+   target.append(fold('查看系统另外找出的关联线索 · '+entries.length+' 对判断',
+    make('p','本机重新筛选了值得核对的判断。补查项没有发给模型，不会改动上面的示例。'),...entries));
   }
   if(space==='team'){$('message').value='';$('send').checked=false}
   if($('queue').getBoundingClientRect().top<0)window.scrollTo(0,0);
@@ -247,7 +307,9 @@ async function form(data){
 function switchSpace(){
  run(async()=>{
   const hash=location.hash.slice(1);
-  space=hash==='team'||hash.startsWith('team=')?'team':'demo';
+  panel='homeView';
+  space=projectId||hash==='team'||hash.startsWith('team=')?'team':'demo';
+  $('demo').hidden=!!projectId;
   $('report').replaceChildren();$('question').value=$('secret').value='';$('select').checked=$('send').checked=false;
   $('result').replaceChildren();$('result').hidden=true;$('desk').hidden=true;
   await refresh();$('desk').hidden=false;
@@ -262,8 +324,9 @@ $('live').onsubmit=ev=>{ev.preventDefault();run(()=>form({question:$('topic').va
 $('ask').onsubmit=ev=>{ev.preventDefault();run(lookup)};
 for(const id of ['connect','disconnect'])$(id).onclick=()=>run(async()=>{
  const key=id==='connect'?$('secret').value.trim():'';$('secret').value='';
- if(id==='connect'&&!key)throw Error('请先填写本次运行的 API 密钥。');
- await api('connection',{key});await refresh()
+ await setModelConnection(id==='connect',key);await refresh()
 });
 window.addEventListener('hashchange',switchSpace);
+$('updateMetrics').onclick=()=>run(modelPanel);
+$('stats').ontoggle=()=>{if($('stats').open)run(modelPanel)};
 window.addEventListener('DOMContentLoaded',switchSpace);

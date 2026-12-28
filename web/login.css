@@ -1,0 +1,15 @@
+[hidden]{display:none!important}
+body{min-width:0;display:grid;place-items:center;min-height:100vh;background:linear-gradient(155deg,var(--pale),var(--page) 68%)}
+main{width:min(430px,92vw);margin:5vh 0}
+.brand{font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;font-size:22px;letter-spacing:.02em;margin:0 0 22px}
+.brand span{font-size:18px;font-weight:500}
+section{padding:32px 36px;border:1px solid var(--line);box-shadow:0 14px 38px #132b4e0c;border-radius:15px}
+h1{font-size:24px}.current{margin:5px 0 24px;font-size:14px;color:var(--dim)}.current b{margin-left:8px;color:var(--brand);overflow-wrap:anywhere}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}input,button,.primary{width:100%;min-height:45px}
+.primary{display:block;text-decoration:none;text-align:center;font-size:15px;margin-top:23px}
+.or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px;margin-top:20px}
+.or::before,.or::after{content:'';height:1px;background:var(--line);flex:1}
+#error{color:var(--danger);font-size:14px;margin:0 0 12px}
+button:disabled{opacity:.55}
+.help,.foot{color:var(--dim);font-size:13px;margin-top:20px}.foot{text-align:center}
+@media(max-width:480px){section{padding:23px}}

@@ -13,10 +13,16 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "OntoVine"
 REQUIRED = {
-    "README.md", "requirements.txt", "server.py", "LICENSE.md", "NOTICE.md",
+    "README.md", "README.zh-CN.md", "requirements.txt", "requirements-sso.txt", "server.py", "LICENSE.md", "NOTICE.md",
     "SECURITY.md", "CONTRIBUTING.md", ".github/workflows/ci.yml", "web/memory.html",
     "cookbook_transcript/LICENSE", "dream_runtime/LICENSE", "benchmarks/results/main.csv",
     "samples/formation_flash.json", "tools/scorecard.py", "tests/test_project.py",
+    "web/login.html", "web/login.css", "web/login.js", "tools/identity.py", "tools/history.py",
+    "team_memory/project_sessions.py", "team_memory/projects.py", "team_memory/oidc.py",
+    "team_memory/calculation_match.py", "team_memory/calculation_history.py",
+    "docs/history.md", "docs/identity.md", "docs/multiuser.md", "docs/calculations.md",
+    "tools/backup.py", "tools/projects.py", "web/calculations.html", "web/calculations.js",
+    "sdk/python/pyproject.toml", "sdk/python/ontovine/client.py", "sdk/python/ontovine/mcp_server.py",
 }
 LOCAL = {".git", ".venv", ".runtime", "data", "local", "dist", "_build",
          "artifacts", "__pycache__", "node_modules"}
@@ -50,10 +56,14 @@ def check_archive(archive):
 def verify_snapshot(folder):
     env = os.environ.copy()
     for key in list(env):
-        if key.upper().startswith(("TEAM_", "PYTHONPATH", "DEEPSEEK_", "OPENAI_")):
+        if key.upper().startswith(("TEAM_", "ONTOVINE_", "PYTHONPATH", "DEEPSEEK_", "OPENAI_")):
             del env[key]
     for cmd in (["tools.scorecard"], ["unittest", "tests.test_project", "tests.test_ontology_pairs",
-                                     "tests.test_memory_mainline"]):
+                                     "tests.test_memory_mainline", "tests.test_calculations",
+                                     "tests.test_backup", "tests.test_project_access", "tests.test_sdk",
+                                     "tests.test_concurrent_review", "tests.test_model_service",
+                                     "tests.test_dialogue_history", "tests.test_calculation_history",
+                                     "tests.test_multiuser", "tests.test_oidc", "tests.test_readme"]):
         subprocess.run([sys.executable, "-B", "-X", "utf8", "-m", *cmd],
                        cwd=folder, env=env, check=True)
 

@@ -1,5 +1,5 @@
 """本机主线。来源权限、回放与联网由宿主控制，浏览器不能提交模型输出或发布快照。"""
-from contextlib import closing
+from contextlib import closing, contextmanager
 from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
@@ -8,7 +8,7 @@ import sqlite3
 import threading
 import urllib.request
 
-from team_memory.dialogue import MODEL, NoRedirect
+from team_memory.model_service import Connection, ModelConfig, authorize, project_runtime
 from formation.analyzer import from_document
 from formation.lead_workflow import run_compact_workflow
 from team_memory.memory_answer import answer
@@ -40,26 +40,8 @@ def _text(value, length):
     return value.strip()
 
 
-def _flash(key, rec, system, payload):
-    body = dict(model=MODEL, thinking={"type":"disabled"}, temperature=0, max_tokens=6000,
-                response_format={"type":"json_object"},
-                messages=[dict(role="system", content=system),
-                          dict(role="user", content=json.dumps(payload, ensure_ascii=False))])
-    req = urllib.request.Request("https://api.deepseek.com/chat/completions", json.dumps(body).encode(),
-                                 {"Authorization":"Bearer "+key, "Content-Type":"application/json"})
-    try:
-        with urllib.request.build_opener(NoRedirect()).open(req, timeout=60) as response:
-            data = json.loads(response.read(1024*1024))
-        if data["model"] not in (MODEL, "deepseek-v4.1-flash", "deepseek-v4.1-flash-1214"):
-            raise ValueError()
-        choice = data["choices"][0]
-        raw = choice["message"]["content"]
-        if choice["finish_reason"] != "stop" or not isinstance(raw, str):
-            raise ValueError()
-        rec.usage({k:data["usage"][k] for k in ("prompt_tokens", "completion_tokens", "total_tokens")})
-        return raw
-    except (OSError, KeyError, TypeError, IndexError, ValueError):
-        raise ValueError("DeepSeek 请求未完成或未返回完整结果。") from None
+def _flash(call, rec, system, payload):
+    return call.complete(system, payload, rec)
 
 
 def workflow(question, fresh, current, old, request, *, taxonomy=None, direct_groups=False,
@@ -245,24 +227,44 @@ def _pending_quotes(v, rows):
 
 
 class MemoryHub:
-    def __init__(self, path, role, dialogue=None, *, allow_guidance=False, model_port=None):
+    def __init__(self, path, role, dialogue=None, *, allow_guidance=False, model_port=None, authorization_check=None):
         # Python host injection only. HTTP clients cannot supply a model transport or JSON replies.
         if model_port is not None and (not callable(model_port) or not isinstance(getattr(model_port,"name",None),str) or not model_port.name.strip()):
             raise TypeError("模型接口缺少名称或不可调用。")
         self._port = model_port
-        self._model = model_port.name if model_port is not None else MODEL
+        self.authorization_check = authorization_check
+        self.runtime = project_runtime(path)
+        self.config = getattr(dialogue, "config", None) or ModelConfig.from_env()
+        self._model = model_port.name if model_port is not None else self.config.model
         self.allow_guidance = allow_guidance is True
         self.path, self.role, self.dialogue = Path(path), role, dialogue
-        self.writer = threading.Lock()
-        self._hierarchy_job = threading.Lock()
+        self.writer = self.runtime.writer
+        self._hierarchy_job = self.runtime.hierarchy_job
         self.raw = SessionRecords(self.path.with_suffix(".memory-turns.sqlite3"))
         self.maintenance = Maintenance(self.path, self._maintenance_rows, self._maintenance_model,
                                        connection=self._connection)
 
     def _connection(self):
-        if self.role != "member" or not self._connected():
+        try:
+            authorize(self.authorization_check)
+        except PermissionError:
+            # Revocation also makes the background worker's connection expire.
             return None
-        return self._port if self._port is not None else self.dialogue.key
+        if self.role != "member":
+            return None
+        if self._port is not None:
+            return self._port
+        if hasattr(self.dialogue, "connection"):
+            return self.dialogue.connection
+        return getattr(self.dialogue, "key", None) or None
+
+    def model_status(self):
+        authorize(self.authorization_check)
+        if self.role != "member":
+            raise PermissionError()
+        profile = (dict(provider="injected", model=self._model, host="", requires_key=False)
+                   if self._port is not None else self.config.public())
+        return dict(profile, connected=self._connected(), metrics=self.runtime.snapshot())
 
     def stop_maintenance(self):
         """Stop dispatch on disconnect, credential change or service shutdown."""
@@ -284,7 +286,7 @@ class MemoryHub:
             def send():
                 if self._connection() is not grant:
                     raise PermissionError()
-                return self._send(rec, system, payload)
+                return self._send(rec, system, payload, stage=kind, grant=grant)
             return rec.call("memory."+kind, dict(instructions=system, context=payload), send)
 
     def _maintain(self, action, v):
@@ -325,12 +327,29 @@ class MemoryHub:
         return result
 
     def _connected(self):
-        return self._port is not None or bool(self.dialogue and self.dialogue.key)
+        return self._connection() is not None
 
-    def _send(self, rec, system, payload):
-        if self._port is not None:
-            return self._port(system, payload)
-        return _flash(self.dialogue.key, rec, system, payload)
+    def _send(self, rec, system, payload, *, stage="review", grant=None, guard=None):
+        if grant is None:
+            grant = self._connection()
+
+        def check():
+            if guard:
+                guard()
+            if grant is None or self._connection() is not grant:
+                raise PermissionError("模型连接或授权已变化。")
+
+        check()
+        connection = (grant if self._port is not None or isinstance(grant, Connection)
+                      else Connection(self.config, grant))
+        with self.runtime.measure(stage, connection, check) as call:
+            if self._port is not None:
+                call.stats["attempts"] += 1
+                result = self._port(system, payload)
+            else:
+                result = _flash(call, rec, system, payload)
+            check()
+            return result
 
     def _store(self, space):
         return MemoryStore(self.path.with_suffix(f".memory-{space}.sqlite3"))
@@ -370,6 +389,7 @@ class MemoryHub:
         return journal.next(read, model)
 
     def _sources(self, space):
+        authorize(self.authorization_check)
         if space == "demo":
             return {k:v for case in examples() for k,v in documents(case).items()}
         if not self.raw.path.exists():
@@ -396,51 +416,90 @@ class MemoryHub:
                         allowed[e["source"]] = text
         return {k:_transcript(k, text) for k,text in allowed.items()}
 
-    def _remodel(self, v, store, cycle, docs):
-        from team_memory.memory_remodel import context, draft, save
+    def _generation_scope(self, store, cycle):
+        """Give each long-running job one versioned, authorized working set."""
+        from team_memory.hierarchy_workflow import current_scope
+
         grant = self._connection()
-        if grant is None or v.get("send") is not True:
+        if grant is None:
+            raise PermissionError()
+
+        def read():
+            if self._connection() is not grant:
+                raise PermissionError("模型连接或授权已变化。")
+            docs = self._sources("team")
+            scope, rows = current_scope(store, cycle, docs, self.maintenance.journal)
+            state = self._taxonomy("team").state(scope, docs)
+            return docs, rows, {k: state[k] for k in ("classes", "relations", "active")}
+
+        with self.writer:
+            docs, rows, catalog = read()
+            signature = _digest([rows, catalog])
+            revision = self.runtime.revision
+
+        def guard():
+            with self.writer:
+                # A pause and recovery between checks can leave identical rows.
+                if revision != self.runtime.revision:
+                    raise PermissionError("复核或撤回记录已变化，请重新核对。")
+                current, visible, definitions = read()
+                if docs != current or _digest([visible, definitions]) != signature:
+                    raise PermissionError("来源、可见判断或本体定义已变化，请重新核对。")
+        return docs, rows, catalog, guard
+
+    def _scan(self, v, store, cycle):
+        if v.get("lab") is True:
+            raise PermissionError()
+        _, rows, _, guard = self._generation_scope(store, cycle)
+
+        @contextmanager
+        def publish():
+            with self.writer:
+                guard()
+                yield
+
+        with self.raw.turn(uuid4().hex, agent_name="复盘", model=self._model) as rec:
+            def audit(system, payload):
+                guard()
+                return rec.call("memory.review", dict(instructions=system, context=payload),
+                                lambda: self._send(rec, system, payload, stage="scan", guard=guard))
+            review = cycle.scan(rows, force=True, model=audit, publish=publish)
+            guard()
+            if v.get("consolidate") is True:
+                review["consolidation"] = self._observations("consolidate", v, store, cycle)
+            return review
+
+    def _remodel(self, v, store, cycle):
+        from team_memory.memory_remodel import context, draft, save
+        if v.get("send") is not True:
             raise PermissionError()
         owner = _text(v.get("id"), 100)
-        def read():
-            if self._connection() is not grant or self._sources("team") != docs:
-                raise PermissionError()
-            rows = cycle.filtered(store.visible(docs))
-            blocked = {x["id"] for x in stale_records(rows, self.maintenance.journal) if x["blocked"]}
-            allowed = {r["id"] for r in rows} - blocked
-            if owner not in allowed:
-                raise PermissionError()
-            row = next(r for r in rows if r["id"] == owner)
-            atoms = store.existing(docs, allowed_ids={owner})
-            catalog = context(self._taxonomy("team").state(ActiveDefinitions(store, allowed), docs), owner)
-            return row, atoms, catalog
-        snapshot = read()
-        row, atoms, catalog = snapshot
-        def guard():
-            if read() != snapshot:
-                raise PermissionError("原件、判断或定义已变化，请重新核对。")
+        docs, rows, catalog, guard = self._generation_scope(store, cycle)
+        row = next((r for r in rows if r["id"] == owner), None)
+        if row is None:
+            raise PermissionError()
+        atoms = store.existing(docs, allowed_ids={owner})
         with self.raw.turn(uuid4().hex, agent_name="本体补建", model=self._model) as rec:
             def send(system, payload):
                 guard()
-                return rec.call("memory.05.remodel", dict(instructions=system,context=payload),
-                                lambda:self._send(rec,system,payload))
-            proposals, reason = draft(row["question"], atoms, catalog, send)
-            guard()
-            count = save(store, owner, atoms, proposals)
-            rec.event("local.remodel", owner=owner, new=count)
+                return rec.call("memory.05.remodel", dict(instructions=system, context=payload),
+                                lambda: self._send(rec, system, payload, stage="remodel", guard=guard))
+            proposals, reason = draft(row["question"], atoms, context(catalog, owner), send)
+            with self.writer:
+                guard()
+                count = save(store, owner, atoms, proposals)
+                rec.event("local.remodel", owner=owner, new=count)
         return dict(created=count, proposed=len(proposals), reason=reason)
 
-    def _live(self, v, store):
+    def _live(self, v, store, cycle):
         question = _text(v.get("question"), 500)
         message = _text(v.get("message"), 3000)
         if v.get("send") is not True or not self._connected():
-            raise ValueError("请连接 DeepSeek 并确认本轮材料和核对所需的旧判断可以发送。")
+            raise ValueError("请连接模型并确认本轮材料和核对所需的旧判断可以发送。")
         session = uuid4().hex
         code = "对话-" + _digest([message, session])[:20]
-        current = self._sources("team")
-        active = Cycle(self.path,"team").filtered(store.visible(current))
-        blocked = {x["id"] for x in stale_records(active, self.maintenance.journal) if x["blocked"]}
-        ids = {x["id"] for x in active} - blocked
+        current, active, catalog, guard = self._generation_scope(store, cycle)
+        ids = {r["id"] for r in active}
         old = store.existing(current, allowed_ids=ids)
         fresh = {code:_transcript(code, message)}
         # 同一段话可围绕其他问题再次分析。若此前撤回过，则新授权使用新编号。
@@ -460,26 +519,31 @@ class MemoryHub:
                                "“问题”只限定主题，问句不表示只做核查。"
                                "有材料且允许整理时，请安排整理，证据是否充分由后续核查判断。")
                 try:
+                    guard()
                     return rec.call("memory."+slot, dict(instructions=system, context=payload),
-                                    lambda:self._send(rec, system, payload))
+                                    lambda:self._send(rec, system, payload, stage="form."+slot, guard=guard))
                 except Exception:
                     errors.set()
                     raise
             from formation.ontology_pairs import approved_index
             from team_memory.memory_graph import build_graph
-            catalog = self._taxonomy("team").state(ActiveDefinitions(store, ids), current)
             definitions = {k: catalog[k] for k in ("classes", "relations")}
-            index = approved_index(build_graph([r for r in active if r["id"] in ids], catalog))
-            out = workflow(question, fresh, {**current, **fresh}, old, request,
-                           taxonomy=definitions, direct_groups=True, approved_index=index)
+            index = approved_index(build_graph(active, catalog))
+            try:
+                out = workflow(question, fresh, {**current, **fresh}, old, request,
+                               taxonomy=definitions, direct_groups=True, approved_index=index)
+            finally:
+                guard()
             brief = out["简报"]
             rec.event("local.workflow", summary=brief, steps=out["轨迹"])
             if not errors.is_set() and brief["结束原因"] == "本轮不整理":
                 raise ValueError("主控本轮只安排了材料核查，未安排整理，未提交草稿。")
             if errors.is_set() or not brief["草稿已交回"]:
                 raise ValueError("模型调用不完整或没有可核的判断，未提交草稿。请检查连接、材料与问题。")
-            batch = store.save_draft(out, {**current, **fresh})
-            rec.event("local.reuse" if code in current else "local.release", source=code, batch=batch)
+            with self.writer:
+                guard()
+                batch = store.save_draft(out, {**current, **fresh})
+                rec.event("local.reuse" if code in current else "local.release", source=code, batch=batch)
             return self._summary(batch, brief)
 
     @staticmethod
@@ -512,19 +576,20 @@ class MemoryHub:
 
     def _ask(self, space, v, rows, active=None, *, guard=None, graph=None):
         question, mode, limit = _question(v)
+        grant = self._connection() if v.get("select") is True else None
         found = retrieve(question, rows, mode=mode, limit=limit, graph=graph)
         if v.get("select") is True:
-            if space != "team" or self.role != "member" or not self._connected():
+            if space != "team" or grant is None or self._connection() is not grant:
                 raise PermissionError()
             with self.raw.turn(uuid4().hex, agent_name="回答核对", model=self._model) as rec:
-                def send_checked(system, payload):
+                def send_checked(name, system, payload):
                     if guard is not None:
                         guard()
-                    return self._send(rec, system, payload)
+                    return self._send(rec, system, payload, stage=name, grant=grant)
                 def task_port(name):
                     def send(system,payload):
                         return rec.call("memory."+name,dict(instructions=system,context=payload),
-                                        lambda:send_checked(system,payload))
+                                        lambda:send_checked(name,system,payload))
                     return send
                 if active is not None:
                     from team_memory.memory_reason import reason
@@ -568,10 +633,12 @@ class MemoryHub:
                         if guard:
                             guard()
                         return trace.call("memory.lessons",dict(instructions=system,context=payload),
-                                          lambda:self._send(trace,system,payload))
+                                          lambda:self._send(trace,system,payload,stage="lessons",grant=grant))
                     result["lessons"] = build_lessons(question,candidates,model=organize)
             else:
                 result["lessons"] = build_lessons(question,candidates)
+        if grant is not None and self._connection() is not grant:
+            raise PermissionError("模型连接已变化，请重新发起查阅。")
         used = {r["id"]:r["version"] for r in rows if r["id"] in result["used_ids"]}
         token = None
         if v.get("track") is True:
@@ -581,12 +648,17 @@ class MemoryHub:
                       "used":r["id"] in used} for r in found["hits"]])
 
     def route(self, action, v):
+        authorize(self.authorization_check)
         space = v.get("space")
         if self.role not in ("member", "newcomer") or space not in ("demo", "team"):
             raise PermissionError()
         member = self.role == "member"
         if not member and (action not in ("state","ask","feedback","observations","topics") or v.get("select")):
             raise PermissionError()
+        if action == "model_status":
+            if space != "team":
+                raise PermissionError()
+            return self.model_status()
         self.path.parent.mkdir(exist_ok=True, parents=True)
         if action in ("maintenance","maintenance_start","maintenance_stop","maintenance_run","maintenance_retry"):
             if space != "team":raise PermissionError()
@@ -641,34 +713,26 @@ class MemoryHub:
             # Journal claims its own work. A network wait cannot block withdrawal.
             return self._observations(action,v,store,cycle)
         controls = ("cycle", "scan", "restore", "preview", "apply")
-        if action in ("form", "decide", "withdraw", "taxonomy_decide", "remodel") + controls:
-            if not self.writer.acquire(blocking=False):
+        if action == "remodel" or (action == "scan" and v.get("send") is True):
+            if space != "team":
+                raise PermissionError()
+            if action == "remodel":
+                return self._remodel(v, store, cycle)
+            return self._scan(v, store, cycle)
+        if action == "form" and space == "team":
+            return self._live(v, store, cycle)
+        if action in ("form", "decide", "withdraw", "taxonomy_decide") + controls:
+            if not self.writer.acquire(blocking=action == "withdraw"):
                 raise ValueError("已有一批材料正在处理，请稍后再试。")
             try:
                 docs = self._sources(space)
-                if action == "remodel":
-                    if space != "team":
-                        raise PermissionError()
-                    return self._remodel(v,store,cycle,docs)
                 if action in controls:
                     if v.get("reason") and _clean(v["reason"]) != v["reason"]:
                         raise ValueError("请不要在原因中填写凭据。")
                     rows = store.visible(docs)
-                    if action=="scan" and v.get("send") is True:
-                        if space!="team" or not self._connected():
-                            raise PermissionError()
-                        with self.raw.turn(uuid4().hex,agent_name="复盘",model=self._model) as rec:
-                            def audit(system,payload):
-                                return rec.call("memory.review",dict(instructions=system,context=payload),
-                                                lambda:self._send(rec, system, payload))
-                            review=cycle.handle(action,v,rows,model=audit)
-                            if docs!=self._sources(space):
-                                raise PermissionError()
-                            if v.get("consolidate") is True:
-                                review["consolidation"]=self._observations("consolidate",v,store,cycle)
-                            return review
                     result=cycle.handle(action,v,rows)
                     if space=="team" and action in ("apply","restore"):
+                        self.runtime.revision += 1
                         self.maintenance.wake()
                     return result
                 if action == "taxonomy_decide":
@@ -689,10 +753,9 @@ class MemoryHub:
                         raise PermissionError()
                     with self.raw.turn(uuid4().hex, agent_name="授权", model="local") as rec:
                         rec.event("local.withdraw", source=v["source"])
+                    self.runtime.revision += 1
                     self.maintenance.wake()
                     return {"withdrawn":True}
-                if space == "team":
-                    return self._live(v, store)
                 case = next((x for x in examples() if x["id"] == v.get("case")), None)
                 if not case:
                     raise ValueError("请选择样例。")

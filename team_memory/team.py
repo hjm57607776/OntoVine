@@ -499,11 +499,15 @@ class Team(Vocabulary):
         card=self.orig.current(batch)['lines']
         target=None
         if profile=='known':
-            try:target=float(reference_speed(batch,ref,card))
+            try:
+                if 'speed' in self.orig.paused_fields(batch):
+                    profile='unknown'
+                else:
+                    target=float(reference_speed(batch,ref,card))
             except ValueError:profile='unknown'
         actual=None
         if timing=='known':
-            try:actual=self.orig.calculate(batch)
+            try:actual=dict(periods=self.orig.metric(batch,'periods')[0])
             except ValueError:timing='unknown'
         result=[]
         seen=set(asked)

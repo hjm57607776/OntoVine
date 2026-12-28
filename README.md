@@ -1,65 +1,35 @@
 <div align="center">
 
-# 知藤 · OntoVine
+# OntoVine
 
-**用动态本体连接团队知识，让每条经验都能追溯和复用。**
+**Trace a team’s answers back to their sources, assumptions and calculations.**
 
-[MIT 许可](LICENSE.md) · [下载源码](https://github.com/hjm57607776/OntoVine/archive/refs/heads/main.zip) · [反馈问题](https://github.com/hjm57607776/OntoVine/issues)
+English · [简体中文](README.zh-CN.md) · [MIT license](LICENSE.md) · [Download source](https://github.com/hjm57607776/OntoVine/archive/refs/heads/main.zip) · [Report an issue](https://github.com/hjm57607776/OntoVine/issues)
 
-[项目介绍](#项目介绍) · [知识关联消融](#知识关联消融实验) · [横向排名](#四系统横向排名) · [快速开始](#快速开始) · [记忆工作台](#记忆工作台) · [系统架构](#系统架构) · [工作流程](#工作流程) · [维护与梦境机制](#维护与梦境机制)
+[Quick start](#quick-start) · [Workbench](#memory-workbench) · [Corrections](#recalculate-and-correct) · [Team projects](#team-projects) · [Results](#evaluation) · [Architecture](#architecture) · [Tests](#local-validation)
 
 </div>
 
-## 项目介绍
+OntoVine is a local-first memory system for engineering and research teams. It keeps each reviewed claim with the conditions under which it holds, the exact passage that supports it and the version of the source. A shared vocabulary and reviewed links help find evidence across documents.
 
-知藤（OntoVine）是面向科研与工程团队的长期记忆系统。它把团队在查资料、做计算、讨论和纠错时积累的知识保留下来，让后续提问的人能直接查到**经过核对的结论、适用条件和原始出处**。
+Suppose a team discovers that the time column in a simulation export used the wrong unit. Which frequency estimates, comparisons and past answers should be put on hold? Which results can colleagues still use? OntoVine follows the calculation steps back to that column and lets a member preview the impact before confirming a change.
 
-一份报告可能只写了结果，适用范围留在讨论里，后来修正的原因又在另一份记录中。OntoVine 的核心是**用动态本体建立跨资料的知识关联**。即使同事换了说法，系统也能沿着对象和关系查找分散的依据。依据发生变化时，同一组关联还能用来追查哪些结论和历史回答需要复核。
-
-| 应用场景 | 团队能留下什么 | 下次使用时能查到什么 |
+| Use case | What the team can keep | What a colleague can check later |
 | --- | --- | --- |
-| 流体仿真与计算指导 | 工况、建模选择、试算经验与纠错依据 | 适用的计算方法、需要确认的参数、原件与复算依据 |
-| 理论研究 | 研究假设、实验观察、反例和结论边界 | 哪些材料支持结论、哪些存在分歧、哪些判断仍缺证据 |
-| 知识库问答 | 定义、手册条款、限制条件和版本变更 | 现行规定、适用范围、原文位置与修订记录 |
+| Fluid simulations | Run conditions, parameter choices and trial outcomes | Which inputs were used and how to reproduce the result |
+| Research | Hypotheses, observations, counterexamples and limitations | Where sources agree, disagree or leave gaps |
+| Knowledge base | Definitions, manual excerpts, exceptions and revisions | Which version applies and where the rule appears |
 
-## 效果亮点
+## Quick start
 
-### 知识关联消融实验
-
-**开启知识关联后，100 道多步题多答对了 57 道。** 在同一份知识库里，系统可以从一条判断出发，沿已核实的对象关系找到另一份材料中的依据。这对需要串联多条知识才能回答的问题尤其有用。
-
-| MemoryAgentBench · 最终答案命中率 | 关闭关联检索 | 开启关联检索 | 提升 |
-| --- | ---: | ---: | ---: |
-| **多步题 · 100 题** | **21%** | **78%** | **+57 个百分点** |
-| 单步题 · 100 题 | 100% | 100% | 持平 |
-| 全部 · 200 题 | 60.5% | 89% | +28.5 个百分点 |
-
-这组历史实验固定了材料、问题、模型和检索预算，只切换是否沿知识关联查找。表中衡量的是关联检索对最终回答的贡献。[查看消融实验与本体建模验证](benchmarks/README.md#知识关联消融实验)
-
-### 四系统横向排名
-
-**在 MemoryAgentBench 的四系统单次检索测试中，OntoVine 排名第一，比第二名多答对 60 题。**
-
-![四系统历史答题排名。OntoVine 89%，Mem0 59%，Graphiti 57.5%，Hindsight Recall 44%。](docs/answer-ranking.svg)
-
-**多轮查询与引文复核**　另一组测试要求答对题目，且两位复核员都认可引文足以支持答案。OntoVine 通过 **163/200（81.5%）**，Hindsight Reflect 通过 **162/200（81%）**，相差 1 题。
-
-[四系统排名依据](benchmarks/README.md#历史横向对比与消融) · [两系统引文复核记录](benchmarks/README.md#答案与引文的独立复核)
-
-## 快速开始
-
-首次体验可以直接使用本地演练。**无需 API 密钥，无需下载模型。** 安装依赖需要联网。
-
-可以[下载并解压源码](https://github.com/hjm57607776/OntoVine/archive/refs/heads/main.zip)，或使用 Git 克隆仓库。
+The included practice cases run locally with **no API key or model download**. Installing packages requires network access. The application interface and sample conversations are currently in Simplified Chinese. The illustrations and instructions below include English translations.
 
 ```bash
 git clone https://github.com/hjm57607776/OntoVine.git
 cd OntoVine
 ```
 
-**Windows**　安装 Python 3.13，双击 [安装依赖.cmd](安装依赖.cmd)，检查通过后运行 [启动记忆工作台.cmd](启动记忆工作台.cmd)。
-
-**命令行**　在仓库根目录用 Python 3.13 创建虚拟环境，确保 SQLite 支持 FTS5。Windows PowerShell 和 macOS / Linux 任选一组。
+Use Python 3.13 with SQLite FTS5. In PowerShell, run the following from the repository root.
 
 ```powershell
 python -m venv .venv
@@ -67,246 +37,236 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -B -X utf8 server.py --memory
 ```
 
+On macOS or Linux, use the virtual environment’s Python executable.
+
 ```bash
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -B -X utf8 server.py --memory
 ```
 
-浏览器会自动打开记忆工作台。默认端口为 `18762`，端口被占用时以控制台给出的地址为准。
+The browser opens automatically. Use the address printed in the terminal if the default port (`18762`) is busy. For later commands activate the virtual environment first or substitute its Python executable for `python`.
 
-| 使用方式 | 如何开始 | 数据范围 |
+1. Open **Practice** (用示例练习). Choose a case and read the source excerpts.
+2. Click **Draft from example** (从示例生成草稿). This replays an [archived response](samples/formation_flash.json) in a separate practice area.
+3. Compare the claim, numbers, units and limits with the quoted passages. Approve a claim that the passages support.
+4. Bring back the question (带入原问题), then search approved claims (查已核结论). Expand a citation to check the source.
+
+## Memory workbench
+
+![English walkthrough of the practice area, showing guidance, search, a battery experiment, draft review and the approval controls.](docs/memory-workbench.png)
+
+*Translated view of the built-in practice case. The running application uses Chinese labels.*
+
+Start with a question. Reading an approved claim needs no new approval. To share something from a discussion, check what will be sent to the selected model and review its draft. Feedback can flag a missing source or an incorrect claim for the team.
+
+| When you want to… | Open | What to do |
 | --- | --- | --- |
-| 隔离演练 | 选择一个场景，生成待核草稿，核对后再查询 | 本地回放[存档模型响应](samples/formation_flash.json)，演练数据与团队库隔离 |
-| 团队工作区 | 打开「整理与问答」里的「连接设置」，按需启用 DeepSeek | 处理新材料前确认发送范围，在线调用可能产生费用 |
-
-## 记忆工作台
-
-工作台把提问、核对出处和纠错放在同一个地方。团队成员可以直接提供一轮讨论，也可以在知识库问答时勾选同步整理。模型负责准备草稿，成员核对后决定哪些内容可以共享。
-
-![记忆工作台实机截图。隔离演练中已展开结论、限制条件和两处引用的原文。](docs/memory-workbench.png)
-
-### 一个回答，能核对到哪一步
-
-- **看结论。** 已核实的判断与适用条件一起显示。条件不足时，系统可以先请提问者补充信息。
-- **查原文。** 展开「逐条核对出处」，可以看到每条结论和限制分别引用了哪份材料、哪一版、哪一处原话。
-- **查关联。** 展开「知识关联」，可以区分哪些材料被答案采用，哪些只提供查找线索。
-- **反馈问题。** 条件不符、依据缺失和判断有误可以分别反馈。反馈进入复查记录，原结论保留到正式修订。
-
-**工作台答题表现**　按最终展示的答复计分，单步题答对 **100/100**，多步题答对 **60/100**。[分项实测合计 160/200，命中率 80%](benchmarks/README.md#工作台分项实测)。工作台会对答复做证据核验，未给出确定答复的题目也计入总数。
-
-### 团队成员能管理什么
-
-| 工作区 | 能做的事 |
-| --- | --- |
-| 整理与问答 | 核准或退回草稿，查阅已核判断，查看来源并反馈问题 |
-| 本体审核 | 核对概念是否重复、关系两端是否合适、子类能继承哪些约束 |
-| 知识关联 | 从概念或对象追查关联判断，展开每条关系的原文依据 |
-| 纠错与复盘 | 预览修订影响，暂停有问题的内容，发起独立复查并处理建议 |
-| 知识维护 | 查看增量归纳、时效检查和专题刷新进度，处理待审内容 |
-
-## 系统架构
-
-知识问答、计算指导和理论研究共用同一个记忆核心。无论从哪个入口提问，团队都可以核对一条结论的出处、成立条件和当前有效性。
-
-**三层记忆保留知识及其依据，动态本体连接不同来源的知识。** 记忆管理层负责形成、查阅和修订。存储层保留原件、版本和审核记录，让团队能从一次回答追溯到当时采纳的判断和原文。
-
-![系统架构图，展示三层记忆、动态本体、知识关联、存储和权限边界。](docs/memory-architecture.svg)
-
-### 三层记忆各自保存什么
-
-| 记忆层 | 保存的内容 | 可以独立核对的部分 |
-| --- | --- | --- |
-| 原始记忆 | 获准留存的原件、会话、工具调用记录与结果 | 来源、版本、原话位置和上下文 |
-| 原子记忆 | 一条可以单独判断是否成立的陈述 | 结论、必要条件、限制、解释与各自的引文 |
-| 复合记忆 | 围绕同一个问题、可以一起查阅的多条判断 | 各条结论分别适用的范围、依赖的依据和相互关系 |
-
-**事实和经验共用这三层结构。** 一份原件可以支持多条判断，一条复合记忆也可以引用不同来源的判断。团队按问题查阅知识，按具体判断核准和修订。这样，即使一个问题有多种成立条件，也能保留各自的答案和证据。
-
-**一条原子记忆可以包含多句话。** 划分依据是这条判断能否单独核对。去掉某个条件会改变原意，就必须让它随结论一起保留。解释、限制和补充依据可以有各自的出处，但需要明确它们修饰的是哪一条判断。复合记忆沿用这些联系，避免把一条结论的限制套到同一问题下的所有答案上。
-
-### 动态本体与知识关联有什么区别
-
-**本体定义一类知识可以怎样表达。** 它记录概念的含义、别名、上下位关系，以及一类关系允许连接哪些对象。经审核的子类可以继承上位类的通用约束，也可以保留自己的专有属性。某个具体对象具有的特性，不能仅凭它属于某一类就推广给整类对象。
-
-**知识关联记录具体判断之间有依据的联系。** 两份材料提到同一个对象，系统就有理由把它们放在一起核对。要进一步认定一条判断解释、限制或支持另一条判断，还要检查双方原文、关系方向和适用范围。团队可以沿着关联回查证据，区分哪些内容真正支持答案，哪些只是相关线索。
-
-**本体可以随团队知识扩展。** 新知识先按原意提取，再与已有概念和关系对照。能用已有定义表达的，优先复用。遇到无法容纳的属性或关系，整理员可以提出补充定义、新增子类或建立独立类别。系统检查重名、近义、归属和继承冲突，交给成员审核。概念数量只用于提醒团队检查重复定义，团队仍可为新研究方向补充概念。
-
-### 哪些知识能参与回答
-
-存储层保留历史记录，查阅时只使用当前有权读取、已经核准、版本有效且能定位原文的判断。系统据此构建本次可见的知识关联图。**权限和有效性检查同样适用于沿关系找到的内容。** 原件撤回、判断暂停或访问范围变化后，旧的引用路径不能让失效内容重新参与回答。
-
-
-## 工作流程
-
-系统有两条相互衔接的流程。**写入时，团队把一次讨论中值得保留的判断核准为共享知识。查阅时，系统根据新问题重新判断这些知识是否适用。** 一条记忆即使已获核准，也需要满足本次问题的条件才能用于回答。
-
-![工作流程图，展示四个角色的分工与审核、查询、复盘路径。](docs/memory-workflow.svg)
-
-### 四个 Agent 如何分工
-
-四个角色可以由同一个模型分别承担。每次任务只接收所需的材料和上一步的结果。角色之间通过带编号的判断、引文和复核意见交接，团队成员可以据此查看一条结论经历了哪些检查。
-
-| 角色 | 需要判断的事 | 交给下一步的内容 |
-| --- | --- | --- |
-| Lead 主控 | 哪些材料可以一起处理，哪些任务需要等待前一步完成 | 材料分批、任务顺序和复查计划 |
-| Analyzer 分析员 | 原话明确说了什么，哪些条件不能遗漏 | 带原文位置和版本的原子记忆候选 |
-| Organizer 整理员 | 新判断与已有知识有何联系，现有本体是否足以表达 | 新旧判断对照、本体提案、待核关系和复合记忆草稿 |
-| Reviewer 复核员 | 判断是否忠于原文，关系是否成立，历史答复是否有充分依据 | 疑点、涉及的引文、影响范围与修订建议 |
-
-**模型、程序和成员各自决定什么？** 模型负责理解语义、比较说法和提出建议。程序负责核实材料编号、原文位置、版本和访问范围，检查关系两端是否满足已核准的本体约束。即使模型判断两条知识应该相连，缺少原文依据的关系也不能直接用于正式回答。最终由成员决定采纳哪些判断、批准哪些规则。
-
-### 从一次讨论到团队记忆
-
-1. **确定本次范围。** 成员在知识库对话中选择同步整理，或直接提供本次问题与原话。程序先确定可读取的材料、版本和调用预算。主控在这些边界内分批，安排可以并行的分析任务。与问题无关的内容仍留在原件中。
-2. **独立提取，再检查遗漏。** 分析员先读原始材料，提取能够独立核对的判断，再回到原文检查条件、否定、数值、单位和证据缺口。旧记忆查找可以同时进行，但结果只交给整理员。分析员无需迁就现有类别，也无需猜测团队是否已经知道这条知识。
-3. **与已有知识核对。** 整理员对照新旧判断，区分重复表述、补充依据、条件差异和真正的冲突。条件不同的结论可以并列保留。要认定新说法已经替代旧说法，还需核实版本与适用范围。
-4. **补充本体，核实联系。** 整理员检查已有概念和关系能否表达新判断，再借助共同概念、关系和已有路径，找出第一遍对照可能遗漏的判断。逐对核对原文后，把结论、解释和限制放到对应的问题下，形成复合记忆草稿。
-5. **审核发布。** 成员在工作台逐条核准或退回判断。本体定义和继承关系单独审核，核准一条具体判断不会自动改变整类知识的规则。若原件或授权在审核前发生变化，相关内容需要重新核对。
-
-### 从新问题到有依据的答复
-
-**先找候选。** 系统根据提问中的用词和含义查找已核判断，再沿知识关联补充其他材料中的依据。一次查询可以跨过多个相关对象，最终交给回答环节的仍是可回查的判断和引文。
-
-**再核对适用性。** 工作台可以直接展示已核判断。启用模型解读时，模型从候选中选择符合本次条件的材料，组织答复，再逐句检查实际引用能否支持结论。工作台保留采用的引文，也允许成员查看哪些候选没有被采用。
-
-| 核验遇到的情况 | 系统如何处理 |
-| --- | --- |
-| 问题缺少决定答案的条件 | 请提问者补充必要信息，避免擅自选择其中一种适用情况 |
-| 原引文可能已经充分，但推理中的某一步有疑点 | 对符合条件的原答发起复议。一次沿原文逐步核对，一次从结论反查前提。两次都支持才原样展示 |
-| 确实少了一段依据 | 针对缺口再补查一次。改写答案必须引用新增依据，并重新通过核验 |
-| 仍无法证明，或权限、版本检查未通过 | 保留疑点或暂不给出确定答复。模型复议不能解除权限和版本限制 |
-
-
-## 维护与梦境机制
-
-团队知识会因为两类原因需要修订。资料发生变化时，需要确认哪些旧结论仍然适用。即使资料没有变化，过去提取的判断也可能遗漏条件，几条各自正确的记忆放在一起也可能让人误解。**日常维护跟踪材料变化，梦境机制主动回查已有知识，人工纠错处理已经确认的问题。**
-
-![维护与梦境机制图，展示后台归纳、时效检查、专题刷新、主动复核和修订恢复。](docs/memory-maintenance.svg)
-
-### 日常维护如何跟上资料变化
-
-在「团队工作区 → 知识维护」登记当前判断作为起点后，成员可以选择只运行一轮，或在服务运行期间开启后台维护。系统分别记录待归纳、待审核、待刷新和失败的任务。关闭服务后，后台调度停止，未完成的事项保留在本机，重新连接后可以继续处理。
-
-| 维护任务 | 触发条件 | 对后续回答的影响 |
-| --- | --- | --- |
-| 持续归纳 | 新判断进入团队库，能够找到可对照的旧判断 | 系统提出补充、合并、并列或替代建议。待审建议不会直接改写已核结论 |
-| 时效检查 | 原件撤回、明确到期、被正式替代，或发现版本争议 | 已明确失效的内容停止复用。只发现新版或争议时，先提示成员核实替代范围 |
-| 专题刷新 | 专题引用的判断、版本或可见范围发生变化 | 暂停使用过时的专题内容，按当前可用依据重新整理。专题中的结论仍能回到各自原文 |
-
-### 梦境复盘检查哪些问题
-
-“梦境”是成员主动发起的一次独立复查。复核员拿到的是当前获准查看的判断、关系和原文。它要找出**已经进入知识库、却可能让下一次回答出错的地方**，并指出具体需要回查的依据。
-
-| 复核对象 | 重点检查 |
-| --- | --- |
-| 原子记忆 | 原文的肯定或否定是否被改变，数值和单位是否正确，必要条件有没有遗漏 |
-| 知识关联 | 关系两端是否指向正确的对象，方向是否颠倒，解释或限制是否附在了错误的结论下 |
-| 复合记忆 | 不同条件下的判断是否被误合并，互相冲突的结论是否被当成一致意见 |
-| 动态本体 | 子类关系能否成立，继承后是否会允许原本不合理的连接，已有材料里是否存在反例 |
-| 历史回答 | 当时引用的原话是否足以支持最终答复，推导过程有没有引入未经证明的前提 |
-
-### 主控如何安排复查顺序
-
-成员在「纠错与复盘 → 统一记忆复核」中选择范围。主控根据当前材料、反馈和预算安排任务。涉及本体层级时，整理员先归纳可能的继承关系，复核员再独立检查方向、适用范围和反例。
-
-- **日常复盘**默认最多安排 3 批，优先处理成员标记为条件不符、缺少依据或判断有误的内容及其相关记录。
-- **完整复盘**检查授权范围内的全部现行判断和可追溯的已展示解读，并复查本体层级。大型专题的跨批对照和继承反例查找仍会取样。
-
-如果某项判断出现疑点，主控会把剩余任务中相关的判断和历史回答提前。若复盘期间授权、原件或本体发生变化，本次检查会中止，避免把不同版本的依据混在一起。
-
-### 发现错误后，哪些内容需要改
-
-1. **定位错误。** 成员可以直接指出问题，也可以从复核员的建议开始核实。先分清问题出在原文提取、关联关系、结论组合还是回答推导。历史回答推错了，引用的原文仍可能正确。
-2. **预览影响。** 系统沿实际依赖追踪相关判断、连线和历史回答。成员可以先看哪些内容需要暂停、哪些只需回查。同属一个专题或共享一个概念的其他判断不会因此一并失效。
-3. **确认处理。** 成员确认后，受影响的内容暂停用于新回答，原件和变更原因保留。关系错误可以单独核对方向与依据，本体层级的修订需要单独核准。
-4. **核实后恢复。** 解除一次暂停时，系统重新检查其余依赖。若仍有其他有效的暂停原因、来源失效或权限限制，相关内容继续受限。
-
-**复核员可以提出修订建议，发布权由团队成员掌握。** 通过复核的本体层级建议也只进入待审队列，成员核准后才影响后续查询。
-
-## 常见问题
-
-### 知识库里会存整份仿真原始数据吗？
-
-原始采样数据保留在原件中。记忆层保存可复用的判断、条件、方法与来源。需要检查计算依据时，可回到原件与复算入口。当前计算指导支持核对条件与已有结果，未接入仿真求解器。
-
-### 离线可以用到哪些功能？
-
-隔离演练可以完全在本机运行。已有库支持本地查阅和来源核对。整理新对话、生成模型解读、语义复盘等功能需要连接模型。启动工作台不会自动把整个知识库发给模型。
-
-### 可以直接部署给整个部门吗？
-
-当前版本是单机研究原型，适合在授权范围内验证知识复用效果。成员、新成员和访客用于本地权限演练。部门部署还需接入真实身份认证、项目授权和备份恢复机制。详见[数据与权限](SECURITY.md)。
-
-## 运行与数据
-
-服务绑定 `127.0.0.1`，默认以完整成员身份启动。本地角色用于模拟权限。企业部署仍需接入真实身份认证和访问控制。请勿把端口直接开放到网络。凭据仅用于当前进程。[数据边界与问题报告](SECURITY.md)
+| Find an earlier answer or save a new one | Ask and organize (提问与整理) | Search, open the quotations, approve or return a draft |
+| Check whether two terms mean the same thing | Review terminology (审核术语和分类) | Compare definitions, relationship direction and inherited rules |
+| Understand why two claims are connected | Explore links (查结论之间的联系) | Follow the path and check each source |
+| Flag a questionable claim | Find errors and pause use (找错与暂停) | Preview affected answers, decide whether to pause, then review the fix |
+| Find a duplicate or outdated statement | Check freshness (查过期和重复) | Compare versions, check for withdrawals and review proposed merges |
+| Try a correction safely | Correction exercise (纠错练习) | Follow the fictional batches without changing team records |
 
 <details>
-<summary>安装环境、向量检索、服务入口与备份</summary>
+<summary>Example of checking a velocity ratio against its source</summary>
 
-### 安装环境
+![English translation of the links view with the citation for an ideal parabolic pipe inlet expanded.](docs/knowledge-graph.png)
 
-Windows PowerShell 执行 `python -m venv .venv`，再执行 `.\.venv\Scripts\Activate.ps1`。也可直接用 `.\.venv\Scripts\python.exe` 运行上面的命令。macOS 或 Linux 可使用 `python3.13 -m venv .venv` 和 `source .venv/bin/activate`。
+</details>
 
-### 向量检索
+## Recalculate and correct
 
-```bash
+From the workbench, open **Recalculate and correct** (复算与纠错) and select **Walk through an example** (用例子看一遍). Simulating a bad time column leaves your records unchanged.
+
+![A bad time column affects frequency, Strouhal number and a linked answer. Reynolds number remains usable.](docs/correction-path.svg)
+
+| Step | OntoVine handles | A person decides |
+| --- | --- | --- |
+| Recalculate | Run the template formulas and record which inputs each output uses | Select matching files, verify units and approve the result |
+| Check past chats | Look for batch names, quantities, values and units in saved project conversations | Confirm or dismiss uncertain matches under **Chat references** (查聊天引用) |
+| Correct an input | Preview affected results, comparisons and answers, keeping independent results available | Give a reason, confirm the pause and decide when the issue is resolved |
+
+For a hands-on example, approve the two built-in cylinder runs A and B, compare their Strouhal numbers (`St`), and save an answer with a source. Propose a correction to A’s sampling times. The frequency, `St`, the difference between runs and replies using those values depend on the suspect column. The Reynolds number (`Re`) and run B are independent of it. Releasing a hold checks the other dependencies again.
+
+The current template processes two-dimensional cylinder-flow data. It does not run a CFD solver or establish convergence. Chat matching uses rules. A matching value suggests a connection but cannot prove which source a model actually used. Project members see their own chat text and anonymous impact for other members. Historic sessions without a recorded owner require administrator verification before assignment.
+
+[Files and formulas](docs/calculations.md) · [Chat matching, privacy and corrections](docs/history.md)
+
+## Team projects
+
+For a separate data directory and named reviews, create a project and a local account. Run these commands in an interactive terminal. The account command prompts for a password.
+
+```sh
+python -B -X utf8 -m tools.projects create flow
+python -B -X utf8 -m tools.projects add-user lin
+python -B -X utf8 -m tools.projects grant flow lin member
+python -B -X utf8 server.py --project flow --user lin --memory
+```
+
+To let several people sign in at once, stop that server, add a second account and start the shared server. Use separate browser profiles to try two accounts on one machine.
+
+```sh
+python -B -X utf8 -m tools.projects add-user kai
+python -B -X utf8 -m tools.projects grant flow kai member
+python -B -X utf8 server.py --project flow --shared --memory
+```
+
+One service owns a project at a time. Each signed-in user has a separate session and model connection. Refresh to see another member’s edits. Local accounts work independently of any platform. Optional OpenID Connect requires additional packages, explicit account mappings and project grants. For access from other machines, follow the HTTPS setup in the shared server guide.
+
+| Task | Guide |
+| --- | --- |
+| Manage accounts, roles and audit records | [Projects](docs/projects.md) |
+| Share a project over a controlled network | [Concurrent sessions and HTTPS](docs/multiuser.md) |
+| Connect an organization’s identity provider | [OpenID Connect](docs/identity.md) |
+| Back up a stopped project and rehearse recovery | [Backup and restore](docs/backup.md) |
+| Configure a local or remote model and check usage | [Model connections](docs/models.md) |
+| Read approved results and citations from an agent | [Python SDK and MCP](docs/sdk.md) |
+
+## Evaluation
+
+These are archived MemoryAgentBench runs. The protocols use different retrieval budgets and scoring rules. The [benchmark guide](benchmarks/README.md) describes their inputs and limitations.
+
+### Knowledge-link ablation
+
+With the corpus, questions, model and retrieval budget fixed, following reviewed links yielded 57 more correct answers on 100 multi-hop questions.
+
+| Final answer accuracy | Links off | Links on | Change |
+| --- | ---: | ---: | ---: |
+| **Multi-hop · 100 questions** | **21%** | **78%** | **+57 pp** |
+| Single-hop · 100 questions | 100% | 100% | No change |
+| All · 200 questions | 60.5% | 89% | +28.5 pp |
+
+![Round 16 multi-hop results for four systems and the effect of following links in OntoVine.](docs/multihop.svg)
+
+[Experiment design and ontology checks](benchmarks/README.md#knowledge-link-ablation)
+
+### Four-system comparison
+
+![Archived single-retrieval answer accuracy for OntoVine (89%), Mem0 (59%), Graphiti (57.5%) and Hindsight Recall (44%).](docs/answer-ranking.svg)
+
+In a separate multi-round evaluation, an answer had to be correct and both reviewers had to accept its citations. OntoVine passed **163/200 (81.5%)** and Hindsight Reflect passed **162/200 (81%)**, a difference of one question. [Single-retrieval runs](benchmarks/README.md#single-retrieval-comparison) · [Independent citation review](benchmarks/README.md#independent-citation-review)
+
+### Evidence and final answers
+
+![How often retrieval surfaced reference text and how often the workbench answered correctly.](docs/retrieval-coverage.svg)
+
+The workbench scored **100/100 single-hop and 60/100 multi-hop** after checking evidence. Unanswered questions counted in the denominator. Finding a passage alone does not establish that the answer is supported. [Workbench results](benchmarks/README.md#workbench-results-by-question-type)
+
+## Architecture
+
+The workbench, knowledge base and research tools share a memory core. An answer can be traced from a grouped conclusion through its individual claims to a specific passage.
+
+![Three layers of memory, a dynamic ontology, reviewed links, source archives and access controls.](docs/memory-architecture.svg)
+
+| Layer | What it stores | What can be checked |
+| --- | --- | --- |
+| Raw memory | Authorized source files, conversations and tool results | Context, version and exact location |
+| Atomic memory | A claim that can be assessed on its own | Statement, necessary conditions, qualifications, explanation and citations |
+| Composite memory | Claims grouped around a question | Scope of each conclusion and its links to other evidence |
+
+One claim may need several sentences. If removing a condition changes the conclusion, keep the two together. A group can contain different answers for different conditions. For example, results from two inlet profiles may require different formulas.
+
+**The ontology defines vocabulary and rules.** It records concepts, aliases, class hierarchies and the types a relationship can connect. Members can approve inherited rules and retain properties specific to a subclass. A single observation about an object cannot justify a rule for its whole class.
+
+**Knowledge links connect specific claims.** A shared term helps locate evidence. A claim that explains, qualifies or contradicts another needs supporting passages, the correct direction and a compatible scope. The graph used for retrieval is built from approved records eligible for the current reader. Withdrawing a source or changing access can remove a previously visible path.
+
+## Workflow
+
+![How agents prepare a draft, members review it and the system checks evidence for later questions.](docs/memory-workflow.svg)
+
+The same model can play each role. The host checks access, versions, source locations and approved relation types. Team members decide which claims and ontology changes to publish.
+
+| Role | Responsibility | Output |
+| --- | --- | --- |
+| Lead | Assign permitted material and prioritize reviews within budget | Task batches and review plan |
+| Analyzer | Read the source and check for missing conditions, numbers, units or negation | Candidate claims with versioned quotations |
+| Organizer | Compare past claims, distinguish different conditions and identify missing terms | Proposed links, definitions and grouped drafts |
+| Reviewer | Check wording, direction, inheritance and support for past answers | Findings and proposed corrections |
+
+### Turning a discussion into memory
+
+1. A member selects material for capture. The host determines access and call limits. The lead groups tasks that can run independently.
+2. The analyzer extracts claims directly from the source and checks for omissions. Previous records are supplied separately to the organizer.
+3. The organizer compares versions and conditions. A new observation can add evidence, contradict an older result or apply to a different case.
+4. The organizer reuses existing definitions where possible and proposes new terms or relations when needed. Links help locate missed comparisons.
+5. Members review claims and ontology proposals separately. If access or source versions change, the affected material must be checked again.
+
+### Checking a new answer
+
+Search combines words and embeddings when available. Reviewed links can bring in evidence from other sources. A member can inspect the results directly or enable model interpretation. The latter checks whether the cited passages actually justify the answer.
+
+| Situation | Workbench behavior |
+| --- | --- |
+| A necessary condition is missing | Ask for clarification |
+| Existing citations may suffice but an inference is uncertain | Recheck the reasoning from the source forward and from the conclusion back to its premises. Both checks must support the original answer |
+| Evidence is missing | Search once more for the gap. A revised answer must cite new evidence and pass verification |
+| Evidence or access checks still fail | Withhold the unsupported conclusion |
+
+## Maintenance and review
+
+![Routine maintenance, independent review and the path from a reported problem to a checked correction.](docs/memory-maintenance.svg)
+
+**Routine maintenance** checks new claims against older ones, tracks withdrawals and expiry, and refreshes topics when their sources change. Members can run a single pass or enable background work while the service is running. Pending proposals await review. A new version can prompt a check before it replaces an existing claim.
+
+**Independent review** is called “dream” in the source. A member starts it on demand. The reviewer checks claims against quotations, looks for reversed links or misplaced limits, challenges inherited rules and revisits past interpretations. Routine review prioritizes flagged records and schedules up to three batches by default. Full review covers eligible records, with sampling for some large cross-batch comparisons and counterexample searches.
+
+**Corrections** start with a preview. A member can pause affected claims and answers while preserving originals and reasons. A shared topic alone does not invalidate a claim. When a member releases a hold, remaining dependencies, permissions and source versions still apply.
+
+## Running and protecting the service
+
+Practice mode uses simulated roles. Project mode supports named local accounts, shared sign-in and optional organization authentication. The default listener is `127.0.0.1`. Use a controlled network and explicit HTTPS configuration for remote clients. Do not expose the port directly to the public internet. See [Security and data handling](SECURITY.md).
+
+<details>
+<summary>Launch options, local retrieval and backup</summary>
+
+| Task | Command |
+| --- | --- |
+| Memory workbench | `python -B -X utf8 server.py --memory` |
+| Knowledge base, originals and calculations | `python -B -X utf8 server.py` |
+| Manual evaluation | `python -B -X utf8 -m tests.human_review` |
+| Read-only practice | `python -B -X utf8 server.py --role newcomer --memory` |
+| Visitor view | `python -B -X utf8 server.py --role visitor` |
+
+Pass `--no-browser --port 0` to choose an available port without opening a browser. The [archived Anthropic workflow](dream_runtime/README.md) requires Node.js 22 or later.
+
+```sh
 python -B -m tools.models --download
 python -B -m tools.models
 ```
 
-第一条下载安装中文 BGE 权重，第二条校验本机文件。使用 `--language all` 可同时处理中文和英文模型。安装后重启服务。没有权重时，混合检索会提示并回退到文字检索。离线迁移和额外依赖见[扩展验证](CONTRIBUTING.md#扩展验证)。
+The first command downloads Chinese BGE weights. The second checks local files. Use `--language all` for Chinese and English models. Restart after installation. Hybrid retrieval falls back to text when weights are missing.
 
-| 入口 | 命令 |
-| --- | --- |
-| 记忆工作台 | `python -B -X utf8 server.py --memory` |
-| 知识库、原件与复算 | `python -B -X utf8 server.py` |
-| 人工验证 | `python -B -X utf8 -m tests.human_review` |
-| 新成员只读演练 | `python -B -X utf8 server.py --role newcomer --memory` |
-| 访客查看原件 | `python -B -X utf8 server.py --role visitor` |
+Retrieval and ontology selection share a process-local embedding cache. `ONTOVINE_VECTOR_CACHE_MIB` defaults to 64 MiB for matrices. Set it to `0` to disable caching. Queries score only currently visible material. Older vectors can stay in memory until eviction, explicit clearing or shutdown. See [retrieval and cache validation](CONTRIBUTING.md#chinese-multi-hop-retrieval-and-vector-caching).
 
-`--no-browser --port 0` 可让服务选用空闲端口且不打开浏览器。运行 [Anthropic 留档工作流](dream_runtime/README.md)还需 Node.js 22 或更高版本。
-
-备份前退出服务，整体保留 `data/`、原件根目录和对应版本的清单、提示词与源码。默认原件在 `examples/`，可用 `TEAM_MEMORY_PROJECT` 指定包含 `首轮样例` 和 `项目原件` 的目录。本机数据库、导入副本、模型权重和实验输出均不随 Git 仓库分发。
+Stop project services before using the [backup command](docs/backup.md). To preserve practice data, stop the service and keep `data/`, original files, manifests, prompts and the corresponding source revision together. `TEAM_MEMORY_PROJECT` can override the default originals root in `examples/`. The root should contain `首轮样例` and `项目原件`. Local databases, imported files, weights and experimental output are excluded from source releases.
 
 </details>
 
-## 本地验证
-
-<details>
-<summary>运行测试与复核结果</summary>
+## Local validation
 
 ```bash
-python -B -X utf8 -m unittest tests.test_project tests.test_memory_mainline tests.test_ontology_pairs tests.test_unified_dream tests.test_reviewed_appeal
 python -B -X utf8 -m unittest discover -s tests -p "test_*.py"
+python -B -X utf8 -m tools.scorecard
 ```
 
-第一条覆盖核心验收路径，第二条运行完整回归。测试使用临时库、合成材料或存档响应。跳过项需要对应环境单独检查。[可选集成和浏览器测试](CONTRIBUTING.md#扩展验证)
+The tests use temporary databases, synthetic material and archived responses. [Extended validation](CONTRIBUTING.md#extended-validation) covers optional environments, signed sign-in callbacks and browser tests. [The scorecard](tools/scorecard.py) checks archived per-question results, README tables and localized charts without a model call. Repeating the original experiments requires their data, models and system environments.
 
-### 复核评测数字
+## Development and sources
 
-```bash
-python -B -m tools.scorecard
-```
+OntoVine runs independently. The proposed [external knowledge platform adapter](docs/platform-integration.md) separates retrieval, retention and publication permissions. It remains a design proposal.
 
-[计分工具](tools/scorecard.py)检查随仓库发布的逐题记录并复算统计，不调用模型。完整重跑需要另备原始数据、模型和相应系统环境。
-
-</details>
-
-## 开发与参考
-
-| 目录 | 内容 |
+| Location | Contents |
 | --- | --- |
-| [server.py](server.py) · [web/](web/) | 本机服务、记忆工作台、知识库与原件查看页面 |
-| [formation/](formation/) | 角色提示词、任务编排、原子提取、本体建模与复合记忆 |
-| [team_memory/](team_memory/) | 记忆存储、审批、知识关联、回答核验、纠错和梦境复盘 |
-| [examples/](examples/) · [samples/](samples/) | 合成材料、模型响应回放及离线演练 |
-| [benchmarks/](benchmarks/) · [tools/](tools/) | 逐题结果、消融统计、图表生成、模型安装与源码打包 |
-| [tests/](tests/) · [.github/](.github/) | 回归测试、桌面验证、自动检查与贡献模板 |
-| [docs/](docs/) | 架构图、工作流程、维护机制与技术来源 |
+| [server.py](server.py) and [web/](web/) | Local and shared services, workbench, source viewer and calculations |
+| [formation/](formation/) | Role prompts, orchestration, extraction and ontology modeling |
+| [team_memory/](team_memory/) | Storage, access, retrieval, answer checks and corrections |
+| [examples/](examples/) and [samples/](samples/) | Teaching cases and recorded model responses |
+| [benchmarks/](benchmarks/) and [tools/](tools/) | Evaluation records, charts, model installation and packaging |
+| [tests/](tests/) and [.github/](.github/) | Regression and browser tests, automation and contribution templates |
+| [docs/](docs/) | Operator guides, diagrams and source notes |
 
-项目借鉴了 [Anthropic 的会话整理](cookbook_transcript/)和[动态工作流](dream_runtime/README.md)、[EDC 与 AutoSchemaKG 的本体方法](formation/ontology_sources.md)、[Graphiti 的图谱构建](docs/references/memory_graph_sources.md)和[关系召回](docs/references/memory_graph_recall_sources.md)、[Hindsight 的归纳与补查](reflect_bridge/)以及[团队经验整理方法](docs/references/memory_lessons_sources.md)。
+Design and implementation credits include [Anthropic transcript handling](cookbook_transcript/) and [dynamic workflows](dream_runtime/README.md), [EDC and AutoSchemaKG](formation/ontology_sources.md), [Graphiti graph construction](docs/references/memory_graph_sources.md) and [retrieval](docs/references/memory_graph_recall_sources.md), [Hindsight](reflect_bridge/) and [lessons learned](docs/references/memory_lessons_sources.md).
 
-[贡献指南](CONTRIBUTING.md) · [生成源码包](CONTRIBUTING.md#从提交生成源码包) · [数据与权限](SECURITY.md) · [MIT 许可证](LICENSE.md) · [第三方来源](NOTICE.md) · [返回项目介绍](#项目介绍)
+[Contributing](CONTRIBUTING.md) · [Source packages](CONTRIBUTING.md#source-packages) · [Security](SECURITY.md) · [Third-party notices](NOTICE.md) · [简体中文](README.zh-CN.md)

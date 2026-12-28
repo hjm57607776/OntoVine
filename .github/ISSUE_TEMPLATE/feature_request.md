@@ -1,18 +1,18 @@
 ---
-name: 功能建议
-about: 描述希望改进的团队知识复用体验和验收方式
-title: "[建议] "
+name: Feature request
+about: Describe a change to team knowledge reuse and how to test it
+title: "[Feature] "
 labels: enhancement
 ---
 
-## 期望解决的问题
+## Problem
 
-说明使用场景、现有行为和希望得到的结果。请使用虚构材料，不要上传团队原件、会话或凭据。
+Describe the use case, current behavior and desired outcome. Use synthetic data. Keep original project files, private conversations and credentials out of the issue.
 
-## 验收方式
+## Acceptance criteria
 
-给出最小可复现的输入和期望输出。涉及知识关联时，请说明必须找到哪些依据、哪些判断应保留各自的适用条件。
+Give the smallest useful input and expected output. If the change involves knowledge links, list the evidence that must be retrieved and the conditions that must stay attached to each claim.
 
-## 影响范围
+## Impact
 
-这项变化是否影响原件、可见范围、已核知识或历史回答？需要保留哪些既有行为？
+Would this change affect source documents, visibility, approved knowledge or earlier answers? Which current behaviors should remain unchanged?

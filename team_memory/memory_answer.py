@@ -511,6 +511,99 @@ def _eligible(result, *, comparison=False, semantic=False):
     return eligible, coverage, incomplete
 
 
+def _chinese_paths(snapshot):
+    """单个中文事实问句的选材范围。返回每个候选所需的中间判断，None 沿用逐专题规则。"""
+    parts, hits = snapshot["parts"], snapshot.get("hits", [])
+    minimum = 1 if snapshot.get("supplemented") else 2
+    if (len(parts) != 1 or snapshot.get("mode") == "exact" or snapshot.get("unmatched")
+            or not any(isinstance(h.get("instance_path"), list) and len(h["instance_path"]) >= minimum
+                       for h in hits)):
+        return None
+    part = unicodedata.normalize("NFKC", parts[0])
+    checked = _without_identifiers(part, [r for r in hits if _complete(r)])
+    if (not re.search(r"哪|谁|什么|何处", part)
+            or re.search(r"不|未|无|非|禁止|许可|授权|除外|排除|版本|当前|最新|现行|日期|时间|"
+                         r"何时|条件|工况|范围|如果|假如|仅限|换算|计算|执行|操作|判断|是否|能否", part)
+            or _RESTRICTED.search(checked)
+            or any(rule.search(part) for rule in (_STRONG, _COMPARE, _VALUE_REQUEST))):
+        return None
+
+    from team_memory.memory_graph import readable_statements
+    from team_memory.memory_graph_recall import _instance_roots
+    from team_memory.memory_instances import name_key
+    from team_memory.memory_synthesis import _cited_path
+
+    # 路径只是导航。复用逐句审查的方向、端点同句和所有权检查，不用题名或路径补证。
+    if not all(_complete(h) for h in hits) or len(readable_statements(hits)) != len(hits):
+        return {}
+    by_id = {h["id"]: h for h in hits}
+    quotes = defaultdict(list)
+    for c in _render(hits, [])[1]:
+        if c["kind"] == "claim":
+            quotes[c["id"]].append(c)
+    routes = {}
+    for key, row in by_id.items():
+        path = row.get("instance_path")
+        steps = _cited_path(path, quotes)
+        if not steps or key not in path[-1]["ids"]:
+            continue
+        start = steps[0]["source" if steps[0]["forward"] else "target"]
+        end = steps[-1]["target" if steps[-1]["forward"] else "source"]
+        routes[key] = name_key(start), name_key(end), path
+
+    roots = _instance_roots(part, {start for start, _, _ in routes.values()})
+    required, prefixes = {}, {}
+    for key, (start, end, path) in routes.items():
+        # 补查路径从中间对象重新出发，保留首轮从原问题到该对象的整段引文。
+        if start in roots:
+            if not any(_direct_for(parts[0], by_id[k]) and _instance_roots(by_id[k]["claim"], {start})
+                       for k in path[0]["ids"]):
+                continue
+            prefix = set()
+        elif snapshot.get("supplemented") and start in prefixes:
+            prefix = prefixes[start]
+        else:
+            continue
+        owners = {k for edge in path for k in edge["ids"]}
+        if not owners <= routes.keys():
+            continue
+        required[key] = prefix | owners
+        if start in roots:
+            prefixes.setdefault(end, required[key])
+
+    # 完整链须通过正常的属性、对象、量名等检查。仅保留相应主体和关系的反例与对照。
+    rows = [h for h in hits if h["id"] in required]
+    if not roots or not rows or not _relevant(parts[0], rows):
+        return None
+    # 命中同一对象的独立直接依据仍可回答，例如设施的负责人不一定建成图关系。
+    ordinary, _, _ = _eligible(snapshot)
+    for h in ordinary:
+        if (not h.get("instance_path") and _direct_for(parts[0], h)
+                and _instance_roots(h["claim"], roots)):
+            required[h["id"]] = {h["id"]}
+    peers = {_topic(h): required[h["id"]] - set(h["instance_path"][-1]["ids"])
+             for h in rows if h.get("source_question")}
+    for h in hits:
+        if h.get("source_question") and _topic(h) in peers and not h.get("instance_path"):
+            required[h["id"]] = peers[_topic(h)] | {h["id"]}
+    return required
+
+
+def _linked_target(part, rows, paths):
+    """截断时不把两条中间依据当成完整链。要求后续端点有问题中的目标词。"""
+    clues = terms(part) - _GENERIC
+    for row in rows:
+        path = row.get("instance_path")
+        if not path or len(paths.get(row["id"], ())) < 2:
+            continue
+        first, last = path[0], path[-1]
+        start = first["source" if first["forward"] else "target"]
+        end = last["target" if last["forward"] else "source"]
+        if clues & (terms(end) - terms(start)):
+            return True
+    return False
+
+
 def _unique(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -536,13 +629,13 @@ def _companion(row, selected, question):
                 or (re.search(r"[一-鿿]", body) and len(shared) > 1))
 
 
-def _choose(model, question, rows, *, comparison=False, semantic=False):
+def _choose(model, question, rows, *, comparison=False, semantic=False, paths=None):
     data = [{"n": n, "question": row["question"], "claim": row["claim"],
              "limits": [x["claim"] for x in row["limits"]],
              "explanations": [x["claim"] for x in row["explanations"]]}
             for n, row in enumerate(rows, 1)]
     prompt = Path(__file__).with_name("memory-answer-prompt.md").read_text(encoding="utf-8")
-    if semantic:
+    if semantic or paths:
         prompt += ("\n允许词形变化、同义表述及跨条目推理。按原陈述逐步核对对象和关系方向，"
                    "选全从问题中的对象到答案所必需的每条依据，包括中间步骤，排除无关记录。"
                    "同名或同题不能证明有关联。从每一步已知对象看，若所问关系有多个候选值，须将各项都列出。"
@@ -579,6 +672,11 @@ def _choose(model, question, rows, *, comparison=False, semantic=False):
             return "no_evidence", []
     if semantic and status == "answered" and not _fact_anchor(split_question(question)[0], selected):
         return "no_evidence", []
+    if paths and selected:
+        chosen = {r["id"] for r in selected}
+        if (any(not paths[k] <= chosen for k in chosen)
+                or not _relevant(split_question(question)[0], selected)):
+            return "no_evidence", []
     companions = [row for n, row in enumerate(rows, 1)
                   if n not in order and _companion(row, selected, question)]
     if status == "answered" and any(
@@ -698,11 +796,20 @@ def answer(question, hits, *, model=None):
                              if _CHOICE.match(prev) and _VALUE_REQUEST.search(p)
                              and re.search(re.escape(prev) + r"\s*[,，]\s*" + re.escape(p), question)}
     semantic = model is not None and _model_fact(snapshot)
-    rows, coverage, incomplete = _eligible(snapshot, semantic=semantic)
     # If the ordinary factual path declines a cross-object question, allow
     # a single verified comparison. Never turn these hits into local answers.
     from team_memory.memory_transfer import changed_subject
-    comparison = not rows or changed_subject(question)
+    changed = changed_subject(question)
+    paths = _chinese_paths(snapshot) if model is not None and not semantic and not changed else None
+    if paths is None:
+        rows, coverage, incomplete = _eligible(snapshot, semantic=semantic)
+    elif paths:
+        rows = [h for h in snapshot["hits"] if h["id"] in paths]
+        coverage = {_topic(h): parts for h in rows}
+        incomplete = False
+    else:
+        return result
+    comparison = not rows or changed
     if comparison and (model is None or incomplete or len(snapshot["parts"]) != 1
                        or snapshot.get("truncated") or snapshot.get("unmatched")
                        or snapshot.get("mode") == "exact"):
@@ -714,13 +821,13 @@ def answer(question, hits, *, model=None):
     status = "answered"
     if model is not None:
         try:
-            status, rows = _choose(model, question, rows, comparison=comparison, semantic=semantic)
+            status, rows = _choose(model, question, rows, comparison=comparison, semantic=semantic, paths=paths)
             result["model_status"] = "applied"
         except Exception:  # 回调不可用或输出越界，只读本地原句，不回显异常或原回复。
             result["model_status"] = "fallback"
             if comparison:
                 return result
-            if semantic:
+            if semantic or paths:
                 # 放宽的是模型的候选范围。调用失败后禁止把待核实的整批候选当答案。
                 rows, coverage, incomplete = _eligible(snapshot)
                 if not rows:
@@ -756,6 +863,9 @@ def answer(question, hits, *, model=None):
                    and not any(rule.search(question) for rule in
                                (_RESTRICTED, _STRONG, _COMPARE, _VALUE_REQUEST)))
     as_recorded = _recorded_current_fact(parts, rows)
+    # “在哪里”等短问法也可能跨越多跳。缺少尾端时不能套用单条事实的截断例外。
+    if truncated and paths and any(len(paths[r["id"]]) > 1 for r in rows):
+        simple_fact = _linked_target(parts[0], rows, paths)
     checked_fact = ((semantic or simple_fact or as_recorded)
                     and result["model_status"] == "applied" and status == "answered"
                     and not notes and not comparison)

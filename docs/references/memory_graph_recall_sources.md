@@ -1,39 +1,39 @@
-# 知识关联怎样帮助找回以前试过的办法
+# How graph retrieval finds earlier trials
 
-## 先看一个能复现的结果
+## A reproducible example
 
-问题是“批次 F8，剪切应力偏差怎么查？”。两次试算各有独立原始会话，正文都只写了改动和摩阻误差。已核说法把这两次尝试各自连接到“剪切应力偏差”和“首层网格高度”，保留各自的批次和工况。
+“How can I investigate the shear stress discrepancy in batch F8?” Two separate sessions document earlier simulation trials. The trial reports mention only what changed and the error in skin friction. Reviewed assertions connect each trial to both the shear stress discrepancy and the first-layer mesh height. Each assertion retains its batch and operating conditions.
 
-| 检索条件 | 实际找回的内容 |
+| Search mode | Results |
 | --- | --- |
-| 关闭图查询 | 只有剪切应力偏差的定义 |
-| 开启图查询 | 原定义、甲试验、乙试验、首层网格高度的定义 |
+| Graph expansion off | Definition of the shear stress discrepancy |
+| Graph expansion on | The same definition, trials A and B, and the definition of first-layer mesh height |
 
-甲试验采用贴壁解析，减小首层网格高度后，摩阻相对误差从 9% 降到 4%。乙试验使用壁面函数，减小首层网格高度后，摩阻相对误差仍为 10%。甲、乙各自回到“会话甲”和“会话乙”的试验正文及试验范围。仅凭这两条记录不能推出不同结果的原因，更不能说减小首层高度必然有效。
+Trial A resolved the near-wall flow directly. After the first-layer mesh height was reduced, the relative error in skin friction fell from 9% to 4%. Trial B used wall functions. After the same adjustment, the relative error stayed at 10%. Each result links back to the report and scope in its own session (A and B correspond to `会话甲` and `会话乙` in the fixture). These two records cannot explain why the outcomes differed or establish that reducing the first-layer height always helps.
 
-首轮还找回了只测计算用时的试验，原因是两个问题都调过同一个参数。收紧二跳方向后，计时试验、批次 F9 的同类试验、只提到网格设置的大类记录都没有进入结果。
+An early run also retrieved a trial that measured only computation time. Both investigations adjusted the same parameter. Restricting the direction of the second hop excluded the timing trial, a similar trial from batch F9 and a record that mentioned only the broad category of mesh settings.
 
-这是 `tests/test_graph_recall.py` 的合成材料。11 条正式判断，人工构造已核本体，调用真实的 `build_graph`、`retrieve` 和 `expand`。同一问题、同一批记录、相同的展示上限 5，两次均关闭向量分数，单独比较图扩展的影响。没有调用网络模型，结果不能用来评价模型提取质量或整体检索准确率。
+The synthetic fixture in `tests/test_graph_recall.py` supplies 11 approved claims and a manually constructed reviewed ontology. It runs the real `build_graph`, `retrieve` and `expand` functions. Both runs use the same question, records and display limit of five, with vector scoring disabled to isolate graph expansion. The test calls no remote model. It cannot measure extraction quality or overall retrieval accuracy.
 
-[Atlassian 介绍的 Riverty Lessons Learned](https://www.atlassian.com/blog/confluence/how-confluence-agents-transform-your-business) 把先前做过的尝试、有效和无效的结果、注意点与原分析链接放在一起，便于处理新的相似问题。这里借用了回到每次试验原证据的做法。文章没有给出内部图搜索算法。没有搬入工单流程，也没有复制其提示词。试验未改善可以作为一项已经观察到的结果被找回。“没有试过这种方法”则不能沿用“试过这种方法”的关系查下去。
+[Atlassian's description of Riverty's Lessons Learned Agent](https://www.atlassian.com/blog/confluence/how-confluence-agents-transform-your-business) brings together previous attempts, successes, failures, caveats and links to the original analyses. OntoVine adopts the practice of linking each trial to its evidence. The article gives no internal graph search algorithm. OntoVine imported neither the ticket workflow nor the prompts. A trial that showed no improvement still documents an attempt. A statement that the team never tried a method cannot support traversal along a relation asserting that they tried it.
 
-## 如何检索
+## How expansion works
 
-1. 宿主把每个分问、授权可用的正式判断、从同一批判断和当前已核本体重建的图、按原检索顺序排列的直接命中编号交给 `expand`。同一批判断的版本、全文指纹、附注或可用集合与图不一致时，本轮停用图，保留有效初搜结果。权限变化必须重新查权限、读本体、建图。指纹是快照校验，不能用来验证任意客户端提交的图。
-2. 先匹配概念全称和唯一别名。有限定的别名必须与适用范围一起出现。最长词优先，英文核对符号边界。没有字面命中时，从第一条直接命中的具体概念出发。有字面命中时，只有另一个同题命中能以已核关系对上入口，才补充初搜起点。
-3. 按距离由近到远找已核肯定关系。正向和反向都能走，箭头始终显示原关系方向。默认走两步，最多三步，每条路不重复访问同一节点。单条路径中途不能反向，避免两个不同问题只因使用了同一参数而互相串入。可能漏掉确有联系但需要转向的答案。明确的父类不扩散，高频概念的普通提及超出 `max(12, 2 × limit)` 时跳过该组，保留有明确依据的关系。节点和关系的遍历预算随候选上限调整，在 32 到 256 之间。
-4. 带着问题、所经关系的限定和支撑判断逐步核对。相同方向、相同关系、完全相同限定同时有肯定和否定说法时，暂停这条路。复用 `formation.grounded_scope` 排除可判断的版本、批次等显式冲突。未能对齐的范围仍然只是候选，使用前还要核对全部原句和条件。路径没有证明因果、可传递性或适用性。
-5. 按持久判断编号去重，初搜结果与新增图候选分别排名，再交给 RRF 排序。两个列表互斥且初搜在先，同名次优先初搜。没有新增命中时保留原顺序。返回编号、每条至多三条路径、新增编号和截断标记。原句、限定、版本和出处始终由宿主从授权快照按编号取出。图遍历有界，建图和核对快照仍需要处理本次可用的记录。
+1. **Check the snapshot.** For each subquestion, the host passes `expand` the authorized approved claims, a graph rebuilt from those claims and the current reviewed ontology, and direct hit IDs in their original order. A mismatch in versions, full-text fingerprints, annotations or the set of available claims disables graph expansion for that query. Valid direct hits remain available. If permissions change, the host must check access again, reread the ontology and rebuild the graph. Fingerprints check consistency with a snapshot. They cannot authenticate a graph submitted by an arbitrary client.
+2. **Choose starting concepts.** Match full concept names and unique aliases. A restricted alias must appear with its applicable scope. Prefer longer matches and check boundaries around English terms. If there is no literal match, start with a specific concept from the first direct hit. If there is a literal match, add another direct hit as a starting point only when it concerns the same question and a reviewed relation connects it to the matched concept.
+3. **Follow reviewed affirmative relations in order of distance.** Search can proceed forward or backward. Arrows always show the original relation direction. Paths default to two hops, allow at most three and never revisit a node. A path cannot reverse direction midway. This keeps unrelated problems that share a parameter apart, at the cost of missing some valid connections that require a turn. Expansion stops at explicit parent categories. If ordinary mentions of a common concept exceed `max(12, 2 × limit)`, skip that group and keep relations with explicit evidence. The candidate limit sets traversal budgets for nodes and relations between 32 and 256.
+4. **Check each step against the question, relation qualifiers and supporting claims.** If affirmative and negative assertions match on direction, relation and all qualifiers, stop following that path. `formation.grounded_scope` excludes detectable conflicts such as explicit version or batch mismatches. Results with unresolved scope remain candidates. Check every original passage and condition before using them. A path does not establish causality, transitivity or applicability.
+5. **Merge and return IDs.** Deduplicate by persistent claim ID. Rank direct hits and additional graph candidates separately, then combine the disjoint lists with reciprocal rank fusion (RRF). Direct hits come first at equal rank. When expansion finds nothing new, preserve the original order. The response contains result IDs, up to three paths per result, newly added IDs and a truncation flag. The host always looks up the original text, qualifiers, versions and sources by ID in the authorized snapshot. Traversal has a fixed budget, while graph construction and snapshot checks still process the available records.
 
-## 借用了哪些实现
+## Implementation sources
 
-[Zep 论文 §3.1](https://arxiv.org/html/2501.13956v1) 将语义、全文与图遍历组合起来。[Graphiti 的边搜索](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search.py#L341-L383) 和 [节点搜索](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search.py#L553-L589) 给出了从初搜结果出发再扩展、合并候选的方法。本地沿用宿主已有的关键词和向量检索，参考其 [有界广度优先遍历](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search_utils.py#L430-L502)，用内存邻接表和队列重新实现。没有引入图数据库驱动、外部模型服务及其组权限和时态存储。
+[Section 3.1 of the Zep paper](https://arxiv.org/html/2501.13956v1) combines semantic search, full-text search and graph traversal. Graphiti's [edge search](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search.py#L341-L383) and [node search](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search.py#L553-L589) illustrate expansion from initial hits and merging of candidates. OntoVine retains the host's keyword and vector search. Its implementation of [bounded breadth-first traversal](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search_utils.py#L430-L502) uses in-memory adjacency lists and a queue. It introduces no graph database drivers, external model services, group permission system or temporal storage from Graphiti.
 
-[Graphiti 0.32.1 的 rrf 函数](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search_utils.py#L1550-L1568) 直接复制，函数体未修改。模块其余部分为本项目实现。版本取自本地 `Agent记忆学习资料/GitHub 源码/长期记忆项目/graphiti.zip`，提交 `736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2`，归档 SHA256 为 `e512b3da2a5a0e5e797d5cdc0cf1cff96e574d1dbd269f0325921bbaa6b69d8d`。归档中没有额外的 NOTICE 文件。
+OntoVine copied [Graphiti 0.32.1's `rrf` function](https://github.com/getzep/graphiti/blob/736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2/graphiti_core/search/search_utils.py#L1550-L1568) with its body unchanged. The rest of the module is original to this project. The local archive `Agent记忆学习资料/GitHub 源码/长期记忆项目/graphiti.zip` corresponds to commit `736cc2a1bf96a375242c94d2642b5ecb1b1fe1e2`. Its SHA-256 digest is `e512b3da2a5a0e5e797d5cdc0cf1cff96e574d1dbd269f0325921bbaa6b69d8d`. The archive contained no additional NOTICE file.
 
-在原型目录执行 `python -B -m unittest tests.test_graph_recall -v` 可重现独立测试。
+Run `python -B -m unittest tests.test_graph_recall -v` from the repository root to reproduce the standalone tests.
 
-## 上游版权与许可
+## Upstream copyright and license
 
 Copyright 2024, Zep Software, Inc.
 

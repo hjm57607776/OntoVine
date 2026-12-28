@@ -374,102 +374,130 @@ def review_appeals(previous, held):
     return rows
 
 
-def svg(rows):
+LANGUAGES = {"en": "README.md", "zh-CN": "README.zh-CN.md"}
+
+PRIMARY = "#1663be"
+COMPARISON = "#7387a2"
+INK = "#1c283d"
+MUTED = "#586b83"
+BACKGROUND = "#f6f9fd"
+LINE = "#dfe5ee"
+PALE = "#e9f1fd"
+
+
+def svg(rows, lang="en"):
     """Draw both panels on a linear 0–100 scale using multi-hop questions only."""
     m = {key: count(rows, key, "M") for key in [*DIRECT, "nojoin"]}
     subset = {q: row for q, row in rows.items() if q.startswith("M")}
     gain = len(changed(subset, "nojoin", "full"))
     loss = len(changed(subset, "full", "nojoin"))
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="350" viewBox="0 0 1080 350" role="img" aria-labelledby="title">',
-             '<title id="title">第 16 轮历史实验 · MemoryAgentBench 的 100 道多步题，按参考答案统计命中题数</title>',
-             '<rect width="1080" height="350" rx="16" fill="#f4f8f7"/>',
-             '<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif" fill="#163631">',
-             '<path d="M630 34V313" stroke="#cadbd5"/>']
+    zh = lang == "zh-CN"
+    title = ("第 16 轮历史实验 · MemoryAgentBench 的 100 道多步题，按参考答案统计命中题数" if zh else
+             "MemoryAgentBench, round 16 · Correct answers on 100 multi-hop questions")
+    desc = (f"OntoVine 关闭关联检索时答对 {m['nojoin']} 题，开启后答对 {m['full']} 题。" if zh else
+            f"OntoVine answered {m['nojoin']} questions correctly without link traversal and {m['full']} with it.")
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="350" viewBox="0 0 1080 350" role="img" aria-labelledby="title desc" lang="{lang}">',
+             f'<title id="title">{title}</title>',
+             f'<desc id="desc">{desc}</desc>',
+             f'<rect width="1080" height="350" rx="16" fill="{BACKGROUND}"/>',
+             f'<g font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif" fill="{INK}">',
+             f'<path d="M630 34V313" stroke="{LINE}"/>']
 
-    def text(x, y, label, size=20, weight=400, color="#163631"):
+    def text(x, y, label, size=20, weight=400, color=INK):
         parts.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}">{label}</text>')
 
     def bar(x, y, scale, value, color):
-        for length, fill in [(100, "#dfe9e6"), (value, color)]:
+        for length, fill in [(100, PALE), (value, color)]:
             parts.append(f'<rect x="{x}" y="{y}" width="{scale * length:.1f}" height="20" rx="4" fill="{fill}"/>')
         text(x + scale * 100 + 16, y + 18, value, 21, 700)
 
-    text(34, 50, "四套系统各检索一次", 25, 700)
-    text(34, 83, "第 16 轮历史实验  /  100 道多步题的命中数", 17, 400, "#476660")
+    text(34, 50, "四套系统各检索一次" if zh else "Four systems, one retrieval per question", 25, 700)
+    text(34, 83, "第 16 轮历史实验  /  100 道多步题的命中数" if zh else "Round 16  /  Correct answers out of 100 multi-hop questions", 17, 400, MUTED)
     for i, (key, label) in enumerate(DIRECT.items()):
         y = 113 + i * 47
         text(34, y + 17, label, 19, 700 if i == 0 else 400)
-        bar(212, y, 3.25, m[key], "#087c69" if i == 0 else "#668782")
-    text(34, 316, "每题最多 6 条材料，合计不超过 4,000 字符", 17, 400, "#476660")
-    text(666, 50, "只切换知识关联", 25, 700)
-    text(666, 83, "同一套 OntoVine，同一批多步题", 17, 400, "#476660")
-    for i, (key, label) in enumerate([("nojoin", "关闭"), ("full", "开启")]):
+        bar(212, y, 3.25, m[key], PRIMARY if i == 0 else COMPARISON)
+    text(34, 316, "每题最多 6 条材料，合计不超过 4,000 字符" if zh else "Up to 6 passages and 4,000 characters per question", 17, 400, MUTED)
+    text(666, 50, "只切换知识关联" if zh else "Effect of following links", 25, 700)
+    text(666, 83, "同一套 OntoVine，同一批多步题" if zh else "Same OntoVine index and questions", 17, 400, MUTED)
+    for i, (key, label) in enumerate([("nojoin", "关闭" if zh else "Off"), ("full", "开启" if zh else "On")]):
         y = 113 + i * 47
         text(666, y + 17, label, 19, 600)
-        bar(729, y, 2.65, m[key], "#668782" if i == 0 else "#087c69")
-    text(666, 259, f"净增 {m['full'] - m['nojoin']} 题", 37, 700, "#056854")
-    text(666, 311, f"{gain} 题由错转对，{loss} 题由对转错", 19, 400, "#476660")
+        bar(729, y, 2.65, m[key], COMPARISON if i == 0 else PRIMARY)
+    net = m["full"] - m["nojoin"]
+    text(666, 259, f"净增 {net} 题" if zh else f"{net:+d} correct answers", 37, 700, PRIMARY)
+    text(666, 311, f"{gain} 题由错转对，{loss} 题由对转错" if zh else
+         f"{gain} gained, {loss} lost", 19, 400, MUTED)
     return "\n".join(parts + ["</g>", "</svg>", ""])
 
 
-def check_ablation(rows, readme):
-    """Keep the landing page tied to final answers, never retrieval text matches."""
-    heading = "### 知识关联消融实验"
+def check_ablation(rows, readme, lang="en"):
+    """Keep each README tied to final answers, never retrieval text matches."""
+    zh = lang == "zh-CN"
+    heading = "### 知识关联消融实验" if zh else "### Knowledge-link ablation"
     if readme.count(heading) != 1:
-        raise ValueError("Expected one knowledge-link ablation section in README.md")
+        raise ValueError(f"Expected one knowledge-link ablation section in {LANGUAGES[lang]}")
     section = readme.split(heading, 1)[1].split("\n##", 1)[0]
     actual = [[cell.strip().replace("**", "") for cell in line.split("|")[1:-1]]
               for line in section.splitlines() if line.startswith("|")][2:]
     expected, results = [], []
-    for prefix, name in (("M", "多步题"), ("S", "单步题"), ("", "全部")):
+    unit, unchanged, noun = ("个百分点", "持平", "题") if zh else ("pp", "No change", "questions")
+    labels = ("多步题", "单步题", "全部") if zh else ("Multi-hop", "Single-hop", "All")
+    for prefix, name in zip(("M", "S", ""), labels):
         group = {q: r for q, r in rows.items() if q.startswith(prefix)}
         n = len(group)
         off, on = count(group, "nojoin"), count(group, "full")
         gain = len(changed(group, "nojoin", "full"))
         loss = len(changed(group, "full", "nojoin"))
-        delta = f"{100 * (on - off) / n:+g} 个百分点" if on != off else "持平"
-        expected.append([f"{name} · {n} 题", f"{100 * off / n:g}%", f"{100 * on / n:g}%", delta])
+        delta = f"{100 * (on - off) / n:+g} {unit}" if on != off else unchanged
+        expected.append([f"{name} · {n} {noun}", f"{100 * off / n:g}%", f"{100 * on / n:g}%", delta])
         results.append((prefix or "all", f"{off}/{n} -> {on}/{n}", "gains/losses", gain, loss))
     if actual != expected:
-        raise ValueError(f"README.md ablation table differs from main.csv: expected {expected}")
+        raise ValueError(f"{LANGUAGES[lang]} ablation table differs from main.csv: expected {expected}")
     return results
 
 
-def ranking_svg(rows):
+def ranking_svg(rows, lang="en"):
     """Rank only the four direct-answer arms of the historical one-search experiment."""
     if set(rows) != {f"{kind}{i:02}" for kind in "SM" for i in range(100)}:
         raise ValueError("Ranking requires the entire 200-question comparison")
     results = sorted(((name, count(rows, key)) for key, name in DIRECT.items()),
                      key=lambda pair: pair[1], reverse=True)
+    zh = lang == "zh-CN"
+    title = ("MemoryAgentBench · 四系统历史单次检索答题排名" if zh else
+             "MemoryAgentBench · Single-retrieval ranking for four systems")
+    desc = ("FactConsolidation 6k，第 16 轮，200 题。每题只检索一次，按最终答案命中率排名。Hindsight 使用 Recall。" if zh else
+            "FactConsolidation 6k, round 16. Final answer accuracy on 200 questions, with one retrieval per question. "
+            "Hindsight used Recall.")
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="282" viewBox="0 0 960 282" role="img" aria-labelledby="title desc" lang="zh-CN">',
-        '<title id="title">MemoryAgentBench · 四系统历史单次检索答题排名</title>',
-        '<desc id="desc">FactConsolidation 6k，200 题。每题只检索一次，按最终答案命中率排名。Hindsight 使用 Recall。</desc>',
-        '<rect width="960" height="282" rx="16" fill="#f3f7f6"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="282" viewBox="0 0 960 282" role="img" aria-labelledby="title desc" lang="{lang}">',
+        f'<title id="title">{title}</title>',
+        f'<desc id="desc">{desc}</desc>',
+        f'<rect width="960" height="282" rx="16" fill="{BACKGROUND}"/>',
         '<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">',
     ]
 
-    def label(x, y, text, size, weight=400, color="#193c36", anchor="start"):
+    def label(x, y, text, size, weight=400, color=INK, anchor="start"):
         parts.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}"'
                      f' fill="{color}" text-anchor="{anchor}">{text}</text>')
 
     label(30, 39, "MemoryAgentBench  /  FactConsolidation 6k", 21, 650)
-    label(930, 38, "历史排名  ·  单次检索  ·  200 题", 17, 500, "#40665f", "end")
-    parts.append('<path d="M30 59H930" stroke="#cddeda"/>')
+    label(930, 38, "第 16 轮  ·  单次检索  ·  200 题" if zh else "Round 16  ·  One retrieval  ·  200 questions", 17, 500, MUTED, "end")
+    parts.append(f'<path d="M30 59H930" stroke="{LINE}"/>')
     for i, (name, correct) in enumerate(results):
         y = 96 + i * 50
-        accent = "#08745d" if not i else "#678781"
+        accent = PRIMARY if not i else COMPARISON
         weight = 700 if not i else 500
-        label(31, y, f"{i+1:02}", 17, 600, accent)
+        label(31, y, f"{i+1:02}", 17, 600, PRIMARY if not i else MUTED)
         label(76, y, name, 20, weight)
-        parts.append(f'<rect x="269" y="{y-16}" width="454" height="17" rx="4" fill="#dbe8e4"/>')
+        parts.append(f'<rect x="269" y="{y-16}" width="454" height="17" rx="4" fill="{PALE}"/>')
         parts.append(f'<rect x="269" y="{y-16}" width="{454 * correct / len(rows):.2f}" height="17" rx="4" fill="{accent}"/>')
-        label(823, y, f"{correct} / {len(rows)}", 17, 500, "#496861", "end")
-        label(929, y, f"{correct * 100 / len(rows):g}%", 23, 700, "#08634e" if not i else "#243f3c", "end")
+        label(823, y, f"{correct} / {len(rows)}", 17, 500, MUTED, "end")
+        label(929, y, f"{correct * 100 / len(rows):g}%", 23, 700, PRIMARY if not i else INK, "end")
     return "\n".join(parts + ["</g>", "</svg>", ""])
 
 
-def coverage_svg(answers):
+def coverage_svg(answers, lang="en"):
     """Plot text matches at retrieval separately from final exact answers."""
     fields = ("lexical", "vector", "hybrid", "linked")
     with (DATA / "retrieval-coverage.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -486,37 +514,47 @@ def coverage_svg(answers):
     losses = sum(r["linked"] < r["hybrid"] for r in rows)
     answered = sum(r["status"] == "answered" for r in answers.values())
     exact = sum(int(r["exact"]) for r in answers.values())
-    print("Multi-hop reference text @6", dict(zip(fields, counts)), "gains/losses", gains, losses)
-    print("Multi-hop final answers: exact/answered/total", exact, answered, len(answers))
+    zh = lang == "zh-CN"
+    if not zh:
+        print("Multi-hop reference text @6", dict(zip(fields, counts)), "gains/losses", gains, losses)
+        print("Multi-hop final answers: exact/answered/total", exact, answered, len(answers))
+    title = ("OntoVine · MemoryAgentBench 100 道多步题" if zh else
+             "OntoVine · 100 multi-hop questions from MemoryAgentBench")
+    desc = ("左侧统计前 6 条原文含参考答案文字的题数。右侧统计第 25 轮最终答复与参考答案匹配的题数。" if zh else
+            "The left panel counts questions with a reference string in the top 6 passages. "
+            "The right panel counts final answers that matched a reference in round 25.")
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="322" viewBox="0 0 1040 322" role="img" aria-labelledby="title desc" lang="zh-CN">',
-        '<title id="title">OntoVine · MemoryAgentBench 100 道多步题</title>',
-        '<desc id="desc">左侧统计前六条原文能找到参考答案文字的题数。右侧统计最终答复与参考答案匹配的题数。</desc>',
-        '<rect width="1040" height="322" rx="15" fill="#f3f7f6"/>',
-        '<rect x="654" width="386" height="322" rx="15" fill="#103f38"/>',
-        '<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" fill="#153d39">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="322" viewBox="0 0 1040 322" role="img" aria-labelledby="title desc" lang="{lang}">',
+        f'<title id="title">{title}</title>',
+        f'<desc id="desc">{desc}</desc>',
+        f'<rect width="1040" height="322" rx="15" fill="{BACKGROUND}"/>',
+        f'<rect x="654" width="386" height="322" rx="15" fill="{PRIMARY}"/>',
+        f'<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" fill="{INK}">',
     ]
 
-    def label(x, y, value, size, weight=400, color="#153d39"):
+    def label(x, y, value, size, weight=400, color=INK):
         parts.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}">{value}</text>')
 
-    label(30, 43, "检索结果中的答案文字覆盖率", 24, 700)
-    label(30, 75, "每题最多取 6 条原文，统计包含参考答案文字的题数", 16, 400, "#456761")
-    for i, (name, value) in enumerate(zip(("关键词", "向量", "混合检索", "混合检索 + 知识关联"), counts)):
+    label(30, 43, "检索结果中的答案文字覆盖率" if zh else "Reference text in retrieved passages", 24, 700)
+    label(30, 75, "每题最多取 6 条原文，统计包含参考答案文字的题数" if zh else "Share of questions with a reference string in the top 6 passages", 16, 400, MUTED)
+    modes = (("关键词", "向量", "混合检索", "混合检索 + 知识关联") if zh else
+             ("Lexical", "Vector", "Hybrid", "Hybrid + links"))
+    for i, (name, value) in enumerate(zip(modes, counts)):
         y = 103 + i * 42
-        color = "#087964" if i == 3 else "#75928f"
+        color = PRIMARY if i == 3 else COMPARISON
         label(30, y + 16, name, 17, 650 if i == 3 else 400)
-        parts.append(f'<rect x="217" y="{y}" width="335" height="18" rx="4" fill="#dce8e6"/>')
+        parts.append(f'<rect x="217" y="{y}" width="335" height="18" rx="4" fill="{PALE}"/>')
         parts.append(f'<rect x="217" y="{y}" width="{value * 3.35:.2f}" height="18" rx="4" fill="{color}"/>')
         label(571, y + 16, f"{value}%", 19, 700)
-    label(30, 292, f"知识关联使 {gains} 题新增覆盖，{losses} 题失去覆盖，净增 {gains-losses} 题。", 17, 600, "#096653")
-    label(684, 43, "最终答题结果", 24, 700, "#ffffff")
-    label(684, 75, "MemoryAgentBench  ·  100 道多步题", 16, 400, "#c1e3dc")
+    label(30, 292, f"知识关联使 {gains} 题新增覆盖，{losses} 题失去覆盖，净增 {gains-losses} 题。" if zh else
+          f"Following links gained {gains} matches and lost {losses}, a net gain of {gains-losses}.", 17, 600, PRIMARY)
+    label(684, 43, "最终答题结果" if zh else "Final answer accuracy", 24, 700, "#ffffff")
+    label(684, 75, "第 25 轮  ·  100 道多步题" if zh else "Round 25  ·  100 multi-hop questions", 16, 400, PALE)
     label(680, 153, f"{exact} / 100", 52, 650, "#ffffff")
-    label(684, 189, "最终答复命中参考答案", 18, 500, "#e0f1eb")
-    parts.append('<path d="M684 214H1008" stroke="#48726b"/>')
-    label(684, 252, f"{answered} 题给出确定答复，全部附有引文", 17, 500, "#ffffff")
-    label(684, 286, f"{100-answered} 题未给出确定答复，计入总题数", 16, 400, "#c1e3dc")
+    label(684, 189, "最终答复命中参考答案" if zh else "answers matched a reference", 18, 500, PALE)
+    parts.append('<path d="M684 214H1008" stroke="#7ca4d6"/>')
+    label(684, 252, f"{answered} 题给出确定答复，全部附有引文" if zh else f"{answered} definite answers, all with citations", 17, 500, "#ffffff")
+    label(684, 286, f"{100-answered} 题未给出确定答复，计入总题数" if zh else f"{100-answered} questions had no definite answer", 16, 400, PALE)
     return "\n".join(parts + ["</g>", "</svg>", ""])
 
 
@@ -525,8 +563,11 @@ def main():
     parser.add_argument("--write-chart", action="store_true", help="Regenerate the README and benchmark charts")
     args = parser.parse_args()
     primary, primary_scores = load("main")
-    for result in check_ablation(primary, (ROOT / "README.md").read_text(encoding="utf-8")):
-        print("Link ablation", *result)
+    for lang, filename in LANGUAGES.items():
+        checks = check_ablation(primary, (ROOT / filename).read_text(encoding="utf-8"), lang)
+        if lang == "en":
+            for result in checks:
+                print("Link ablation", *result)
     rerun, rerun_scores = load("round17")
     pilot, pilot_scores = load("pilot")
     if len(primary.keys() & pilot.keys()) != 27:
@@ -541,13 +582,19 @@ def main():
     answers = review_unified(previous)
     report("main", primary, primary_scores)
     report("pilot", pilot, pilot_scores)
-    for path, chart in ((CHART, svg(primary)),
-                        (CHART.with_name("answer-ranking.svg"), ranking_svg(primary)),
-                        (CHART.with_name("retrieval-coverage.svg"), coverage_svg(answers))):
+    for lang in LANGUAGES:
+        directory = CHART.parent if lang == "en" else CHART.parent / lang
         if args.write_chart:
-            path.write_text(chart, encoding="utf-8", newline="\n")
-        elif path.read_text(encoding="utf-8") != chart:
-            raise SystemExit(f"{path.name} differs from results. Run python -m tools.scorecard --write-chart")
+            directory.mkdir(exist_ok=True)
+        for name, chart in ((CHART.name, svg(primary, lang)),
+                            ("answer-ranking.svg", ranking_svg(primary, lang)),
+                            ("retrieval-coverage.svg", coverage_svg(answers, lang))):
+            path = directory / name
+            if args.write_chart:
+                path.write_text(chart, encoding="utf-8", newline="\n")
+            elif not path.is_file() or path.read_text(encoding="utf-8") != chart:
+                raise SystemExit(f"{path.relative_to(ROOT)} differs from results. "
+                                 "Run python -m tools.scorecard --write-chart")
 
 
 if __name__ == "__main__":

@@ -24,11 +24,11 @@ def ranges(originals,metric,unit,lo='',hi=''):
     if low>high:raise ValueError('下限不能大于上限。')
     rows=[];missing=[]
     for k in originals.catalog()['batches']:
-        try:d=originals.calculate(k)
+        try:raw,span,sources=originals.metric(k,metric)
         except ValueError as e:missing.append(dict(batch=k,why=str(e)));continue
-        value=d[metric]*factor
+        value=raw*factor
         rows.append(dict(batch=k,value=value,unit=unit,within=low<=value<=high,
-                         span=[d['start'],d['end']],sources=[r['code']+' v'+str(r['version']) for r in d['sources']]))
+                         span=span,sources=[r['code']+' v'+str(r['version']) for r in sources]))
     return dict(label=label,rows=rows,missing=missing)
 
 PAGES=[
@@ -61,8 +61,9 @@ def match_pages(pages,q,topic,mode):
     return retrieval.combine(q,visible,[r for _,r in sorted(ranked,key=lambda pair:-pair[0])],'topic',mode)
 
 class Research:
-    def __init__(self,lib,team):
+    def __init__(self,lib,team,*,samples=PAGES):
         self.lib=lib;self.team=team
+        self.samples=samples
         self.path=lib.path.with_suffix('.wiki.sqlite3')
 
     def references(self):
@@ -92,7 +93,7 @@ class Research:
     def pages(self,q='',topic='',mode='hybrid',manage=False):
         self.team.member()
         index=self.references()
-        byid={r['code']:r for r in [*PAGES,*self.stored()]}
+        byid={r['code']:r for r in [*self.samples,*self.stored()]}
         pages=[];limited=[]
         for r in byid.values():
             outdated=[k for k in r['refs'] if k not in index]
@@ -114,7 +115,7 @@ class Research:
             with db:
                 db.execute('BEGIN IMMEDIATE')
                 db.execute('CREATE TABLE IF NOT EXISTS wiki(code TEXT,v INTEGER,state TEXT,stamp TEXT,body TEXT,PRIMARY KEY(code,v))')
-                items={r['code']:r for r in [*PAGES,*self.stored(db)]}
+                items={r['code']:r for r in [*self.samples,*self.stored(db)]}
                 prior=items.get(code)
                 if (code and not prior) or (prior and prior['version']!=expected) or (not code and expected!=0):
                     raise ValueError('专题已经变化，请重新打开。')

@@ -1,10 +1,10 @@
-## 改动与原因
+## Change and rationale
 
-说明受影响的记忆环节和预期行为。涉及知识判断时给一组可复核的合成输入。
+Describe which part of the memory workflow changes and what users should expect. For changes to knowledge claims, include a synthetic example that reviewers can reproduce.
 
-## 验证
+## Verification
 
-- [ ] 记录已执行的测试与跳过项
-- [ ] 检查原件、条件、权限和撤回行为
-- [ ] 未包含本机数据库、私有会话、模型权重或凭据
-- [ ] 需要时同步更新说明和示例
+- [ ] Listed the tests run and explained any skips.
+- [ ] Checked source references, conditions, permissions and withdrawal behavior.
+- [ ] Excluded local databases, private conversations, model weights and credentials.
+- [ ] Updated documentation and examples where needed.

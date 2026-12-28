@@ -1,18 +1,20 @@
-# 经验回顾的依据和边界
+# Reviewing lessons from previous work
 
-[Atlassian 的案例文章](https://www.atlassian.com/blog/confluence/how-confluence-agents-transform-your-business) 在 Riverty’s Lessons Learned Agent 一节介绍了如何为当前问题找回以往分析，说明团队尝试了什么、效果怎样、有哪些限制，并链接到原始材料。文章提供配置建议和提示词示例，未提供内部实现。这里采用其工作方法，自行编写中文提示词、数据结构和程序校验。
+The section on Riverty's Lessons Learned Agent in [Atlassian's case study](https://www.atlassian.com/blog/confluence/how-confluence-agents-transform-your-business) describes how to find earlier analyses for a current problem. The review shows what the team tried, what happened, which limits apply and where to find the original material. Atlassian published configuration advice and sample prompts but did not describe the internal implementation. OntoVine adopts the review method and supplies its own Chinese prompts, data structures and validation code.
 
-## 在团队知识库中的位置
+## What a review shows
 
-成员查询时选择回顾，宿主把本次问题与已授权、已核且命中的完整判断交给 `memory_lessons.build_lessons`。相同的阅读方式可用于仿真试算、理论研究和知识问答。每条判断单独展示，保留主句、限制、解释各自的原文、材料编号、材料版本、位置，以及已有的摘句坐标。问题取自本轮查询。未披露的现场条件和实验结果留空。
+When a member requests a review during a search, the host selects matching approved claims the member can access. It passes those claims in full, together with the current question, to `memory_lessons.build_lessons`. The same approach works for simulation trials, theoretical research and general questions.
 
-一次判断里可能涉及多次试验。比如一段原话说把时间步减半后仍然振荡，另一段说改用双精度后收敛。两条原话分开呈现，不把第一项操作和第二项结果合成“时间步减半有效”。同一句里混合多次结果时，提示词要求不贴成效标签，仍可核对完整引文。
+Each claim appears separately. The main statement, limits and explanations each retain the exact wording, source ID, version, location and any recorded excerpt offsets. The current query supplies the question. Fields for unreported conditions and experimental outcomes stay blank.
 
-## 模型与程序的分工
+A single claim may describe several trials. For example, one passage may say oscillations continued after the time step was halved. A second may report convergence after switching to double precision. Presenting the passages separately prevents a reader from attributing convergence to the smaller time step. If a single sentence mixes outcomes from several trials, the prompt asks the model to leave the outcome unclassified. The complete quotation remains available for review.
 
-1. 默认只展示已核原话，原有限制进入条件栏。用户启用模型时，传入本轮问题、局部编号、已核判断和每段原话及其角色。原先的提问、内部审阅意见、未审标签、原件全文和整库不进入该步骤。
-2. 模型只能把完整引文选入指定栏目。程序逐项核对本轮判断号、引文号、摘句全文与栏目，不允许修改否定词、数字或单位。限制和解释只能用于条件或适用边界，不能当作做过的尝试或观测到的效果。同一条引文不能同时标为成功与失败。另一条独立引文可以记录相反结果。
-3. 异常格式、未知引用、删改摘句或冲突标注会使本次模型分栏全部作废，显示原话。权限变化会终止操作。宿主必须在调用模型前和返回页面前重查授权及版本。
-4. 原话一致性可以由程序核对，模型对“有效”或“无效”的语义分类仍可能出错。分栏仅供阅读，不能向回答增加证据，也不写回已核判断、本体、复合记忆或专题页。不会自动创建工单或发布材料。
+## Model and host responsibilities
 
-`tests/test_memory_lessons.py` 用本地替身检查分栏、多个试验结果、无权访问、输入篡改、异常降级和逐字核对。这些测试验证了程序边界，尚不能衡量线上模型的归类准确率。
+1. By default, the review shows approved quotations with the original limits in the conditions column. If a member enables the model, it receives the current question, local IDs, approved claims and each quotation with its role. The host excludes the original questions, internal review comments, unreviewed tags, complete source documents and the rest of the knowledge base.
+2. The model can assign only whole quotations to predefined columns. The host checks each claim ID, quotation ID, exact passage and destination against the current review. Changes to negation, numbers or units invalidate the assignment. Limits and explanations can describe only conditions or scope. They cannot serve as evidence of an action or outcome. The same quotation cannot count as both success and failure. A separate quotation may document a conflicting outcome.
+3. If the response is malformed, cites an unknown ID, edits or shortens a quotation, or assigns conflicting labels, the host discards all model assignments for that review and displays the original passages. A change in permissions ends the operation. The host must recheck access and versions before calling the model and again before returning the page.
+4. Code can verify the exact text. The model may still misclassify an outcome as effective or ineffective. These columns only help readers inspect the evidence. They add no evidence to answers, leave approved claims, the ontology, composite memories and topic pages unchanged, and never create tickets or publish material automatically.
+
+`tests/test_memory_lessons.py` uses local test doubles to check column assignments, multiple outcomes, access denial, tampered input, fallback behavior and verbatim matching. These tests do not measure the classification accuracy of a live model.

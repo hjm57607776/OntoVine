@@ -1,6 +1,6 @@
 """工作台的纠错与复盘。权限和证据由宿主提供，候选不得改写判断。"""
 from collections import defaultdict, Counter
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -152,7 +152,7 @@ class Cycle:
             return {}
         return json.loads(entry[1])
 
-    def scan(self, rows, *, force=False, model=None):
+    def scan(self, rows, *, force=False, model=None, publish=None):
         # 每日首次读取，或可用版本、负反馈发生变化时，最多检查五项。
         # 在本机重新定位出处。日志记录轮次、目标编号，不保存新的引文副本。
         if not rows:
@@ -194,21 +194,24 @@ class Cycle:
             report["workflow"]["source_sessions"]=len({v["session"]["id"] for v in sessions.values()})
             report["workflow"]["answer_sessions"]=len(audits)
             report["selected"]=[k for k in report["selected"] if not k.startswith("answer-")]
-            db.execute("BEGIN IMMEDIATE")
-            if not report["workflow"]["failures"]:
-                snapshot={k:report[k] for k in ("workflow","index","pages")}
-                db.execute("INSERT OR REPLACE INTO directory VALUES(1,?,?)",
-                           (stamp(rows),json.dumps(snapshot,ensure_ascii=False)))
-            total=len({x["target"] for x in report["suggestions"]})
-            cur=db.execute("INSERT INTO rounds(signature,chosen,problems) VALUES(?,?,?)",
-                       (key,json.dumps(report["selected"]),total))
-            current={r["id"]:r["version"] for r in rows}
-            for tip in report["suggestions"]:
-                target=tip["target"]
-                if target not in current:
-                    continue
-                db.execute("INSERT OR REPLACE INTO alerts VALUES(?,?,?,?,?)",
-                           (target,current[target],tip["origin"],tip["reason"],cur.lastrowid))
+            # Revalidate inside the short write section, after all model calls.
+            with publish() if publish else nullcontext():
+                db.execute("BEGIN IMMEDIATE")
+                if not report["workflow"]["failures"]:
+                    snapshot={k:report[k] for k in ("workflow","index","pages")}
+                    db.execute("INSERT OR REPLACE INTO directory VALUES(1,?,?)",
+                               (stamp(rows),json.dumps(snapshot,ensure_ascii=False)))
+                total=len({x["target"] for x in report["suggestions"]})
+                cur=db.execute("INSERT INTO rounds(signature,chosen,problems) VALUES(?,?,?)",
+                           (key,json.dumps(report["selected"]),total))
+                current={r["id"]:r["version"] for r in rows}
+                for tip in report["suggestions"]:
+                    target=tip["target"]
+                    if target not in current:
+                        continue
+                    db.execute("INSERT OR REPLACE INTO alerts VALUES(?,?,?,?,?)",
+                               (target,current[target],tip["origin"],tip["reason"],cur.lastrowid))
+                db.commit()
             report.update(summary=f"本机已复查 {len(report['selected'])} 条，{total} 条建议待核",count=total)
             return report
 

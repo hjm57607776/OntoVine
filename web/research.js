@@ -120,7 +120,7 @@ $('rangeOpen').onclick=actionR(async()=>{
   const d=await api('ranges',{metric:metric.value,unit:unit.value,lo:low.value,hi:high.value});
   const rows=d.rows.map(r=>{
    const a=make('a',r.sources.join('、'));a.href='/evidence#'+r.batch+':'+r.sources[1].split(' v')[1];
-   return [r.batch,String(Number(r.value.toPrecision(10)))+' '+r.unit,r.within?'范围内':'范围外',r.span.join('–')+' s',a];
+   return [r.batch,String(Number(r.value.toPrecision(10)))+' '+r.unit,r.within?'范围内':'范围外',r.span.length?r.span.join('–')+' s':'已暂停',a];
   });
   out.replaceChildren(make('p',d.label+'　·　'+d.rows.filter(r=>r.within).length+' 批在范围内。按未舍入值判断，包含上下限。'),
     tableR(['批次','本批数值','筛选结果','窗口','复算依据'],rows));
@@ -136,12 +136,37 @@ const chatAct=fn=>async()=>{
  $('chatMessage').textContent='';
  try{await fn()}catch(e){$('chatMessage').textContent=e.message}
 };
+function markChat(block,match){
+ const link=block.nextElementSibling;
+ if(!link?.classList.contains('calcJump'))return;
+ const labels={active:'已找到对应的计算记录',paused:'计算依据已暂停',stale:'原件已经失效',review:'有多个可能的依据，请核对',dismissed:'已排除此关联'};
+ const held=['stale','paused'].includes(match?.status);
+ if(held){
+  block.textContent='这条答复的计算依据需要复核，已停止使用。';
+  block.dataset.held='1';
+ }else if(block.dataset.held){
+  block.textContent='这条答复曾经暂停。请打开聊天记录查看最新状态。';
+ }
+ link.hidden=!match&&!block.dataset.held;
+ link.href='/calculations#history'+(match?'='+encodeURIComponent(match.id):'');
+ link.textContent=(labels[match?.status]||'查看历史答复')+' · 查看依据';
+}
+async function refreshChatStatus(){
+ const blocks=[...$('chatLines').querySelectorAll('[data-turn]')];if(!blocks.length)return;
+ const result=await api('calculations/history',{});
+ const records=new Map(result.items.map(x=>[x.turn_id,x]));
+ for(const block of blocks)markChat(block,records.get(block.dataset.turn));
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&$('chat').open)refreshChatStatus().catch(()=>{$('chatMessage').textContent='未能核对最新计算状态，请重新登录后查阅。'});
+});
 async function inbox(){
  const d=await api('inbox',{});
+ await modelPanel();await refreshChatStatus();
  $('connectBox').hidden=d.ready;$('disconnect').hidden=!d.ready;
- $('connectionState').textContent=d.ready?'已连接本次服务，凭据只在进程内存中。':'尚未启用。可先查看待核候选。';
+ $('connectionState').textContent=d.ready?'已启用本次连接。':'尚未启用。可先查看待核候选。';
  chatReady=d.ready;$('sendTalk').disabled=chatBusy||!chatReady;
- $('drafts').replaceChildren(make('h3','教学对话候选　'+d.items.length));
+ $('drafts').replaceChildren(make('h3','等你核对的对话草稿　'+d.items.length));
  for(const c of d.items){
   const box=group('box',make('h3',(c.kind==='fact'?'事实候选　':'纠错候选　')+c.title),make('p','对话摘句　'+c.quote));
   for(const [k,t] of Object.entries({before:'原判断',after:'核实内容',reason:'依据',condition:'适用条件',action:'下次先查',stop:'停止条件'}))
@@ -171,7 +196,7 @@ $('chatClose').onclick=()=>{$('apiSecret').value='';$('chat').close()};
 $('chat').onclose=()=>{$('apiSecret').value='';search()};
 $('newTalk').onclick=()=>{chatSession='';$('shareTurn').checked=false;$('shareFocus').hidden=true;$('shareTopic').value='';$('chatLines').replaceChildren();$('chatMessage').textContent=''};
 $('connectNow').onclick=chatAct(async()=>{
- const key=$('apiSecret').value.trim();$('apiSecret').value='';await api('connection',{key});$('newTalk').click();await inbox();
+ const key=$('apiSecret').value.trim();$('apiSecret').value='';await setModelConnection(true,key);$('newTalk').click();await inbox();
 });
 $('disconnect').onclick=chatAct(async()=>{await api('connection',{key:''});$('newTalk').click();await inbox()});
 $('shareTurn').onchange=()=>{
@@ -193,7 +218,13 @@ $('talkForm').onsubmit=e=>{
    $('shareTurn').checked=false;$('shareFocus').hidden=true;$('shareTopic').value='';
    const prior=await api('memory/ask',{space:'team',question:message}).catch(()=>null);
    const r=await api('talk',{message,session:chatSession});chatSession=r.session;
-   $('chatLines').append(make('p','你　'+message),make('p','DeepSeek　'+r.answer,'tint'));
+   const block=make('p','模型　'+r.answer,'tint');
+   $('chatLines').append(make('p','你　'+message),block);
+   if(r.turn_id){
+    block.dataset.turn=r.turn_id;
+    $('chatLines').append(make('a','','jump calcJump'));
+    markChat(block,r.calculation);
+   }
    if(prior?.used_ids.length){
     const cite=make('a','在记忆工作台核对出处','jump');cite.href='/memory#team='+encodeURIComponent(message);
     $('chatLines').append(make('p','另查到团队已核记忆\n'+prior.answer,'memoryText'),cite);
@@ -208,7 +239,7 @@ $('talkForm').onsubmit=e=>{
      $('chatLines').append(make('p',summary),link);
     }catch(e){summary='团队草稿未生成。'+e.message;$('chatLines').append(make('p',summary))}
    }
-   $('talkText').value='';$('chatMessage').textContent=share?(summary+'　教学对话　'+r.note):r.note;await inbox();$('chatLines').scrollTop=$('chatLines').scrollHeight;
+   $('talkText').value='';$('chatMessage').textContent=share?(summary+'　对话　'+r.note):r.note;await inbox();$('chatLines').scrollTop=$('chatLines').scrollHeight;
   }finally{
    chatBusy=false;$('sendTalk').disabled=!chatReady;
    for(const id of ['newTalk','disconnect','talkText'])$(id).disabled=false;

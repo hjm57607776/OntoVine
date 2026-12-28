@@ -1,15 +1,15 @@
-# 来源与许可范围
+# Attribution and licensing
 
-本项目的自研部分采用 [MIT 许可证](LICENSE.md)。以下第三方内容保留各自的许可和来源说明。
+The [MIT license](LICENSE.md) covers OntoVine's original code. Third-party components retain their respective licenses and notices.
 
-| 内容 | 来源和范围 |
+| Component | Source and scope |
 | --- | --- |
-| [会话整理辅助代码](cookbook_transcript/) | Anthropic [Claude Cookbooks](https://github.com/anthropics/claude-cookbooks/blob/6456e20168a6041444f863c702f8b742497b27a1/managed_agents/memory_distill_utils.py) 的部分辅助函数，见[随附 MIT 许可](cookbook_transcript/LICENSE) |
-| [梦境运行目录](dream_runtime/) | Anthropic [动态工作流示例](https://github.com/anthropics/claude-cookbooks/blob/6456e20168a6041444f863c702f8b742497b27a1/managed_agents/CMA_dreaming_with_a_dynamic_workflow.ipynb) 的留档脚本与本机执行桥，见[随附 MIT 许可](dream_runtime/LICENSE)及[复现说明](dream_runtime/README.md) |
-| [图谱](team_memory/memory_graph.py)和[关联检索](team_memory/memory_graph_recall.py) | Graphiti 0.32.1，Zep Software, Inc.，[Apache License 2.0](docs/references/memory_graph_sources.md#graphiti-许可证原文)。见[端点匹配修改说明](docs/references/memory_graph_sources.md)及[排名融合函数来源](docs/references/memory_graph_recall_sources.md) |
-| [评测统计](benchmarks/README.md) | 使用 [MemoryAgentBench](https://huggingface.co/datasets/ai-hyz/MemoryAgentBench) 的 FactConsolidation 6k 合成材料。仓库随附本项目的逐题计分、复核与消融记录，原始数据集需单独获取 |
-| BGE 权重与分词器 | 按需取得 Xenova 转换的[中文版本](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781)和[英文版本](https://huggingface.co/Xenova/bge-small-en-v1.5/tree/ea104dacec62c0de699686887e3f920caeb4f3e3)，权重未随仓库分发 |
-| 运行依赖 | 通过 [requirements.txt](requirements.txt) 安装，适用各自的许可 |
-| 回放和示例 | 教学材料、公开文献要点转述与历史模型响应，用于软件验证。文献出处随样例给出，合成计算数据不能作为真实仿真证据 |
+| [Transcript utilities](cookbook_transcript/) | Selected helpers from Anthropic's [Claude Cookbooks](https://github.com/anthropics/claude-cookbooks/blob/6456e20168a6041444f863c702f8b742497b27a1/managed_agents/memory_distill_utils.py). See the [included MIT license](cookbook_transcript/LICENSE). |
+| [Dream runtime](dream_runtime/) | Archived workflow from Anthropic's [dynamic workflow notebook](https://github.com/anthropics/claude-cookbooks/blob/6456e20168a6041444f863c702f8b742497b27a1/managed_agents/CMA_dreaming_with_a_dynamic_workflow.ipynb) and a local execution bridge. See the [included MIT license](dream_runtime/LICENSE) and [reproduction notes](dream_runtime/README.md). |
+| [Memory graph](team_memory/memory_graph.py) and [graph retrieval](team_memory/memory_graph_recall.py) | Adaptations from Graphiti 0.32.1, copyright 2024 Zep Software, Inc., under the Apache License 2.0. See the [license text and endpoint matching changes](docs/references/memory_graph_sources.md) and [rank fusion attribution](docs/references/memory_graph_recall_sources.md). |
+| [Benchmark results](benchmarks/README.md) | Based on the synthetic FactConsolidation 6k material from [MemoryAgentBench](https://huggingface.co/datasets/ai-hyz/MemoryAgentBench). The repository includes OntoVine's per-question scores, reviews and ablation records. Obtain the original data separately. |
+| BGE weights and tokenizers | Optional Xenova conversions for [Chinese](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781) and [English](https://huggingface.co/Xenova/bge-small-en-v1.5/tree/ea104dacec62c0de699686887e3f920caeb4f3e3). Weights are downloaded separately. |
+| Runtime dependencies | The [core requirements](requirements.txt), [optional SSO requirements](requirements-sso.txt) and [optional MCP dependency](sdk/python/pyproject.toml) retain their respective licenses. |
+| Examples and replays | Teaching materials, paraphrases of public sources and archived model responses support software verification. The examples identify their sources. Synthetic calculation inputs provide no evidence of a physical simulation. |
 
-设计参考见[架构文档](README.md#系统架构)。第三方产品名用于标识来源或适配对象。
+The [project overview](README.md) describes the system design. Third-party names identify sources and integration targets.

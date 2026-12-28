@@ -1,18 +1,18 @@
 ---
-name: 问题报告
-about: 用脱敏输入复现知识整理、查询或工作台问题
-title: "[问题] "
+name: Bug report
+about: Reproduce an issue in knowledge capture, retrieval or the workbench
+title: "[Bug] "
 labels: bug
 ---
 
-## 环境
+## Environment
 
-请写明操作系统、Python 版本、是否安装向量模型、隔离演练或团队工作区。
+Include the operating system, Python version, installed embedding models and mode of use (demo, single-user project or shared project).
 
-## 怎么复现
+## Steps to reproduce
 
-请用虚构材料说明操作步骤、预期行为和实际行为。涉及错误回答时，注明期待的适用条件与依据。
+Use synthetic data. Describe the steps, expected behavior and actual behavior. For an incorrect answer, identify the conditions and evidence that should apply.
 
-## 验证记录
+## Evidence
 
-请附脱敏的错误摘要。涉及内部材料或授权问题时请改用私密渠道。
+Include a sanitized error summary. Report private data exposure or authorization concerns through the private channel described in [SECURITY.md](../../SECURITY.md).

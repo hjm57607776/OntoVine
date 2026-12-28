@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="332" viewBox="0 0 1040 332" role="img" aria-labelledby="title desc" lang="en">
+  <title id="title">What if run A used the wrong time unit?</title>
+  <desc id="desc">After confirmation, hold the frequency, St and linked answer. Re and run B stay available.</desc>
+  <style>
+    text {font-family:Arial,"Microsoft YaHei","PingFang SC",sans-serif;fill:#132b4e;font-size:17px}
+    .title {font-size:26px;font-weight:bold}
+    .signal {font-weight:bold;font-size:15px;fill:#845004}
+    .value {font-size:19px;font-weight:bold}
+    .ok {font-weight:bold;fill:#10704d}
+    .note {font-size:16px;fill:#586b83}
+  </style>
+  <rect width="1040" height="332" rx="16" fill="#f6f9fd"/>
+  <text x="32" y="47" text-anchor="start" class="title">What if run A used the wrong time unit?</text>
+  <text x="32" y="81" text-anchor="start" class="note">Check the impact first. Once you confirm the hold, OntoVine pauses every step below.</text>
+  <rect x="32" y="107" width="214" height="88" rx="9" fill="#fff6e8" stroke="#e5c8a9"/>
+  <text x="139" y="138" text-anchor="middle" class="signal">Input to check</text>
+  <text x="139" y="171" text-anchor="middle" class="value">Run A · time column</text>
+  <path d="M254 151h23m-8-8 8 8-8 8" fill="none" stroke="#b67e48" stroke-width="2.5"/>
+  <rect x="286" y="107" width="214" height="88" rx="9" fill="#fff6e8" stroke="#e5c8a9"/>
+  <text x="393" y="138" text-anchor="middle" class="signal">Depends on time</text>
+  <text x="393" y="171" text-anchor="middle" class="value">Frequency · 3 Hz</text>
+  <path d="M508 151h23m-8-8 8 8-8 8" fill="none" stroke="#b67e48" stroke-width="2.5"/>
+  <rect x="540" y="107" width="214" height="88" rx="9" fill="#fff6e8" stroke="#e5c8a9"/>
+  <text x="647" y="138" text-anchor="middle" class="signal">Depends on frequency</text>
+  <text x="647" y="171" text-anchor="middle" class="value">St = 0.30</text>
+  <path d="M762 151h23m-8-8 8 8-8 8" fill="none" stroke="#b67e48" stroke-width="2.5"/>
+  <rect x="794" y="107" width="214" height="88" rx="9" fill="#fff6e8" stroke="#e5c8a9"/>
+  <text x="901" y="138" text-anchor="middle" class="signal">Cited in chat</text>
+  <text x="901" y="171" text-anchor="middle" class="value">“Run A has St = 0.30”</text>
+
+  <rect x="32" y="221" width="976" height="80" rx="9" fill="#e6f6ef"/>
+  <circle cx="64" cy="260" r="16" fill="#10704d"/>
+  <path d="M56 260l6 6 10-12" fill="none" stroke="#fff" stroke-width="3"/>
+  <text x="96" y="253" text-anchor="start" class="ok">Still available · Reynolds number (Re) for run A and all independent results for run B</text>
+  <text x="96" y="280" text-anchor="start" class="note">These results use other inputs. You can keep working with them while the time column is checked.</text>
+</svg>
